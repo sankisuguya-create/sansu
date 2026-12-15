@@ -103,7 +103,7 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
 .stage-name{font-size:20px;font-weight:700;display:none}
 .stage-name.is-shown{display:block}
 
-/* メイン：左＝見る場所（ばん）、右＝操作する場所（上から下へ1方向） */
+/* メイン（りょうり）：左＝見る場所、右＝操作する場所。くるまは下の car-view で3列にする */
 .mode-view{
   flex:1;
   min-height:0;
@@ -178,8 +178,11 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
 #board{width:100%;height:100%;display:block}
 #cookStageSvg{width:100%;height:100%;max-width:560px;max-height:420px;display:block}
 
-/* ===== くるま：操作 ===== */
-.sec{display:flex;flex-direction:column;gap:8px}
+/* ===== くるま：Scratch と同じ並び（左：めいれい／中：プログラム／右：結果と盤） =====
+   流れは 左（えらぶ）→ 中（上から下へ積む）→ 中の下（うごかす）→ 右（盤）の一方向 */
+.mode-view.car-view{grid-template-columns:208px minmax(0,1fr) minmax(0,600px)}
+.pal{min-height:0;display:flex;flex-direction:column;gap:8px}
+.cmd-col{display:flex;flex-direction:column;gap:8px}
 .sec-title{
   margin:0;
   font-size:17px;
@@ -187,53 +190,27 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
   color:var(--ink-sub);
   display:flex;
   justify-content:space-between;
-}
-.sec-title .num{color:var(--ink)}
-.cmd-grid{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
   gap:8px;
 }
+.sec-title .num{color:var(--ink);white-space:nowrap}
 .cmd{
   display:flex;
   align-items:center;
-  justify-content:center;
   gap:8px;
-  padding:0 8px;
+  padding:0 12px;
   font-size:18px;
   white-space:nowrap;
 }
 .cmd svg{width:24px;height:24px;flex:none}
-.cmd.c-fwd{background:var(--card)}
-.cmd.c-right{background:var(--fill-a)}
-.cmd.c-left{background:var(--fill-b)}
+.c-fwd{background:var(--card)}
+.c-right{background:var(--fill-a)}
+.c-left{background:var(--fill-b)}
+.cmd.c-loop{border:3px solid var(--cat-3);color:var(--cat-3)}
+.cmd.is-off{visibility:hidden}
+.pal-note{margin:0;font-size:15px;color:var(--ink-sub);line-height:1.4}
 
-/* くり返す（使わない段階では枠ごと隠し、位置は動かさない） */
-.loop-row{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:8px;
-  align-items:center;
-}
-.loop-row.is-off{visibility:hidden}
-.loop-row button[role="switch"]{border-color:var(--cat-3);border-width:3px}
-.loop-row button[role="switch"][aria-checked="true"]{background:var(--cat-3);color:#FFFFFF}
-.loop-count{
-  grid-column:span 2;
-  display:flex;
-  align-items:center;
-  gap:8px;
-}
-.loop-count .cnt{
-  min-width:96px;
-  text-align:center;
-  font-size:22px;
-  font-weight:700;
-}
-.loop-count.is-off{visibility:hidden}
-
-/* プログラム（3列。番号の順に左→右、上→下） */
-.prog-sec{flex:1;min-height:0}
+/* プログラム：上から下へ積む。命令どうしは すき間なく つなげる（押しても入れる場所が動くだけで、押しまちがえの損が小さい） */
+.prog-col{min-height:0;display:flex;flex-direction:column;gap:8px}
 /* ③だけ：じぶんの／あ／い（指導書の発問「あといのどちらですか」と同じ形で比べる） */
 .slot-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .slot-seg[hidden]{display:none}
@@ -247,39 +224,24 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
   padding:12px;
   background:var(--card);
 }
-.prog-box.is-loop{border:4px solid var(--cat-3);border-style:solid}
-.loop-tag{
-  display:none;
-  margin:0 0 8px;
-  font-size:18px;
-  font-weight:700;
-  color:var(--cat-3);
-}
-.prog-box.is-loop .loop-tag{display:block}
-.chips{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:8px 16px;
-}
-.chip{
-  position:relative;
+.stack{display:flex;flex-direction:column}
+.node{
   display:flex;
   align-items:center;
   gap:8px;
-  padding:0 8px;
-  font-size:17px;
+  width:100%;
+  min-height:56px;
+  padding:0 12px;
+  margin-top:-2px;
+  border-radius:8px;
+  font-size:18px;
+  text-align:left;
   white-space:nowrap;
-  border-radius:10px;
 }
-.chip svg{width:22px;height:22px;flex:none}
-.chip.c-fwd{background:var(--card)}
-.chip.c-right{background:var(--fill-a)}
-.chip.c-left{background:var(--fill-b)}
-.chip.c-start{background:var(--paper);border-style:dashed;color:var(--ink-sub)}
-/* 入れる場所（この カードの あとに 入る）。影で描き、カードの大きさを変えない */
-.chip.has-cursor{box-shadow:4px 0 0 0 var(--card),10px 0 0 0 var(--cat-1)}
-.chip.is-run{border-color:var(--cat-1);box-shadow:0 0 0 3px var(--cat-1)}
-.chip.is-bad{border-color:var(--ink-alert);box-shadow:0 0 0 3px var(--ink-alert)}
+.stack > .node:first-child{margin-top:0}
+/* margin-top:-2px は余白ではなく、となりの命令と枠線を重ねて1本に見せるため（S の注意は残す） */
+.node svg{width:22px;height:22px;flex:none}
+.node.c-start{background:var(--paper);border-style:dashed;color:var(--ink-sub)}
 .badge{
   display:inline-flex;
   align-items:center;
@@ -292,6 +254,57 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
   font-size:15px;
   flex:none;
 }
+/* くり返す：左右反対の「コ」。上の横棒（回数）・左の たて棒・下の横棒（↓中へ／↑外へ）。右は開いていて、間に命令が入る */
+.loop{margin-top:-2px;border-left:20px solid var(--cat-3);border-radius:10px 0 0 10px}
+.loop-bar{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:56px;
+  margin-left:-20px;
+  padding:0 8px;
+  background:var(--cat-3);
+  color:#FFFFFF;
+  font-weight:700;
+}
+.loop-top{border-radius:10px 10px 10px 0}
+.loop-bot{border-radius:0 10px 10px 10px}
+.loop-bar .lp-tap{
+  flex:1;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:0 8px;
+  background:transparent;
+  border-color:transparent;
+  color:#FFFFFF;
+  text-align:left;
+  white-space:nowrap;
+}
+.loop-bar .lp-tap:active:not(:disabled){background:rgba(255,255,255,.2)}
+.loop-bar .lp-tap svg{width:22px;height:22px;flex:none}
+.loop-bar .lp-btn{background:var(--card);color:var(--ink);padding:0 8px;white-space:nowrap}
+.loop-bar .cnt{min-width:56px;text-align:center;font-size:20px;white-space:nowrap}
+.loop-bar .iter{font-size:16px;white-space:nowrap}
+.loop-bar .iter:empty{display:none}
+.loop-bar .badge{background:#FFFFFF;color:var(--cat-3)}
+.loop-body{display:flex;flex-direction:column;padding:4px 0}
+.loop-body > .node:first-child{margin-top:0}
+.loop-empty{
+  min-height:56px;
+  display:flex;
+  align-items:center;
+  padding:0 12px;
+  color:var(--ink-sub);
+  font-size:16px;
+  border:2px dashed var(--line);
+  border-left:none;
+}
+/* 入れる場所＝押した物の すぐ下。下の辺に青い太い線（影で描き、大きさを変えない） */
+.has-cursor{box-shadow:inset 0 -8px 0 var(--cat-1)}
+.is-run{outline:4px solid var(--cat-1);outline-offset:-4px;position:relative;z-index:1}
+.is-bad{outline:4px solid var(--ink-alert);outline-offset:-4px;position:relative;z-index:1}
+
 .step-badge{
   display:inline-flex;
   align-items:center;
@@ -313,11 +326,23 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
 }
 .action-row .btn-main{grid-column:span 2}
 .action-row .btn-del{min-height:64px}
+.best{
+  display:inline-block;
+  margin-left:4px;
+  padding:0 8px;
+  border-radius:8px;
+  background:var(--solid-on);
+  color:#FFFFFF;
+}
+/* ふりがなの幅が漢字の幅を超えると字の間が空くので、漢字 18px に対し ふりがな 9px（2字で 18px）にそろえる */
+.best{font-size:18px;line-height:1.9}
+.best rt{font-size:9px;color:#FFFFFF}
+.result-bar rt{font-size:10px}
 
 /* ===== スマホ（教師が手元で試す・見せる用。児童の CZ1104 は 1366 幅なのでここに入らない） =====
    盤と結果は上に止め、操作は めいれい→プログラム→うごかす の順に下へ流す。
    どこまで下へ送っても、押した結果（盤）が画面に残る。
-   「うごかす」を下に止めると、送る間ずっとプログラムのカードに重なるので止めない。 */
+   「うごかす」を下に止めると、送る間ずっとプログラムに重なるので止めない。 */
 @media (max-width:899px){
   body{height:auto;min-height:100dvh;overflow:visible}
   header{padding:8px 12px}
@@ -326,23 +351,23 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
   .stage-seg button{padding:0 4px;font-size:16px;white-space:normal;line-height:1.2}
   .stage-seg .lg{display:none}
   .stage-name{font-size:18px}
-  .mode-view{display:block;padding:0 12px;overflow:visible}
-  .stage-pane{position:sticky;top:0;z-index:2;background:var(--paper);padding:8px 0;gap:8px}
-  .result-bar{min-height:56px;padding:4px 8px;gap:8px;font-size:16px}
+  .mode-view,.mode-view.car-view{display:flex;flex-direction:column;padding:0 12px;gap:16px;overflow:visible}
+  .stage-pane{order:-1;position:sticky;top:0;z-index:2;background:var(--paper);padding:8px 0;gap:8px}
+  .result-bar{min-height:56px;padding:4px 8px;gap:8px;font-size:15px}
   .result-bar .mark{width:36px;height:36px;font-size:18px}
   .item-count{font-size:16px;padding-left:8px;gap:4px}
   .item-count svg{width:24px;height:24px}
   .canvas-wrap{flex:none;height:min(36dvh,calc(100vw - 24px));padding:4px}
-  .op-pane{gap:16px;padding-top:8px}
-  .cmd{flex-direction:column;gap:0;font-size:15px;min-height:64px;padding:4px}
-  .loop-row button{font-size:14px;padding:0 4px;white-space:nowrap}
-  .result-bar{font-size:15px}
+  .cmd-col{display:grid;grid-template-columns:repeat(4,1fr)}
+  .cmd{flex-direction:column;justify-content:center;gap:0;font-size:14px;min-height:64px;padding:4px}
+  .pal-note{display:none}
+  .prog-box{flex:none;overflow:visible;padding:8px}
+  .node{font-size:16px}
+  .loop-bar .lp-btn{font-size:15px;padding:0 4px}
+  .loop-bar .lp-tap svg{display:none}
+  .loop-bar .lp-tap{padding:0 4px}
   .action-row .btn-del{font-size:16px;padding:0 4px;white-space:nowrap}
-  .prog-sec{flex:none}
-  .prog-box{flex:none;overflow:visible;min-height:208px;padding:8px}
-  .chips{grid-template-columns:repeat(2,1fr)}
-  .chip{font-size:15px}
-  .action-row{padding:8px 0 calc(16px + env(safe-area-inset-bottom))}
+  .action-row{padding:0 0 calc(16px + env(safe-area-inset-bottom))}
 }
 @media (prefers-reduced-motion:reduce){
   *{transition-duration:0s!important;animation-duration:0s!important}
@@ -473,7 +498,34 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
 </header>
 
 <!-- ==================== くるま（前に1進む・右を向く・左を向く・くり返す） ==================== -->
-<main id="viewCar" class="mode-view">
+<main id="viewCar" class="mode-view car-view">
+  <section class="pal" aria-label="めいれい">
+    <h2 class="sec-title">1. めいれいを おす</h2>
+    <div class="cmd-col" id="palette" data-group="cmd">
+      <button type="button" class="cmd c-fwd" data-cmd="F" data-flow="1"></button>
+      <button type="button" class="cmd c-right" data-cmd="R"></button>
+      <button type="button" class="cmd c-left" data-cmd="L"></button>
+      <button type="button" class="cmd c-loop" data-cmd="LOOP"></button>
+    </div>
+    <p class="pal-note">プログラムの 中で おした ところの すぐ下（青い 線）に 入るよ。</p>
+  </section>
+
+  <section class="prog-col" aria-label="プログラム">
+    <h2 class="sec-title"><span>2. プログラム</span><span class="num" id="progNum"></span></h2>
+    <div class="slot-seg" id="slotSeg" data-group="slot" hidden>
+      <button type="button" data-slot="own" aria-pressed="true">じぶんの</button>
+      <button type="button" data-slot="a" aria-pressed="false">あ</button>
+      <button type="button" data-slot="i" aria-pressed="false">い</button>
+    </div>
+    <div class="prog-box" id="progBox">
+      <div class="stack" id="stack" data-flow="2"></div>
+    </div>
+    <div class="action-row" data-group="action">
+      <button id="runBtn" type="button" class="btn-main" data-tier="main" data-flow="3">▶ うごかす</button>
+      <button id="delBtn" type="button" class="btn-del" data-tier="main">⌫ 1つ けす</button>
+    </div>
+  </section>
+
   <section class="stage-pane" aria-label="くるまの ばん">
     <div id="carResult" class="result-bar" role="status" aria-live="polite">
       <span class="mark" id="carMark">？</span>
@@ -482,44 +534,6 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
     </div>
     <div class="canvas-wrap">
       <svg id="board" role="img" aria-label="くるまと アイテムの ばん"></svg>
-    </div>
-  </section>
-
-  <section class="op-pane" aria-label="くるまを うごかす プログラム">
-    <div class="sec">
-      <h2 class="sec-title">1. めいれいを おす</h2>
-      <div class="cmd-grid" id="palette" data-group="cmd">
-        <button type="button" class="cmd c-fwd" data-cmd="F" data-flow="1"></button>
-        <button type="button" class="cmd c-right" data-cmd="R"></button>
-        <button type="button" class="cmd c-left" data-cmd="L"></button>
-      </div>
-    </div>
-
-    <div class="loop-row" id="loopRow" data-group="cmd">
-      <button type="button" id="loopSw" role="switch" aria-checked="false">くり返す</button>
-      <div class="loop-count" id="loopCount">
-        <button type="button" id="loopMinus" aria-label="くり返す かずを へらす">−</button>
-        <span class="cnt" id="loopCnt">3 回</span>
-        <button type="button" id="loopPlus" aria-label="くり返す かずを ふやす">＋</button>
-      </div>
-    </div>
-
-    <div class="sec prog-sec">
-      <h2 class="sec-title"><span>2. プログラム（カードを おすと、その あとに 入る）</span><span class="num" id="progNum"></span></h2>
-      <div class="slot-seg" id="slotSeg" data-group="slot" hidden>
-        <button type="button" data-slot="own" aria-pressed="true">じぶんの</button>
-        <button type="button" data-slot="a" aria-pressed="false">あ</button>
-        <button type="button" data-slot="i" aria-pressed="false">い</button>
-      </div>
-      <div class="prog-box" id="progBox">
-        <p class="loop-tag" id="loopTag"></p>
-        <div class="chips" id="chips" data-flow="2"></div>
-      </div>
-    </div>
-
-    <div class="action-row" data-group="action">
-      <button id="runBtn" type="button" class="btn-main" data-tier="main" data-flow="3">▶ うごかす</button>
-      <button id="delBtn" type="button" class="btn-del" data-tier="main">⌫ 1つ けす</button>
     </div>
   </section>
 </main>
@@ -646,19 +660,24 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
          walls: [[3, 3], [0, 0], [0, 6], [6, 6], [6, 0], [6, 3], [3, 0], [0, 3]] }
   };
 
+  // min：その段階で使える命令での いちばん少ない命令数（くり返すは 1こ と数える）。
+  // 全探索で確かめた値（①FRF ②FRFFLFFRF ③[FRFL]×3 ④[FFLFR]×3 ⑤[FFR]×3）。盤を変えたら数え直す。
   const STAGES = {
-    1: { name: '① 1つ 集める', board: 'A', need: 1, loop: false,
+    1: { name: '① 1つ 集める', board: 'A', need: 1, loop: false, min: 3,
          msg: 'スタートから いちばん 近い コインを 1つ 集めよう。' },
-    2: { name: '② 3つ 集める', board: 'A', need: 3, loop: false,
+    2: { name: '② 3つ 集める', board: 'A', need: 3, loop: false, min: 9,
          msg: 'コインを 3つ ぜんぶ 集めよう。' },
-    3: { name: '③ くり返す', board: 'A', need: 3, loop: true, wantLoop: true,
-         msg: '同じ うごきを「くり返す」で、3つ 集めよう。' },
-    4: { name: '④ はた', board: 'B', need: 3, loop: true,
+    3: { name: '③ くり返す', board: 'A', need: 3, loop: true, min: 5,
+         msg: '同じ うごきを「くり返す」で かこんで、3つ 集めよう。' },
+    4: { name: '④ はた', board: 'B', need: 3, loop: true, min: 6,
          msg: 'はたを 3つ 集めよう。はじめの 向きを よく 見よう。' },
-    5: { name: '⑤ ほし', board: 'C', need: 3, loop: true,
+    5: { name: '⑤ ほし', board: 'C', need: 3, loop: true, min: 4,
          msg: 'ほしを 3つ 集めよう。' }
   };
-  const MAX_CMDS = 20;
+  const MAX_NODES = 24;
+  const BEST_HTML = '<span class="best">1<ruby>番<rt>ばん</rt></ruby><ruby>少<rt>すく</rt></ruby>ない<ruby>指<rt>し</rt></ruby><ruby>示<rt>じ</rt></ruby>で<ruby>達成<rt>たっせい</rt></ruby>！</span>';
+  ICON.LOOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3 H21 V8 H8 V16 H21 V21 H3 Z" fill="currentColor"/></svg>';
+  LABEL.LOOP = 'くり返す';
 
   const board = $('board');
   const stageSeg = $('stageSeg');
@@ -668,33 +687,30 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
   const carMsg = $('carMsg');
   const itemCount = $('itemCount');
   const palette = $('palette');
-  const loopRow = $('loopRow');
-  const loopSw = $('loopSw');
-  const loopCount = $('loopCount');
-  const loopCnt = $('loopCnt');
-  const loopMinus = $('loopMinus');
-  const loopPlus = $('loopPlus');
-  const progBox = $('progBox');
-  const loopTag = $('loopTag');
-  const chipsEl = $('chips');
+  const loopPal = palette.querySelector('[data-cmd="LOOP"]');
+  const stackEl = $('stack');
   const progNum = $('progNum');
   const runBtn = $('runBtn');
   const delBtn = $('delBtn');
+  const slotSeg = $('slotSeg');
 
   palette.querySelectorAll('button[data-cmd]').forEach(b => {
     b.innerHTML = ICON[b.dataset.cmd] + '<span>' + LABEL[b.dataset.cmd] + '</span>';
   });
 
+  // プログラム：items は 'F'/'R'/'L' か くり返す { n, body:['F',…] }（くり返すの中に くり返すは入れない）
+  // cur：入れる場所。loop=-1 は外の pos 番め、loop=i は i ばんめの くり返すの中の pos 番め
   // プログラムは ばんごとに持つ（①〜③は同じ ばんなので、②で作ったものを③で短くできる）
   const progs = {};
-  Object.keys(BOARDS).forEach(k => { progs[k] = { cmds: [], cursor: 0, loop: false, count: 3 }; });
+  Object.keys(BOARDS).forEach(k => { progs[k] = { items: [], cur: { loop: -1, pos: 0 } }; });
   // ③で比べる2つ（教科書の あ・い と同じ問い。中身はこの盤に合わせた自作）
   // あ：[前・右・前]を3回 → 2回めから向きがずれて集められない
   // い：[前・右・前・左]を3回 → 左を向くで向きが元にもどり、3つ集められる
   // 児童が書きかえてよい（「あを なおして 集められるように しよう」に使える）
   const SLOT_INIT = { a: ['F', 'R', 'F'], i: ['F', 'R', 'F', 'L'] };
-  const resetSlot = k => { progs['A_' + k] = { cmds: SLOT_INIT[k].slice(), cursor: SLOT_INIT[k].length, loop: true, count: 3 }; };
-  resetSlot('a'); resetSlot('i');
+  Object.keys(SLOT_INIT).forEach(k => {
+    progs['A_' + k] = { items: [{ n: 3, body: SLOT_INIT[k].slice() }], cur: { loop: -1, pos: 1 } };
+  });
   const SLOT_NAME = { a: 'あ', i: 'い' };
 
   const st = {
@@ -713,7 +729,10 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
   const curMsg = () => useSlot()
     ? `${SLOT_NAME[st.slot]} の プログラムで 3つ 集められるかな。うごかして たしかめよう。`
     : S().msg;
-  const loopOn = () => S().loop && P().loop;
+  const isLoop = it => typeof it === 'object';
+  const nodeCount = p => p.items.reduce((s, it) => s + (isLoop(it) ? 1 + it.body.length : 1), 0);
+  const flatCount = p => p.items.reduce((s, it) => s + (isLoop(it) ? it.n * it.body.length : 1), 0);
+  const hasLoop = p => p.items.some(isLoop);
 
   const px = x => MG + x * C + C / 2;
   const py = y => MG + (B().h - 1 - y) * C + C / 2;
@@ -813,40 +832,66 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
     drawTrail();
     drawItems();
     renderCount();
-    chipsEl.querySelectorAll('.chip').forEach(c => c.classList.remove('is-run', 'is-bad'));
-    renderLoopTag();
+    clearMarks();
   }
 
   // ---------- プログラムを描く ----------
-  function renderProgram() {
-    const p = P();
-    const on = loopOn();
-    let h = `<button type="button" class="chip c-start ${p.cursor === 0 ? 'has-cursor' : ''}" data-pos="0">スタート</button>`;
-    p.cmds.forEach((c, i) => {
-      h += `<button type="button" class="chip ${CLS[c]} ${p.cursor === i + 1 ? 'has-cursor' : ''}" data-pos="${i + 1}" data-idx="${i}">` +
-           `<span class="badge">${i + 1}</span>${ICON[c]}<span>${LABEL[c]}</span></button>`;
-    });
-    chipsEl.innerHTML = h;
-    progBox.classList.toggle('is-loop', on);
-    const n = p.cmds.length + (on ? 1 : 0);
-    progNum.textContent = `めいれい ${n}こ`;
-    delBtn.disabled = p.cursor === 0;
-    // くり返す
-    loopRow.classList.toggle('is-off', !S().loop);
-    loopSw.setAttribute('aria-checked', String(p.loop));
-    loopSw.textContent = p.loop ? 'くり返す：あり' : 'くり返す：なし';
-    loopCount.classList.toggle('is-off', !p.loop);
-    loopCnt.textContent = `${p.count} 回`;
-    loopMinus.disabled = p.count <= 2;
-    loopPlus.disabled = p.count >= 9;
-    renderLoopTag();
+  // key：S＝スタート、t3＝外の3ばんめ、t3h／t3f＝くり返すの上／下の横棒、t3b1＝くり返すの中の1ばんめ
+  function curKey(p) {
+    const c = p.cur;
+    if (c.loop < 0) {
+      if (c.pos === 0) return 'S';
+      return isLoop(p.items[c.pos - 1]) ? `t${c.pos - 1}f` : `t${c.pos - 1}`;
+    }
+    return c.pos === 0 ? `t${c.loop}h` : `t${c.loop}b${c.pos - 1}`;
   }
-  function renderLoopTag(iter) {
-    const p = P();
-    loopTag.textContent = `くり返す ${p.count}回` + (iter ? `（いま ${iter}回め）` : '');
+  // 上から順の番号（くり返すの上の横棒にも番号を付ける）
+  function numbering(p) {
+    const m = {}; let k = 0;
+    p.items.forEach((it, i) => {
+      m[`t${i}${isLoop(it) ? 'h' : ''}`] = ++k;
+      if (isLoop(it)) it.body.forEach((c, j) => { m[`t${i}b${j}`] = ++k; });
+    });
+    return m;
   }
 
-  // ---------- 入力（入力は実行中でも受け付ける。受けたら実行をやめて はじめにもどす） ----------
+  function renderProgram() {
+    const p = P();
+    const ck = curKey(p);
+    const num = numbering(p);
+    const hc = key => (key === ck ? ' has-cursor' : '');
+    const cmdNode = (c, key, loop, pos) =>
+      `<button type="button" class="node ${CLS[c]}${hc(key)}" data-key="${key}" data-act="cur" data-loop="${loop}" data-pos="${pos}">` +
+      `<span class="badge">${num[key]}</span>${ICON[c]}<span>${LABEL[c]}</span></button>`;
+    let h = `<button type="button" class="node c-start${hc('S')}" data-key="S" data-act="cur" data-loop="-1" data-pos="0">スタート</button>`;
+    p.items.forEach((it, i) => {
+      if (!isLoop(it)) { h += cmdNode(it, `t${i}`, -1, i + 1); return; }
+      const canIn = typeof p.items[i + 1] === 'string';
+      h += `<div class="loop">` +
+        `<div class="loop-bar loop-top${hc(`t${i}h`)}" data-key="t${i}h">` +
+          `<button type="button" class="lp-tap" data-tier="main" data-act="cur" data-loop="${i}" data-pos="0"><span class="badge">${num[`t${i}h`]}</span>${ICON.LOOP}くり返す</button>` +
+          `<button type="button" class="lp-btn" data-tier="std" data-act="n-" data-i="${i}" ${it.n <= 2 ? 'disabled' : ''} aria-label="くり返す かずを へらす">−</button>` +
+          `<span class="cnt">${it.n} 回</span>` +
+          `<button type="button" class="lp-btn" data-tier="std" data-act="n+" data-i="${i}" ${it.n >= 9 ? 'disabled' : ''} aria-label="くり返す かずを ふやす">＋</button>` +
+          `<span class="iter" id="iter${i}"></span>` +
+        `</div><div class="loop-body">` +
+        (it.body.length ? it.body.map((c, j) => cmdNode(c, `t${i}b${j}`, i, j + 1)).join('')
+                        : '<div class="loop-empty">ここに めいれいが 入る</div>') +
+        `</div><div class="loop-bar loop-bot${hc(`t${i}f`)}" data-key="t${i}f">` +
+          `<button type="button" class="lp-tap" data-tier="main" data-act="cur" data-loop="-1" data-pos="${i + 1}">ここまで</button>` +
+          `<button type="button" class="lp-btn" data-tier="std" data-act="in" data-i="${i}" ${canIn ? '' : 'disabled'}>↓ 1つ 中へ</button>` +
+          `<button type="button" class="lp-btn" data-tier="std" data-act="out" data-i="${i}" ${it.body.length ? '' : 'disabled'}>↑ 1つ 外へ</button>` +
+        `</div></div>`;
+    });
+    stackEl.innerHTML = h;
+    progNum.textContent = `めいれい ${nodeCount(p)}こ`;
+    delBtn.disabled = ck === 'S';
+    // くり返すは③〜⑤だけ。①②では場所を残して見えなくする。くり返すの中では入れられない
+    loopPal.classList.toggle('is-off', !S().loop);
+    loopPal.disabled = p.cur.loop >= 0;
+  }
+
+  // ---------- 入力（実行中でも受け付ける。受けたら実行をやめて はじめにもどす） ----------
   function edited() {
     resetRun();
     renderProgram();
@@ -855,35 +900,83 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
 
   palette.addEventListener('click', e => {
     const btn = e.target.closest('button[data-cmd]');
-    if (!btn) return;
-    const p = P();
-    if (p.cmds.length >= MAX_CMDS) {
-      setResult('ng', '×', `めいれいは ${MAX_CMDS}こ までだよ。`);
+    if (!btn || btn.disabled) return;
+    const p = P(), c = p.cur, cmd = btn.dataset.cmd;
+    if (nodeCount(p) >= MAX_NODES) {
+      setResult('ng', '×', `めいれいは ${MAX_NODES}こ までだよ。`);
       return;
     }
-    p.cmds.splice(p.cursor, 0, btn.dataset.cmd);
-    p.cursor++;
-    playTap(p.cursor);
+    if (cmd === 'LOOP') {
+      if (c.loop >= 0) return;
+      p.items.splice(c.pos, 0, { n: 3, body: [] });
+      p.cur = { loop: c.pos, pos: 0 };
+    } else if (c.loop < 0) {
+      p.items.splice(c.pos, 0, cmd);
+      c.pos++;
+    } else {
+      p.items[c.loop].body.splice(c.pos, 0, cmd);
+      c.pos++;
+    }
+    playTap(nodeCount(p));
     edited();
   });
-  chipsEl.addEventListener('click', e => {
-    const chip = e.target.closest('.chip');
-    if (!chip) return;
-    P().cursor = Number(chip.dataset.pos);
+
+  stackEl.addEventListener('click', e => {
+    const btn = e.target.closest('button[data-act]');
+    if (!btn || btn.disabled) return;
+    const p = P(), act = btn.dataset.act;
+    if (act === 'cur') {
+      p.cur = { loop: Number(btn.dataset.loop), pos: Number(btn.dataset.pos) };
+    } else {
+      const i = Number(btn.dataset.i), lp = p.items[i];
+      if (act === 'n-') lp.n = Math.max(2, lp.n - 1);
+      if (act === 'n+') lp.n = Math.min(9, lp.n + 1);
+      if (act === 'in' && typeof p.items[i + 1] === 'string') {
+        lp.body.push(p.items.splice(i + 1, 1)[0]);
+        p.cur = { loop: -1, pos: i + 1 };
+      }
+      if (act === 'out' && lp.body.length) {
+        p.items.splice(i + 1, 0, lp.body.pop());
+        p.cur = { loop: -1, pos: i + 1 };
+      }
+    }
     playTap(1);
     edited();
   });
+
+  // 青い線の すぐ上の1つを けす。くり返すを けす時は、中の命令を外に残して「コ」だけを はずす
   delBtn.addEventListener('click', () => {
-    const p = P();
-    if (p.cursor === 0) return;
-    p.cmds.splice(p.cursor - 1, 1);
-    p.cursor--;
+    const p = P(), c = p.cur;
+    if (c.loop < 0) {
+      if (c.pos === 0) return;
+      const it = p.items[c.pos - 1];
+      if (isLoop(it)) {
+        p.items.splice(c.pos - 1, 1, ...it.body);
+        c.pos = c.pos - 1 + it.body.length;
+      } else {
+        p.items.splice(c.pos - 1, 1);
+        c.pos--;
+      }
+    } else if (c.pos === 0) {
+      const it = p.items[c.loop];
+      p.items.splice(c.loop, 1, ...it.body);
+      p.cur = { loop: -1, pos: c.loop };
+    } else {
+      p.items[c.loop].body.splice(c.pos - 1, 1);
+      c.pos--;
+    }
     playTap(0);
     edited();
   });
-  loopSw.addEventListener('click', () => { P().loop = !P().loop; edited(); });
-  loopMinus.addEventListener('click', () => { P().count = Math.max(2, P().count - 1); edited(); });
-  loopPlus.addEventListener('click', () => { P().count = Math.min(9, P().count + 1); edited(); });
+
+  slotSeg.addEventListener('click', e => {
+    const b = e.target.closest('button[data-slot]');
+    if (!b) return;
+    st.slot = b.dataset.slot;
+    slotSeg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    playTap(1);
+    edited();
+  });
 
   // ---------- 実行 ----------
   function tween(dur, fn, token) {
@@ -901,10 +994,16 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
   }
   const wait = ms => new Promise(r => setTimeout(r, reduceMotion() ? 60 : ms));
 
-  function markChip(idx, cls) {
-    chipsEl.querySelectorAll('.chip').forEach(c => c.classList.remove('is-run'));
-    const el = chipsEl.querySelector(`.chip[data-idx="${idx}"]`);
-    if (el) el.classList.add(cls);
+  function clearMarks() {
+    stackEl.querySelectorAll('.is-run, .is-bad').forEach(el => el.classList.remove('is-run', 'is-bad'));
+    stackEl.querySelectorAll('.iter').forEach(el => { el.textContent = ''; });
+  }
+  function markNode(key, cls) {
+    stackEl.querySelectorAll('.is-run').forEach(el => el.classList.remove('is-run'));
+    const el = stackEl.querySelector(`[data-key="${key}"]`);
+    if (!el) return;
+    el.classList.add(cls);
+    el.scrollIntoView({ block: 'nearest' });
   }
 
   function drawCrash(x, y) {
@@ -913,78 +1012,88 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
       `<path d="M-9,-9 L9,9 M9,-9 L-9,9" stroke="#C0330A" stroke-width="5" stroke-linecap="round"/></g>`;
   }
 
+  // 上から順に1つずつの手順にする（くり返すは n 回ぶん展開）
+  function steps(p) {
+    const out = [], num = numbering(p);
+    p.items.forEach((it, i) => {
+      if (!isLoop(it)) { out.push({ c: it, key: `t${i}`, num: num[`t${i}`], loop: -1 }); return; }
+      for (let r = 1; r <= it.n; r++) it.body.forEach((c, j) => {
+        out.push({ c, key: `t${i}b${j}`, num: num[`t${i}b${j}`], loop: i, iter: r });
+      });
+    });
+    return out;
+  }
+
   async function run() {
     if (st.running) return;              // 続けて押しても1回分だけ
     resetRun();
     const token = st.token;
-    const p = P();
-    const b = B();
-    if (p.cmds.length === 0) {
+    const p = P(), b = B();
+    const list = steps(p);
+    if (list.length === 0) {
       setResult('ng', '×', 'めいれいを おしてから うごかそう。');
       return;
     }
-    const on = loopOn();
-    const reps = on ? p.count : 1;
     st.running = true;
     setResult('', '→', 'うごいて います<span class="ldots" aria-hidden="true"></span>');
 
-    for (let it = 1; it <= reps; it++) {
-      if (on) renderLoopTag(it);
-      for (let i = 0; i < p.cmds.length; i++) {
-        if (token !== st.token) return;
-        const c = p.cmds[i];
-        markChip(i, 'is-run');
-        const where = (on ? `${it}回めの ` : '') + `${i + 1}ばんの めいれい`;
-        if (c === 'F') {
-          const d = ((Math.round(st.car.a / 90) % 4) + 4) % 4;
-          const x0 = st.car.x, y0 = st.car.y;
-          const tx = x0 + DX[d], ty = y0 + DY[d];
-          const out = tx < 0 || ty < 0 || tx >= b.w || ty >= b.h;
-          const wall = !out && b.walls.some(([wx, wy]) => wx === tx && wy === ty);
-          if (out || wall) {
-            await tween(140, k => { st.car.x = x0 + DX[d] * 0.3 * k; st.car.y = y0 + DY[d] * 0.3 * k; placeCar(); }, token);
-            await tween(140, k => { st.car.x = x0 + DX[d] * 0.3 * (1 - k); st.car.y = y0 + DY[d] * 0.3 * (1 - k); placeCar(); }, token);
-            if (token !== st.token) return;
-            st.car.x = x0; st.car.y = y0; placeCar();
-            drawCrash(out ? x0 + DX[d] * 0.5 : tx, out ? y0 + DY[d] * 0.5 : ty);
-            markChip(i, 'is-bad');
-            st.running = false;
-            playNg();
-            setResult('ng', '×', `${where}で ${out ? 'ばんの そとに 出て しまうよ' : 'たてものに ぶつかったよ'}。`);
-            return;
-          }
-          st.trail.push({ x: x0, y: y0 });
-          await tween(260, k => {
-            st.car.x = x0 + DX[d] * k; st.car.y = y0 + DY[d] * k;
-            st.trail[st.trail.length - 1] = { x: st.car.x, y: st.car.y };
-            placeCar(); drawTrail();
-          }, token);
-          if (token !== st.token) return;
-          st.car.x = tx; st.car.y = ty;
-          st.trail[st.trail.length - 1] = { x: tx, y: ty };
-          placeCar(); drawTrail();
-          b.items.forEach(([ix, iy], k) => {
-            if (!st.got[k] && ix === tx && iy === ty) { st.got[k] = true; playTap(k + 2); }
-          });
-          drawItems();
-          renderCount();
-        } else {
-          const a0 = st.car.a, da = c === 'R' ? 90 : -90;
-          await tween(220, k => { st.car.a = a0 + da * k; placeCar(); }, token);
-          if (token !== st.token) return;
-          st.car.a = a0 + da; placeCar();
-        }
-        await wait(120);
+    for (const s of list) {
+      if (token !== st.token) return;
+      markNode(s.key, 'is-run');
+      if (s.loop >= 0) {
+        const it = $('iter' + s.loop);
+        if (it) it.textContent = `いま ${s.iter}回め`;
       }
+      const where = (s.loop >= 0 ? `くり返す ${s.iter}回めの ` : '') + `${s.num}ばんの めいれい`;
+      if (s.c === 'F') {
+        const d = ((Math.round(st.car.a / 90) % 4) + 4) % 4;
+        const x0 = st.car.x, y0 = st.car.y;
+        const tx = x0 + DX[d], ty = y0 + DY[d];
+        const out = tx < 0 || ty < 0 || tx >= b.w || ty >= b.h;
+        const wall = !out && b.walls.some(([wx, wy]) => wx === tx && wy === ty);
+        if (out || wall) {
+          await tween(140, k => { st.car.x = x0 + DX[d] * 0.3 * k; st.car.y = y0 + DY[d] * 0.3 * k; placeCar(); }, token);
+          await tween(140, k => { st.car.x = x0 + DX[d] * 0.3 * (1 - k); st.car.y = y0 + DY[d] * 0.3 * (1 - k); placeCar(); }, token);
+          if (token !== st.token) return;
+          st.car.x = x0; st.car.y = y0; placeCar();
+          drawCrash(out ? x0 + DX[d] * 0.5 : tx, out ? y0 + DY[d] * 0.5 : ty);
+          markNode(s.key, 'is-bad');
+          st.running = false;
+          playNg();
+          setResult('ng', '×', `${where}で ${out ? 'ばんの そとに 出て しまうよ' : 'たてものに ぶつかったよ'}。`);
+          return;
+        }
+        st.trail.push({ x: x0, y: y0 });
+        await tween(260, k => {
+          st.car.x = x0 + DX[d] * k; st.car.y = y0 + DY[d] * k;
+          st.trail[st.trail.length - 1] = { x: st.car.x, y: st.car.y };
+          placeCar(); drawTrail();
+        }, token);
+        if (token !== st.token) return;
+        st.car.x = tx; st.car.y = ty;
+        st.trail[st.trail.length - 1] = { x: tx, y: ty };
+        placeCar(); drawTrail();
+        b.items.forEach(([ix, iy], k) => {
+          if (!st.got[k] && ix === tx && iy === ty) { st.got[k] = true; playTap(k + 2); }
+        });
+        drawItems();
+        renderCount();
+      } else {
+        const a0 = st.car.a, da = s.c === 'R' ? 90 : -90;
+        await tween(220, k => { st.car.a = a0 + da * k; placeCar(); }, token);
+        if (token !== st.token) return;
+        st.car.a = a0 + da; placeCar();
+      }
+      await wait(120);
     }
     if (token !== st.token) return;
     st.running = false;
-    chipsEl.querySelectorAll('.chip').forEach(c => c.classList.remove('is-run'));
-    if (on) renderLoopTag();
-    finish(on);
+    clearMarks();
+    finish();
   }
 
-  function finish(on) {
+  // 点数は付けない。命令の数だけを出し、いちばん少ない数で できた時だけ ことばを そえる
+  function finish() {
     const p = P(), s = S(), b = B();
     const got = st.got.filter(Boolean).length;
     const nm = ITEM_NAME[b.item];
@@ -994,16 +1103,11 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
       return;
     }
     playOk();
-    const n = p.cmds.length + (on ? 1 : 0);
-    if (useSlot()) {
-      setResult('ok', '○', `${SLOT_NAME[st.slot]} で 3つ 集められたよ。めいれいは ${n}こ` + (on ? `（くり返さないと ${p.cmds.length * p.count}こ）。` : '。'));
-    } else if (on) {
-      setResult('ok', '○', `できた。めいれいは ${n}こ（くり返さないと ${p.cmds.length * p.count}こ）。`);
-    } else if (s.wantLoop) {
-      setResult('ok', '○', `3つ 集められたよ。「くり返す」で みじかく できるかな。`);
-    } else {
-      setResult('ok', '○', `${s.need === 1 ? nm + 'を 集められたよ' : '3つ 集められたよ'}。めいれいは ${n}こ。`);
-    }
+    const n = nodeCount(p);
+    const head = useSlot() ? `${SLOT_NAME[st.slot]} で 3つ 集められたよ` : (s.need === 1 ? `${nm}を 集められたよ` : '3つ 集められたよ');
+    const cnt = `めいれい ${n}こ` + (hasLoop(p) ? `（くり返さないと ${flatCount(p)}こ）` : '');
+    const best = !useSlot() && n <= s.min ? BEST_HTML : '';
+    setResult('ok', '○', `${head}。${cnt}。${best}`);
   }
 
   runBtn.addEventListener('click', run);
@@ -1021,15 +1125,6 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
     resetRun();
     setResult('', '？', curMsg());
   }
-  const slotSeg = $('slotSeg');
-  slotSeg.addEventListener('click', e => {
-    const b = e.target.closest('button[data-slot]');
-    if (!b) return;
-    st.slot = b.dataset.slot;
-    slotSeg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    playTap(1);
-    edited();
-  });
   stageSeg.addEventListener('click', e => {
     const b = e.target.closest('button[data-stage]');
     if (b) setStage(Number(b.dataset.stage));
