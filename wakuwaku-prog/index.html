@@ -1,0 +1,1431 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>わくわくプログラミング（車をうごかそう）</title>
+<style>
+:root{
+  /* 教科書の紙面ふうUDパレット（高コントラスト・2色覚対応） */
+  --ink:#1A1A1A;
+  --ink-sub:#4A5058;
+  --ink-link:#0F5EA8;
+  --ink-alert:#C0330A;
+  --ink-ok:#176B3A;
+  --fill-a:#C9DFF4;      /* 横（みぎ）のアクセント面 */
+  --fill-b:#F8D99A;      /* 縦（うえ）のアクセント面 */
+  --fill-ok:#D6F0DF;     /* ゴール成功面 */
+  --fill-err:#FADCD3;    /* ぶつかり・注意面 */
+  --paper:#FAF8F3;
+  --card:#FFFFFF;
+  --line:#B9B2A0;
+  --grid:#C9C2B2;
+  --font:"BIZ UDPGothic","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP","Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","IPAexGothic","IPAGothic",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--font);
+  display:flex;
+  flex-direction:column;
+  height:100dvh;
+  overflow:hidden;
+  -webkit-tap-highlight-color:transparent;
+}
+button,select,input{font:inherit;color:inherit}
+button{
+  cursor:pointer;
+  border:2px solid var(--ink-sub);
+  background:var(--card);
+  border-radius:8px;
+  min-height:44px;
+  padding:6px 14px;
+  touch-action:manipulation;
+  font-weight:700;
+  transition:background .12s,transform .08s;
+}
+button:hover:not(:disabled){background:#EFEBE0}
+button:active:not(:disabled){transform:scale(.98)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.primary{
+  background:var(--ink-link);
+  border-color:var(--ink-link);
+  color:#fff;
+}
+button.primary:hover:not(:disabled){background:#0B4B87}
+button.run-btn{
+  background:var(--ink-ok);
+  border-color:var(--ink-ok);
+  color:#fff;
+  font-size:20px;
+  min-height:54px;
+}
+button.run-btn:hover:not(:disabled){background:#11532C}
+button[aria-pressed="true"]{
+  background:var(--ink);
+  border-color:var(--ink);
+  color:var(--paper);
+}
+
+/* ヘッダー */
+header{
+  flex:none;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 12px;
+  background:var(--paper);
+  border-bottom:2px solid var(--ink);
+  flex-wrap:wrap;
+}
+header h1{
+  font-size:19px;
+  margin:0 4px 0 0;
+  white-space:nowrap;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+header .grade-tag{
+  font-size:13px;
+  background:var(--ink);
+  color:var(--paper);
+  padding:2px 7px;
+  border-radius:4px;
+  font-weight:700;
+}
+header select{
+  min-height:44px;
+  font-size:16px;
+  font-weight:700;
+  border:2px solid var(--ink-sub);
+  border-radius:8px;
+  padding:0 10px;
+  background:var(--card);
+  max-width:min(360px,54vw);
+}
+header .sp{flex:1}
+header .tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+header .tools button{font-size:14px;padding:4px 10px;min-height:40px}
+
+/* メインレイアウト */
+main{
+  flex:1;
+  min-height:0;
+  display:grid;
+  grid-template-columns:minmax(0,1.25fr) minmax(300px,0.95fr);
+  gap:14px;
+  padding:12px 14px;
+  overflow:hidden;
+}
+
+/* 左：盤面エリア */
+.board-pane{
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.mission-bar{
+  flex:none;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  background:var(--card);
+  border:2px solid var(--ink);
+  border-radius:10px;
+  padding:8px 12px;
+  min-height:48px;
+}
+.mission-badge{
+  flex:none;
+  background:var(--ink);
+  color:var(--paper);
+  font-size:13px;
+  font-weight:700;
+  padding:3px 8px;
+  border-radius:5px;
+  white-space:nowrap;
+}
+.mission-text{
+  font-size:16px;
+  font-weight:700;
+  line-height:1.4;
+}
+.board-wrap{
+  flex:1;
+  min-height:0;
+  background:var(--card);
+  border:2px solid var(--ink);
+  border-radius:12px;
+  padding:10px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  overflow:hidden;
+}
+#gridSvg{
+  width:100%;
+  height:100%;
+  max-width:100%;
+  max-height:100%;
+  display:block;
+  user-select:none;
+}
+.board-status{
+  flex:none;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  font-size:14px;
+  color:var(--ink-sub);
+  padding:0 4px;
+  flex-wrap:wrap;
+}
+.board-status strong{color:var(--ink)}
+
+/* 自由作成ツールバー */
+.edit-bar{
+  flex:none;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+  background:#F2EDE2;
+  border:2px dashed var(--ink-sub);
+  border-radius:10px;
+  padding:6px 10px;
+}
+.edit-bar[hidden]{display:none}
+.edit-bar .lbl{font-size:14px;font-weight:700;margin-right:4px}
+.edit-bar button{min-height:38px;font-size:14px;padding:4px 10px}
+
+/* 右：プログラム操作パネル */
+.ctrl-pane{
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  overflow:auto;
+  padding-right:2px;
+}
+
+/* フィードバック欄 */
+.msg-box{
+  flex:none;
+  border:2px solid var(--ink-sub);
+  background:var(--card);
+  border-radius:10px;
+  padding:10px 14px;
+  min-height:66px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:16px;
+  line-height:1.45;
+  font-weight:700;
+}
+.msg-box.ok{background:var(--fill-ok);border-color:var(--ink-ok);color:#0E4524}
+.msg-box.err{background:var(--fill-err);border-color:var(--ink-alert);color:#8C2205}
+.msg-box.info{background:#EEF4FA;border-color:var(--ink-link);color:#0B3F70}
+.msg-icon{font-size:26px;flex:none;line-height:1}
+
+/* 命令ブロックエリア */
+.prog-card{
+  flex:none;
+  background:var(--card);
+  border:2px solid var(--ink);
+  border-radius:12px;
+  padding:12px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.prog-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.prog-head h2{
+  margin:0;
+  font-size:17px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.swap-btn{
+  font-size:14px;
+  min-height:38px;
+  padding:4px 10px;
+  border-color:var(--ink);
+}
+
+.cmd-list{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.cmd-block{
+  border:2.5px solid var(--ink);
+  border-radius:10px;
+  padding:10px 12px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  position:relative;
+  transition:box-shadow .15s,transform .15s;
+}
+.cmd-block.cmd-right{background:var(--fill-a)}
+.cmd-block.cmd-up{background:var(--fill-b)}
+.cmd-block.active{
+  box-shadow:0 0 0 4px var(--ink-alert);
+  transform:translateX(3px);
+}
+.cmd-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.cmd-title{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:18px;
+  font-weight:700;
+}
+.step-num{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:28px;
+  height:28px;
+  border-radius:50%;
+  background:var(--ink);
+  color:var(--paper);
+  font-size:15px;
+  font-weight:700;
+  flex:none;
+}
+.dir-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  font-size:18px;
+}
+.stepper{
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.stepper button{
+  width:46px;
+  height:46px;
+  min-height:46px;
+  padding:0;
+  font-size:24px;
+  line-height:1;
+  border-color:var(--ink);
+  background:var(--card);
+}
+.num-display{
+  width:56px;
+  height:46px;
+  border:2.5px solid var(--ink);
+  border-radius:8px;
+  background:#fff;
+  font-size:26px;
+  font-weight:700;
+  text-align:center;
+  line-height:42px;
+  color:var(--ink);
+  padding:0;
+}
+.num-display::-webkit-inner-spin-button,
+.num-display::-webkit-outer-spin-button{margin:0}
+.unit-txt{font-size:17px;font-weight:700}
+
+/* クイック数字ボタン（0〜8） */
+.quick-nums{
+  display:grid;
+  grid-template-columns:repeat(9,1fr);
+  gap:4px;
+}
+.quick-nums button{
+  min-height:34px;
+  padding:0;
+  font-size:15px;
+  border-width:1.5px;
+  border-radius:6px;
+  background:rgba(255,255,255,.85);
+}
+.quick-nums button.sel{
+  background:var(--ink);
+  color:var(--paper);
+  border-color:var(--ink);
+}
+
+.arrow-between{
+  text-align:center;
+  font-size:18px;
+  font-weight:700;
+  color:var(--ink-sub);
+  line-height:1;
+  margin:-4px 0;
+}
+
+/* 実行アクション */
+.action-row{
+  display:grid;
+  grid-template-columns:1.5fr 1fr;
+  gap:8px;
+}
+.sub-actions{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.sub-actions button{
+  flex:1;
+  min-width:110px;
+  font-size:15px;
+}
+
+/* 履歴（ためした きろく） */
+.history-card{
+  flex:1;
+  min-height:74px;
+  background:var(--card);
+  border:2px solid var(--line);
+  border-radius:10px;
+  padding:8px 12px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  overflow:auto;
+}
+.history-head{
+  font-size:14px;
+  font-weight:700;
+  color:var(--ink-sub);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.history-list{
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  font-size:14px;
+}
+.history-list li{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:4px 8px;
+  border-radius:6px;
+  background:#F6F3EC;
+}
+.history-list li.ok{background:var(--fill-ok)}
+.history-list li.err{background:var(--fill-err)}
+.history-empty{color:var(--ink-sub);font-size:13px}
+
+/* SVGスタイル */
+.cell-hit{fill:transparent;cursor:default}
+.edit-mode .cell-hit{cursor:pointer}
+.edit-mode .cell-hit:hover{fill:rgba(15,94,168,.12)}
+.grid-line{stroke:var(--grid);stroke-width:1.5}
+.axis-line{stroke:var(--ink);stroke-width:2.5}
+.axis-label{font-family:var(--font);font-size:15px;font-weight:700;fill:var(--ink)}
+.axis-caption{font-family:var(--font);font-size:14px;font-weight:700;fill:var(--ink-sub)}
+.step-dot-label{font-family:var(--font);font-size:12px;font-weight:700;fill:#fff;text-anchor:middle;dominant-baseline:central}
+
+/* レスポンシブ（縦向きタブレット・狭い画面） */
+@media (max-width:860px){
+  body{height:auto;min-height:100dvh;overflow:auto}
+  main{
+    grid-template-columns:1fr;
+    overflow:visible;
+    padding:10px;
+  }
+  .board-wrap{min-height:320px;aspect-ratio:1/0.92}
+  .ctrl-pane{overflow:visible}
+}
+
+/* モーダル（あそびかた） */
+dialog{
+  border:2.5px solid var(--ink);
+  border-radius:12px;
+  background:var(--paper);
+  padding:18px 22px;
+  max-width:min(560px,94vw);
+  box-shadow:0 12px 36px rgba(0,0,0,.25);
+}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+dialog h2{margin:0 0 10px;font-size:20px}
+dialog ol{margin:0 0 14px;padding-left:1.4em;line-height:1.7;font-size:15px}
+dialog .dlg-foot{display:flex;justify-content:flex-end}
+</style>
+</head>
+<body>
+
+<header>
+  <h1><span class="grade-tag">3年</span> わくわくプログラミング</h1>
+  <select id="stageSelect" aria-label="もんだいをえらぶ"></select>
+  <button id="randomBtn" type="button" title="あたらしいランダムもんだいをつくる">🎲 ランダム</button>
+  <div class="sp"></div>
+  <div class="tools">
+    <button id="toggleAxisBtn" type="button" aria-pressed="true">めもり</button>
+    <button id="toggleGhostBtn" type="button" aria-pressed="true">まえの道</button>
+    <button id="toggleSoundBtn" type="button" aria-pressed="true">音</button>
+    <button id="helpBtn" type="button">つかいかた</button>
+    <button id="fsBtn" type="button">全画面</button>
+  </div>
+</header>
+
+<main>
+  <section class="board-pane" aria-label="ます目ボード">
+    <div class="mission-bar">
+      <span class="mission-badge" id="missionBadge">もんだい 1</span>
+      <span class="mission-text" id="missionText">車を ゴール（はた）まで たどりつかせよう！</span>
+    </div>
+
+    <div class="edit-bar" id="editBar" hidden>
+      <span class="lbl">マスをおして おく：</span>
+      <button type="button" data-tool="start" aria-pressed="true">🚗 スタート</button>
+      <button type="button" data-tool="goal" aria-pressed="false">🏁 ゴール</button>
+      <button type="button" data-tool="block" aria-pressed="false">🪨 しょうがい</button>
+      <button type="button" data-tool="star" aria-pressed="false">⭐ ほし</button>
+      <button type="button" id="clearBlocksBtn">しょうがい全けし</button>
+    </div>
+
+    <div class="board-wrap" id="boardWrap">
+      <svg id="gridSvg" viewBox="0 0 560 490" role="img" aria-label="車とゴールのます目"></svg>
+    </div>
+
+    <div class="board-status">
+      <span id="posInfo">車のいち：みぎ <strong>0</strong>、うえ <strong>0</strong></span>
+      <span id="goalInfo">ゴールのいち：みぎ <strong>3</strong>、うえ <strong>2</strong></span>
+    </div>
+  </section>
+
+  <section class="ctrl-pane" aria-label="プログラムをつくる">
+    <div class="msg-box info" id="msgBox" role="status" aria-live="polite">
+      <span class="msg-icon" id="msgIcon">🚗</span>
+      <span id="msgText">「みぎに 何ます」「うえに 何ます」を いれて、「うごかす」を おそう！</span>
+    </div>
+
+    <div class="prog-card">
+      <div class="prog-head">
+        <h2>めいれい（プログラム）</h2>
+        <button id="swapBtn" class="swap-btn" type="button">↕ じゅんばんを いれかえる</button>
+      </div>
+
+      <div class="cmd-list" id="cmdList"></div>
+
+      <div class="action-row">
+        <button id="runBtn" class="run-btn" type="button">▶ うごかす</button>
+        <button id="resetBtn" type="button">↺ もどす</button>
+      </div>
+      <div class="sub-actions">
+        <button id="zeroBtn" type="button">かずを 0 にする</button>
+        <button id="nextBtn" class="primary" type="button" hidden>つぎの もんだいへ →</button>
+      </div>
+    </div>
+
+    <div class="history-card">
+      <div class="history-head">
+        <span>ためした きろく</span>
+        <span id="tryCount">0かい</span>
+      </div>
+      <ul class="history-list" id="historyList">
+        <li class="history-empty">まだ ためしていないよ。</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<dialog id="helpDlg">
+  <h2>つかいかた</h2>
+  <ol>
+    <li><strong>みぎに 何ます</strong>、<strong>うえに 何ます</strong> すすませるか、かずを いれます（＋/− や 0〜8のボタンで かんたんに えらべます）。</li>
+    <li><strong>「▶ うごかす」</strong>を おすと、めいれいの じゅんばんに 車が 1ますずつ うごきます。</li>
+    <li>いけや いわ（しょうがいぶつ）があるときは、<strong>「↕ じゅんばんを いれかえる」</strong>で、さきに すすむ むきを かえてみよう！</li>
+    <li>うまく いかなかったら、<strong>「↺ もどす」</strong>で スタートに もどして、かずや じゅんばんを なおして もういちど ためそう。</li>
+    <li><strong>「じぶんで つくる」</strong>を えらぶと、マスを おして じぶんだけの もんだいも つくれます。</li>
+  </ol>
+  <div class="dlg-foot">
+    <button id="closeHelpBtn" class="primary" type="button">わかった</button>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  'use strict';
+
+  // 盤面サイズ（交点・座標：x=0..8, y=0..6 の 9x7 格子点＝8ます×6ます）
+  // ※「間の数」と対応させ、スタートから右に最大8ます、上に最大6ます進める構成
+  const MAX_X = 8;
+  const MAX_Y = 6;
+
+  // ステージ定義（スモールステップ）
+  const STAGES = [
+    {
+      id: 's1',
+      label: '① まずは ためそう（基本）',
+      badge: 'もんだい 1',
+      text: '車を ゴール（はた）まで たどりつかせよう！',
+      start: { x: 0, y: 0 },
+      goal: { x: 3, y: 2 },
+      blocks: [],
+      stars: []
+    },
+    {
+      id: 's2',
+      label: '② もうすこし とおいよ',
+      badge: 'もんだい 2',
+      text: '右と 上に なんます すすむか かぞえて ためそう！',
+      start: { x: 0, y: 0 },
+      goal: { x: 6, y: 4 },
+      blocks: [],
+      stars: []
+    },
+    {
+      id: 's3',
+      label: '③ とちゅうから スタート！',
+      badge: 'もんだい 3',
+      text: 'スタートの いちに きをつけて、「あいだの数」を かぞえよう！',
+      start: { x: 2, y: 1 },
+      goal: { x: 7, y: 5 },
+      blocks: [],
+      stars: []
+    },
+    {
+      id: 's4',
+      label: '④ いわを よけて いこう（じゅんばん）',
+      badge: 'もんだい 4',
+      text: 'いわ（🪨）に ぶつからないように、すすむ じゅんばんを かんがえよう！',
+      start: { x: 0, y: 0 },
+      goal: { x: 4, y: 3 },
+      blocks: [{ x: 2, y: 0 }, { x: 3, y: 0 }, { x: 4, y: 1 }],
+      stars: []
+    },
+    {
+      id: 's5',
+      label: '⑤ いけを よけて いこう（じゅんばん）',
+      badge: 'もんだい 5',
+      text: 'さきに 右？ さきに 上？ じゅんばんを いれかえて ためそう！',
+      start: { x: 1, y: 1 },
+      goal: { x: 6, y: 5 },
+      blocks: [{ x: 1, y: 3 }, { x: 1, y: 4 }, { x: 3, y: 5 }],
+      stars: []
+    },
+    {
+      id: 's6',
+      label: '⑥ ほしを とって ゴールしよう！',
+      badge: 'もんだい 6',
+      text: 'とちゅうの ほし（⭐）を とってから ゴールに いこう！',
+      start: { x: 0, y: 0 },
+      goal: { x: 5, y: 4 },
+      blocks: [{ x: 2, y: 2 }],
+      stars: [{ x: 0, y: 4 }]
+    },
+    {
+      id: 's7',
+      label: '⑦ ほしと いわの チャレンジ',
+      badge: 'もんだい 7',
+      text: 'いわを よけて、ほし（⭐）を とって ゴールしよう！',
+      start: { x: 1, y: 0 },
+      goal: { x: 7, y: 4 },
+      blocks: [{ x: 1, y: 2 }, { x: 4, y: 4 }],
+      stars: [{ x: 7, y: 0 }]
+    },
+    {
+      id: 'custom',
+      label: '✏️ じぶんで もんだいを つくる',
+      badge: 'じゆう作成',
+      text: 'マスを おして スタート・ゴール・しょうがいぶつを おいて ためそう！',
+      start: { x: 0, y: 0 },
+      goal: { x: 5, y: 3 },
+      blocks: [{ x: 3, y: 0 }],
+      stars: []
+    }
+  ];
+
+  // 状態
+  let stageIdx = 0;
+  let currentStage = cloneStage(STAGES[0]);
+  let order = ['right', 'up']; // 実行順：['right','up'] または ['up','right']
+  let vals = { right: 0, up: 0 };
+  let car = { x: 0, y: 0, dir: 'right' }; // dir: 'right' | 'up'
+  let path = [];         // 今回の軌跡 [{x,y,step,dir}]
+  let ghostPath = [];    // 前回の軌跡 [{x,y}]
+  let collectedStars = new Set();
+  let running = false;
+  let animTimer = null;
+  let showAxis = true;
+  let showGhost = true;
+  let soundOn = true;
+  let editTool = 'start';
+  let history = [];
+  let audioCtx = null;
+
+  // DOM要素
+  const stageSelect = document.getElementById('stageSelect');
+  const randomBtn = document.getElementById('randomBtn');
+  const toggleAxisBtn = document.getElementById('toggleAxisBtn');
+  const toggleGhostBtn = document.getElementById('toggleGhostBtn');
+  const toggleSoundBtn = document.getElementById('toggleSoundBtn');
+  const helpBtn = document.getElementById('helpBtn');
+  const fsBtn = document.getElementById('fsBtn');
+  const missionBadge = document.getElementById('missionBadge');
+  const missionText = document.getElementById('missionText');
+  const editBar = document.getElementById('editBar');
+  const clearBlocksBtn = document.getElementById('clearBlocksBtn');
+  const boardWrap = document.getElementById('boardWrap');
+  const gridSvg = document.getElementById('gridSvg');
+  const posInfo = document.getElementById('posInfo');
+  const goalInfo = document.getElementById('goalInfo');
+  const msgBox = document.getElementById('msgBox');
+  const msgIcon = document.getElementById('msgIcon');
+  const msgText = document.getElementById('msgText');
+  const cmdList = document.getElementById('cmdList');
+  const swapBtn = document.getElementById('swapBtn');
+  const runBtn = document.getElementById('runBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const zeroBtn = document.getElementById('zeroBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const historyList = document.getElementById('historyList');
+  const tryCount = document.getElementById('tryCount');
+  const helpDlg = document.getElementById('helpDlg');
+  const closeHelpBtn = document.getElementById('closeHelpBtn');
+
+  // GAS 枠内など全画面が使えない環境では全画面ボタンを隠す
+  if (!document.fullscreenEnabled) {
+    fsBtn.hidden = true;
+  }
+
+  function cloneStage(s) {
+    return {
+      id: s.id,
+      label: s.label,
+      badge: s.badge,
+      text: s.text,
+      start: { ...s.start },
+      goal: { ...s.goal },
+      blocks: s.blocks.map(b => ({ ...b })),
+      stars: s.stars.map(st => ({ ...st }))
+    };
+  }
+
+  // 効果音（Web Audio API・外部ファイル不要）
+  function beep(freq, dur, type = 'sine', gainVal = 0.08, delay = 0) {
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    } catch (_) {}
+  }
+  function playStepSound(stepIdx) {
+    beep(360 + (stepIdx % 8) * 28, 0.07, 'triangle', 0.07);
+  }
+  function playStarSound() {
+    beep(880, 0.1, 'sine', 0.09, 0);
+    beep(1174, 0.14, 'sine', 0.09, 0.08);
+  }
+  function playGoalSound() {
+    beep(523.25, 0.12, 'triangle', 0.1, 0);
+    beep(659.25, 0.12, 'triangle', 0.1, 0.11);
+    beep(783.99, 0.12, 'triangle', 0.1, 0.22);
+    beep(1046.5, 0.28, 'triangle', 0.11, 0.33);
+  }
+  function playBumpSound() {
+    beep(170, 0.16, 'sawtooth', 0.07, 0);
+    beep(130, 0.2, 'sawtooth', 0.07, 0.12);
+  }
+
+  // 座標→SVGピクセル変換
+  const PAD_L = 62;
+  const PAD_R = 34;
+  const PAD_T = 36;
+  const PAD_B = 56;
+  const CELL = 56; // 1マスのピクセル幅（8*56=448, 6*56=336）
+  const SVG_W = PAD_L + MAX_X * CELL + PAD_R; // 544
+  const SVG_H = PAD_T + MAX_Y * CELL + PAD_B; // 428
+  gridSvg.setAttribute('viewBox', `0 0 ${SVG_W} ${SVG_H}`);
+
+  function toPx(x, y) {
+    return {
+      cx: PAD_L + x * CELL,
+      cy: PAD_T + (MAX_Y - y) * CELL
+    };
+  }
+
+  // ステージセレクト初期化
+  function initStageSelect() {
+    stageSelect.innerHTML = '';
+    STAGES.forEach((s, i) => {
+      const opt = document.createElement('option');
+      opt.value = String(i);
+      opt.textContent = s.label;
+      stageSelect.appendChild(opt);
+    });
+  }
+
+  function loadStage(idx, customObj = null) {
+    stopAnim();
+    if (customObj) {
+      currentStage = cloneStage(customObj);
+    } else {
+      stageIdx = idx;
+      stageSelect.value = String(idx);
+      currentStage = cloneStage(STAGES[idx]);
+    }
+    const isCustom = currentStage.id === 'custom';
+    editBar.hidden = !isCustom;
+    gridSvg.classList.toggle('edit-mode', isCustom);
+
+    missionBadge.textContent = currentStage.badge;
+    missionText.textContent = currentStage.text;
+
+    vals = { right: 0, up: 0 };
+    ghostPath = [];
+    history = [];
+    resetCar(false);
+    nextBtn.hidden = true;
+    setMsg('info', '🚗', '「みぎに 何ます」「うえに 何ます」を いれて、「▶ うごかす」を おそう！');
+    renderCommands();
+    renderHistory();
+    renderBoard();
+  }
+
+  // ランダム問題生成（確実に解ける問題を生成）
+  function makeRandomStage() {
+    const sx = Math.floor(Math.random() * 3); // 0..2
+    const sy = Math.floor(Math.random() * 2); // 0..1
+    const dx = 2 + Math.floor(Math.random() * (MAX_X - sx - 1)); // 2..
+    const dy = 2 + Math.floor(Math.random() * (MAX_Y - sy - 1)); // 2..
+    const gx = Math.min(MAX_X, sx + dx);
+    const gy = Math.min(MAX_Y, sy + dy);
+
+    const blocks = [];
+    const stars = [];
+    // 60%の確率で片方のルートに障害物を置いて順番を考えさせる
+    const withBlock = Math.random() < 0.65;
+    if (withBlock) {
+      const blockRightFirst = Math.random() < 0.5;
+      if (blockRightFirst) {
+        // 右→上ルート（(sx..gx, sy) または (gx, sy..gy)）のどこかに障害物
+        const bx = sx + 1 + Math.floor(Math.random() * Math.max(1, gx - sx - 1));
+        blocks.push({ x: bx, y: sy });
+      } else {
+        // 上→右ルート（(sx, sy..gy)）のどこかに障害物
+        const by = sy + 1 + Math.floor(Math.random() * Math.max(1, gy - sy - 1));
+        blocks.push({ x: sx, y: by });
+      }
+    } else if (Math.random() < 0.5) {
+      // 障害物なしの代わりに星を角に置く
+      if (Math.random() < 0.5) {
+        stars.push({ x: gx, y: sy });
+      } else {
+        stars.push({ x: sx, y: gy });
+      }
+    }
+
+    const rStage = {
+      id: 'random',
+      label: '🎲 ランダムもんだい',
+      badge: 'ランダム',
+      text: blocks.length
+        ? 'しょうがいぶつ（🪨）を よけて、ゴールまで たどりつかせよう！'
+        : stars.length
+          ? 'ほし（⭐）を とってから、ゴールまで たどりつかせよう！'
+          : '車を ゴール（はた）まで たどりつかせよう！',
+      start: { x: sx, y: sy },
+      goal: { x: gx, y: gy },
+      blocks,
+      stars
+    };
+    loadStage(stageIdx, rStage);
+  }
+
+  function setMsg(type, icon, text) {
+    msgBox.className = 'msg-box ' + type;
+    msgIcon.textContent = icon;
+    msgText.textContent = text;
+  }
+
+  function stopAnim() {
+    if (animTimer) {
+      clearTimeout(animTimer);
+      animTimer = null;
+    }
+    running = false;
+    updateControlLocks();
+    highlightCmd(null);
+  }
+
+  function resetCar(saveGhost = true) {
+    stopAnim();
+    if (saveGhost && path.length > 1) {
+      ghostPath = path.map(p => ({ x: p.x, y: p.y }));
+    }
+    car = { x: currentStage.start.x, y: currentStage.start.y, dir: order[0] };
+    path = [{ x: car.x, y: car.y, step: 0, dir: car.dir }];
+    collectedStars = new Set();
+    renderBoard();
+    updatePosStatus();
+  }
+
+  function updatePosStatus() {
+    if (showAxis) {
+      posInfo.innerHTML = `車のいち：みぎ <strong>${car.x}</strong>、うえ <strong>${car.y}</strong>`;
+      goalInfo.innerHTML = `ゴールのいち：みぎ <strong>${currentStage.goal.x}</strong>、うえ <strong>${currentStage.goal.y}</strong>`;
+    } else {
+      posInfo.textContent = 'めもり：かくしています（マスを かぞえよう！）';
+      goalInfo.textContent = '';
+    }
+  }
+
+  function updateControlLocks() {
+    runBtn.disabled = running;
+    swapBtn.disabled = running;
+    zeroBtn.disabled = running;
+    stageSelect.disabled = running;
+    randomBtn.disabled = running;
+    cmdList.querySelectorAll('button, input').forEach(el => {
+      el.disabled = running;
+    });
+  }
+
+  function highlightCmd(dir) {
+    cmdList.querySelectorAll('.cmd-block').forEach(el => {
+      el.classList.toggle('active', el.dataset.dir === dir);
+    });
+  }
+
+  // 命令カード描画
+  function renderCommands() {
+    cmdList.innerHTML = '';
+    order.forEach((dir, idx) => {
+      const isRight = dir === 'right';
+      const maxVal = isRight ? MAX_X : MAX_Y;
+      const block = document.createElement('div');
+      block.className = `cmd-block ${isRight ? 'cmd-right' : 'cmd-up'}`;
+      block.dataset.dir = dir;
+
+      const quickBtns = [];
+      for (let n = 0; n <= maxVal; n++) {
+        quickBtns.push(
+          `<button type="button" class="qnum ${vals[dir] === n ? 'sel' : ''}" data-dir="${dir}" data-n="${n}">${n}</button>`
+        );
+      }
+
+      block.innerHTML = `
+        <div class="cmd-top">
+          <div class="cmd-title">
+            <span class="step-num">${idx + 1}</span>
+            <span class="dir-badge">${isRight ? '➡ みぎに' : '⬆ うえに'}</span>
+          </div>
+          <div class="stepper">
+            <button type="button" class="dec" data-dir="${dir}" aria-label="${isRight ? 'みぎを1へらす' : 'うえを1へらす'}">−</button>
+            <input type="number" class="num-display" data-dir="${dir}" min="0" max="${maxVal}" value="${vals[dir]}" inputmode="numeric" aria-label="${isRight ? 'みぎにすすむます数' : 'うえにすすむます数'}">
+            <button type="button" class="inc" data-dir="${dir}" aria-label="${isRight ? 'みぎを1ふやす' : 'うえを1ふやす'}">＋</button>
+            <span class="unit-txt">ます</span>
+          </div>
+        </div>
+        <div class="quick-nums" style="grid-template-columns:repeat(${maxVal + 1},1fr)">
+          ${quickBtns.join('')}
+        </div>
+      `;
+      cmdList.appendChild(block);
+
+      if (idx === 0) {
+        const arr = document.createElement('div');
+        arr.className = 'arrow-between';
+        arr.textContent = '↓ つぎに';
+        cmdList.appendChild(arr);
+      }
+    });
+    updateControlLocks();
+  }
+
+  function setVal(dir, n) {
+    const maxVal = dir === 'right' ? MAX_X : MAX_Y;
+    const clamped = Math.max(0, Math.min(maxVal, Number.isFinite(n) ? Math.floor(n) : 0));
+    vals[dir] = clamped;
+    renderCommands();
+  }
+
+  // 命令パネルのイベント委譲
+  cmdList.addEventListener('click', (e) => {
+    if (running) return;
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const dir = btn.dataset.dir;
+    if (!dir) return;
+    if (btn.classList.contains('dec')) setVal(dir, vals[dir] - 1);
+    else if (btn.classList.contains('inc')) setVal(dir, vals[dir] + 1);
+    else if (btn.classList.contains('qnum')) setVal(dir, Number(btn.dataset.n));
+  });
+  cmdList.addEventListener('change', (e) => {
+    const inp = e.target.closest('input.num-display');
+    if (!inp) return;
+    setVal(inp.dataset.dir, parseInt(inp.value, 10) || 0);
+  });
+
+  // 順番入れ替え
+  swapBtn.addEventListener('click', () => {
+    if (running) return;
+    order = [order[1], order[0]];
+    if (path.length <= 1) {
+      car.dir = order[0];
+      renderBoard();
+    }
+    renderCommands();
+    beep(520, 0.06, 'sine', 0.05);
+  });
+
+  // 履歴描画
+  function renderHistory() {
+    tryCount.textContent = `${history.length}かい`;
+    if (history.length === 0) {
+      historyList.innerHTML = '<li class="history-empty">まだ ためしていないよ。</li>';
+      return;
+    }
+    historyList.innerHTML = history.map((h, i) => {
+      const no = history.length - i;
+      const cls = h.status === 'ok' ? 'ok' : h.status === 'err' ? 'err' : '';
+      return `<li class="${cls}"><span>${no}. ${h.cmdText}</span><strong>${h.result}</strong></li>`;
+    }).join('');
+  }
+
+  function hasBlock(x, y) {
+    return currentStage.blocks.some(b => b.x === x && b.y === y);
+  }
+  function starIndexAt(x, y) {
+    return currentStage.stars.findIndex(s => s.x === x && s.y === y);
+  }
+
+  // 実行処理
+  function runProgram() {
+    if (running) return;
+    // すでに動いた後なら、前の道を残してスタートに戻してから実行
+    resetCar(true);
+    nextBtn.hidden = true;
+
+    const steps = [];
+    order.forEach(dir => {
+      const cnt = vals[dir];
+      for (let i = 1; i <= cnt; i++) {
+        steps.push({ dir, stepInDir: i });
+      }
+    });
+
+    const cmdText = order.map(d => (d === 'right' ? `みぎ${vals.right}` : `うえ${vals.up}`)).join(' → ');
+
+    if (steps.length === 0) {
+      setMsg('info', '🤔', 'かずが 0 のままだよ。「みぎ」や「うえ」に かずを いれてみよう！');
+      return;
+    }
+
+    running = true;
+    updateControlLocks();
+    setMsg('info', '🚗', 'しゅっぱつ！ 1ますずつ うごくよ…');
+
+    let idx = 0;
+    function tick() {
+      if (!running) return;
+      if (idx >= steps.length) {
+        finishRun(cmdText, null);
+        return;
+      }
+      const st = steps[idx];
+      highlightCmd(st.dir);
+      const nx = car.x + (st.dir === 'right' ? 1 : 0);
+      const ny = car.y + (st.dir === 'up' ? 1 : 0);
+
+      // 盤面外チェック
+      if (nx > MAX_X || ny > MAX_Y || nx < 0 || ny < 0) {
+        car.dir = st.dir;
+        renderBoard();
+        playBumpSound();
+        finishRun(cmdText, 'out');
+        return;
+      }
+      // 障害物チェック
+      if (hasBlock(nx, ny)) {
+        car.dir = st.dir;
+        renderBoard();
+        playBumpSound();
+        finishRun(cmdText, 'block');
+        return;
+      }
+
+      car.x = nx;
+      car.y = ny;
+      car.dir = st.dir;
+      path.push({ x: nx, y: ny, step: st.stepInDir, dir: st.dir });
+
+      const sIdx = starIndexAt(nx, ny);
+      if (sIdx >= 0 && !collectedStars.has(sIdx)) {
+        collectedStars.add(sIdx);
+        playStarSound();
+      } else {
+        playStepSound(idx);
+      }
+
+      renderBoard();
+      updatePosStatus();
+      idx++;
+      animTimer = setTimeout(tick, 340);
+    }
+
+    animTimer = setTimeout(tick, 180);
+  }
+
+  function finishRun(cmdText, failReason) {
+    stopAnim();
+    if (failReason === 'out') {
+      setMsg('err', '🚧', 'はしまで いったよ！ かずを すこし へらして もういちど ためしてみよう。');
+      history.unshift({ cmdText, result: 'はしに ぶつかった', status: 'err' });
+      renderHistory();
+      return;
+    }
+    if (failReason === 'block') {
+      setMsg('err', '🪨', 'しょうがいぶつに ぶつかったよ！「↕ じゅんばんを いれかえる」を ためしてみよう！');
+      history.unshift({ cmdText, result: 'しょうがいに ぶつかった', status: 'err' });
+      renderHistory();
+      return;
+    }
+
+    const atGoal = car.x === currentStage.goal.x && car.y === currentStage.goal.y;
+    const allStars = collectedStars.size === currentStage.stars.length;
+
+    if (atGoal && allStars) {
+      playGoalSound();
+      const altHint = currentStage.blocks.length === 0 && currentStage.stars.length === 0
+        ? ' じゅんばんを いれかえても ゴールできるかな？'
+        : '';
+      setMsg('ok', '🎉', `やったね！ ゴールに たどりついたよ！（${cmdText}）${altHint}`);
+      history.unshift({ cmdText, result: 'ゴール！ 🎉', status: 'ok' });
+      if (currentStage.id !== 'custom' && currentStage.id !== 'random' && stageIdx < STAGES.length - 2) {
+        nextBtn.hidden = false;
+      }
+    } else if (atGoal && !allStars) {
+      playBumpSound();
+      setMsg('err', '⭐', 'ゴールに ついたけど、ほし（⭐）を とっていないよ！ じゅんばんを かえてみよう！');
+      history.unshift({ cmdText, result: 'ほしが まだ', status: 'err' });
+    } else {
+      const dx = currentStage.goal.x - car.x;
+      const dy = currentStage.goal.y - car.y;
+      const hints = [];
+      if (dx > 0) hints.push(`みぎに あと ${dx}ます`);
+      else if (dx < 0) hints.push(`みぎに ${-dx}ます いきすぎ`);
+      if (dy > 0) hints.push(`うえに あと ${dy}ます`);
+      else if (dy < 0) hints.push(`うえに ${-dy}ます いきすぎ`);
+      setMsg('info', '🧭', `おしい！ ゴールの ばしょと ちがうよ（${hints.join('、')}）。なおして ためしてみよう！`);
+      history.unshift({ cmdText, result: 'おしい！', status: 'info' });
+    }
+    renderHistory();
+  }
+
+  // SVG盤面描画
+  function renderBoard() {
+    const parts = [];
+
+    // 盤面のうすい背景
+    parts.push(`<rect x="${PAD_L}" y="${PAD_T}" width="${MAX_X * CELL}" height="${MAX_Y * CELL}" fill="#FFFDF8" stroke="${getCss('--ink')}" stroke-width="2" rx="4"/>`);
+
+    // グリッド線
+    for (let x = 1; x < MAX_X; x++) {
+      const px = PAD_L + x * CELL;
+      parts.push(`<line x1="${px}" y1="${PAD_T}" x2="${px}" y2="${PAD_T + MAX_Y * CELL}" class="grid-line"/>`);
+    }
+    for (let y = 1; y < MAX_Y; y++) {
+      const py = PAD_T + y * CELL;
+      parts.push(`<line x1="${PAD_L}" y1="${py}" x2="${PAD_L + MAX_X * CELL}" y2="${py}" class="grid-line"/>`);
+    }
+
+    // 軸線（太め）
+    parts.push(`<line x1="${PAD_L}" y1="${PAD_T + MAX_Y * CELL}" x2="${PAD_L + MAX_X * CELL}" y2="${PAD_T + MAX_Y * CELL}" class="axis-line"/>`);
+    parts.push(`<line x1="${PAD_L}" y1="${PAD_T}" x2="${PAD_L}" y2="${PAD_T + MAX_Y * CELL}" class="axis-line"/>`);
+
+    // 目盛り
+    if (showAxis) {
+      for (let x = 0; x <= MAX_X; x++) {
+        const { cx, cy } = toPx(x, 0);
+        parts.push(`<text x="${cx}" y="${cy + 24}" text-anchor="middle" class="axis-label">${x}</text>`);
+      }
+      for (let y = 0; y <= MAX_Y; y++) {
+        const { cx, cy } = toPx(0, y);
+        parts.push(`<text x="${cx - 18}" y="${cy + 5}" text-anchor="end" class="axis-label">${y}</text>`);
+      }
+      parts.push(`<text x="${PAD_L + (MAX_X * CELL) / 2}" y="${SVG_H - 8}" text-anchor="middle" class="axis-caption">みぎに すすむ かず →</text>`);
+      parts.push(`<text x="16" y="${PAD_T + (MAX_Y * CELL) / 2}" text-anchor="middle" transform="rotate(-90 16 ${PAD_T + (MAX_Y * CELL) / 2})" class="axis-caption">うえに すすむ かず →</text>`);
+    }
+
+    // 格子点の小さな丸（交点を見やすく）
+    for (let x = 0; x <= MAX_X; x++) {
+      for (let y = 0; y <= MAX_Y; y++) {
+        const { cx, cy } = toPx(x, y);
+        parts.push(`<circle cx="${cx}" cy="${cy}" r="3" fill="#B9B2A0"/>`);
+      }
+    }
+
+    // 前の道（ゴースト軌跡）
+    if (showGhost && ghostPath.length > 1) {
+      const pts = ghostPath.map(p => {
+        const { cx, cy } = toPx(p.x, p.y);
+        return `${cx},${cy}`;
+      }).join(' ');
+      parts.push(`<polyline points="${pts}" fill="none" stroke="#9AA3AE" stroke-width="6" stroke-dasharray="6 6" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/>`);
+      const last = ghostPath[ghostPath.length - 1];
+      const lp = toPx(last.x, last.y);
+      parts.push(`<circle cx="${lp.cx}" cy="${lp.cy}" r="8" fill="none" stroke="#7A8490" stroke-width="2.5" stroke-dasharray="3 3"/>`);
+    }
+
+    // 今回の軌跡（色分け：右＝青、上＝橙茶）
+    if (path.length > 1) {
+      for (let i = 1; i < path.length; i++) {
+        const a = toPx(path[i - 1].x, path[i - 1].y);
+        const b = toPx(path[i].x, path[i].y);
+        const isRight = path[i].dir === 'right';
+        const col = isRight ? '#0F5EA8' : '#C66A00';
+        const dash = isRight ? '' : 'stroke-dasharray="9 5"';
+        parts.push(`<line x1="${a.cx}" y1="${a.cy}" x2="${b.cx}" y2="${b.cy}" stroke="${col}" stroke-width="6" stroke-linecap="round" ${dash}/>`);
+        // ステップ番号のバッジ（1ますごとの「間の数」を実感させる）
+        const mx = (a.cx + b.cx) / 2;
+        const my = (a.cy + b.cy) / 2;
+        parts.push(`<circle cx="${mx}" cy="${my}" r="10" fill="${col}"/>`);
+        parts.push(`<text x="${mx}" y="${my}" class="step-dot-label">${path[i].step}</text>`);
+      }
+    }
+
+    // スタート地点の目印
+    {
+      const sp = toPx(currentStage.start.x, currentStage.start.y);
+      parts.push(`<circle cx="${sp.cx}" cy="${sp.cy}" r="18" fill="#E8F0F8" stroke="#0F5EA8" stroke-width="2" stroke-dasharray="4 3"/>`);
+      parts.push(`<text x="${sp.cx}" y="${sp.cy + 29}" text-anchor="middle" font-size="11" font-weight="700" fill="#0F5EA8">スタート</text>`);
+    }
+
+    // 障害物（いわ）
+    currentStage.blocks.forEach(b => {
+      const { cx, cy } = toPx(b.x, b.y);
+      parts.push(`
+        <g transform="translate(${cx},${cy})">
+          <path d="M-19,12 L-16,-7 L-4,-17 L11,-13 L19,-1 L16,12 Z" fill="#7D7568" stroke="#1A1A1A" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M-11,-5 L-2,-12 L7,-8" fill="none" stroke="#B8B0A2" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="-10" y1="12" x2="12" y2="12" stroke="#1A1A1A" stroke-width="2"/>
+        </g>
+      `);
+    });
+
+    // 星（通過アイテム）
+    currentStage.stars.forEach((st, idx) => {
+      const { cx, cy } = toPx(st.x, st.y);
+      const got = collectedStars.has(idx);
+      const fill = got ? '#E8E3D5' : '#FFD13B';
+      const op = got ? '0.45' : '1';
+      parts.push(`
+        <g transform="translate(${cx},${cy})" opacity="${op}">
+          <polygon points="0,-19 5.5,-6.5 19,-5.5 8.5,3.5 11.8,17 0,9.8 -11.8,17 -8.5,3.5 -19,-5.5 -5.5,-6.5"
+            fill="${fill}" stroke="#1A1A1A" stroke-width="2" stroke-linejoin="round"/>
+        </g>
+      `);
+    });
+
+    // ゴール（はた）
+    {
+      const gp = toPx(currentStage.goal.x, currentStage.goal.y);
+      parts.push(`
+        <g transform="translate(${gp.cx},${gp.cy})">
+          <circle cx="0" cy="0" r="19" fill="#FFF3D1" stroke="#C0330A" stroke-width="2.5"/>
+          <line x1="-6" y1="12" x2="-6" y2="-13" stroke="#1A1A1A" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="-5,-13 13,-7 -5,0" fill="#D9381E" stroke="#1A1A1A" stroke-width="1.8" stroke-linejoin="round"/>
+          <text x="0" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#C0330A">ゴール</text>
+        </g>
+      `);
+    }
+
+    // 車（SVGイラスト・進行方向に合わせて向きを変える）
+    {
+      const cp = toPx(car.x, car.y);
+      const rot = car.dir === 'up' ? -90 : 0;
+      parts.push(`
+        <g transform="translate(${cp.cx},${cp.cy}) rotate(${rot})">
+          <!-- 車体 -->
+          <rect x="-20" y="-12" width="40" height="24" rx="7" fill="#E34A27" stroke="#1A1A1A" stroke-width="2.5"/>
+          <!-- フロントガラス（進行方向＝右側） -->
+          <path d="M4,-9 L12,-7 L12,7 L4,9 Z" fill="#C9DFF4" stroke="#1A1A1A" stroke-width="1.8" stroke-linejoin="round"/>
+          <!-- リアウィンドウ -->
+          <rect x="-13" y="-7" width="11" height="14" rx="2.5" fill="#F8D99A" stroke="#1A1A1A" stroke-width="1.5"/>
+          <!-- ライト（前） -->
+          <circle cx="19" cy="-7" r="2.5" fill="#FFF176" stroke="#1A1A1A" stroke-width="1.2"/>
+          <circle cx="19" cy="7" r="2.5" fill="#FFF176" stroke="#1A1A1A" stroke-width="1.2"/>
+          <!-- タイヤ -->
+          <rect x="-14" y="-15" width="9" height="4" rx="1.5" fill="#1A1A1A"/>
+          <rect x="6" y="-15" width="9" height="4" rx="1.5" fill="#1A1A1A"/>
+          <rect x="-14" y="11" width="9" height="4" rx="1.5" fill="#1A1A1A"/>
+          <rect x="6" y="11" width="9" height="4" rx="1.5" fill="#1A1A1A"/>
+        </g>
+      `);
+    }
+
+    // 自由作成モード用のクリック判定（全格子点）
+    for (let x = 0; x <= MAX_X; x++) {
+      for (let y = 0; y <= MAX_Y; y++) {
+        const { cx, cy } = toPx(x, y);
+        parts.push(`<rect x="${cx - CELL / 2}" y="${cy - CELL / 2}" width="${CELL}" height="${CELL}" class="cell-hit" data-x="${x}" data-y="${y}"/>`);
+      }
+    }
+
+    gridSvg.innerHTML = parts.join('');
+  }
+
+  function getCss(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  // 自由作成モード：盤面クリック
+  gridSvg.addEventListener('click', (e) => {
+    if (running || currentStage.id !== 'custom') return;
+    const hit = e.target.closest('.cell-hit');
+    if (!hit) return;
+    const x = Number(hit.dataset.x);
+    const y = Number(hit.dataset.y);
+
+    const isStart = currentStage.start.x === x && currentStage.start.y === y;
+    const isGoal = currentStage.goal.x === x && currentStage.goal.y === y;
+
+    if (editTool === 'start') {
+      if (isGoal) return;
+      currentStage.start = { x, y };
+      currentStage.blocks = currentStage.blocks.filter(b => !(b.x === x && b.y === y));
+      currentStage.stars = currentStage.stars.filter(s => !(s.x === x && s.y === y));
+    } else if (editTool === 'goal') {
+      if (isStart) return;
+      currentStage.goal = { x, y };
+      currentStage.blocks = currentStage.blocks.filter(b => !(b.x === x && b.y === y));
+      currentStage.stars = currentStage.stars.filter(s => !(s.x === x && s.y === y));
+    } else if (editTool === 'block') {
+      if (isStart || isGoal) return;
+      const idx = currentStage.blocks.findIndex(b => b.x === x && b.y === y);
+      if (idx >= 0) currentStage.blocks.splice(idx, 1);
+      else {
+        currentStage.stars = currentStage.stars.filter(s => !(s.x === x && s.y === y));
+        currentStage.blocks.push({ x, y });
+      }
+    } else if (editTool === 'star') {
+      if (isStart || isGoal) return;
+      const idx = currentStage.stars.findIndex(s => s.x === x && s.y === y);
+      if (idx >= 0) currentStage.stars.splice(idx, 1);
+      else {
+        currentStage.blocks = currentStage.blocks.filter(b => !(b.x === x && b.y === y));
+        currentStage.stars.push({ x, y });
+      }
+    }
+    ghostPath = [];
+    resetCar(false);
+    beep(600, 0.05, 'sine', 0.05);
+  });
+
+  // 編集ツールバー切替
+  editBar.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-tool]');
+    if (!btn) return;
+    editTool = btn.dataset.tool;
+    editBar.querySelectorAll('button[data-tool]').forEach(b => {
+      b.setAttribute('aria-pressed', String(b === btn));
+    });
+  });
+
+  clearBlocksBtn.addEventListener('click', () => {
+    if (running || currentStage.id !== 'custom') return;
+    currentStage.blocks = [];
+    currentStage.stars = [];
+    resetCar(false);
+  });
+
+  // 各種ボタンイベント
+  stageSelect.addEventListener('change', () => {
+    loadStage(Number(stageSelect.value));
+  });
+  randomBtn.addEventListener('click', () => {
+    makeRandomStage();
+  });
+  runBtn.addEventListener('click', runProgram);
+  resetBtn.addEventListener('click', () => {
+    resetCar(true);
+    setMsg('info', '🚗', 'スタートに もどしたよ。かずや じゅんばんを なおして ためしてみよう！');
+  });
+  zeroBtn.addEventListener('click', () => {
+    if (running) return;
+    vals = { right: 0, up: 0 };
+    renderCommands();
+    resetCar(false);
+  });
+  nextBtn.addEventListener('click', () => {
+    if (stageIdx < STAGES.length - 2) {
+      loadStage(stageIdx + 1);
+    }
+  });
+
+  toggleAxisBtn.addEventListener('click', () => {
+    showAxis = !showAxis;
+    toggleAxisBtn.setAttribute('aria-pressed', String(showAxis));
+    renderBoard();
+    updatePosStatus();
+  });
+  toggleGhostBtn.addEventListener('click', () => {
+    showGhost = !showGhost;
+    toggleGhostBtn.setAttribute('aria-pressed', String(showGhost));
+    renderBoard();
+  });
+  toggleSoundBtn.addEventListener('click', () => {
+    soundOn = !soundOn;
+    toggleSoundBtn.setAttribute('aria-pressed', String(soundOn));
+  });
+  helpBtn.addEventListener('click', () => helpDlg.showModal());
+  closeHelpBtn.addEventListener('click', () => helpDlg.close());
+  fsBtn.addEventListener('click', () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  });
+
+  // 初期化
+  initStageSelect();
+  loadStage(0);
+})();
+</script>
+</body>
+</html>
