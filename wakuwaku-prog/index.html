@@ -9,7 +9,7 @@
      主操作 64px、余白の単位 8px（本文18pxの約半分）。
      色トークンは - リポジトリ skills/color-coding/SKILL.md の既定値（赤×緑不使用・塗り2色＋白）。
      教師が URL で決めるもの（児童の画面には出さない）：
-       ?step=1〜5  はじめの段階　?lock=1  段階を切りかえさせない　?sound=1  音を出す
+       ?step=1〜3  はじめの段階　?lock=1  段階を切りかえさせない　?sound=1  音を出す
        ?mode=cook  りょうり（今は表に出していない） -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>わくわくプログラミング（3年）</title>
@@ -93,9 +93,9 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
 .stage-seg{
   flex:1;
   display:grid;
-  grid-template-columns:repeat(5,1fr);
+  grid-template-columns:repeat(3,1fr);
   gap:8px;
-  max-width:960px;
+  max-width:720px;
 }
 .stage-seg button{padding:0 8px;font-size:17px;white-space:nowrap}
 .stage-seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-width:3px}
@@ -226,7 +226,7 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
 
 /* プログラム：上から下へ積む。命令どうしは すき間なく つなげる（押しても入れる場所が動くだけで、押しまちがえの損が小さい） */
 .prog-col{min-height:0;display:flex;flex-direction:column;gap:8px}
-/* ③だけ：じぶんの／あ／い（指導書の発問「あといのどちらですか」と同じ形で比べる） */
+/* ②だけ：じぶんの／あ／い（指導書の発問「あといのどちらですか」と同じ形で比べる） */
 .slot-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .slot-seg[hidden]{display:none}
 .slot-seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-width:3px}
@@ -318,6 +318,31 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
   border:2px dashed var(--line);
   border-left:none;
 }
+/* ドラッグ：もとの部品は薄く残し、指の下に写しを出す。落とす場所は入れる場所と同じ青い線で示す。
+   プログラムの外では写しを薄くし、ごみばこの印を出す（そこで はなすと消える） */
+.car-view{-webkit-user-select:none;user-select:none}
+#palette .cmd,.stack .node:not(.c-start),.stack .loop-bar{touch-action:none}
+.is-dragging{opacity:.3}
+.drag-ghost{position:fixed;left:0;top:0;z-index:50;margin:0;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.drag-ghost .del-mark{display:none}
+.drag-ghost.will-del > :not(.del-mark){opacity:.35}
+.drag-ghost.will-del .del-mark{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:absolute;
+  top:-16px;
+  right:-16px;
+  width:48px;
+  height:48px;
+  border-radius:50%;
+  background:var(--ink);
+  color:#FFFFFF;
+}
+.drag-ghost .del-mark svg{width:28px;height:28px}
+.drag-ghost.no-drop{opacity:.5}
+.stack.is-drag .has-cursor:not(.drop-after){box-shadow:none}
+.drop-after{box-shadow:inset 0 -8px 0 var(--cat-1)}
 /* 入れる場所＝押した物の すぐ下。下の辺に青い太い線（影で描き、大きさを変えない） */
 .has-cursor{box-shadow:inset 0 -8px 0 var(--cat-1)}
 .is-run{outline:4px solid var(--cat-1);outline-offset:-4px;position:relative;z-index:1}
@@ -508,11 +533,9 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
 <header>
   <h1>わくわくプログラミング</h1>
   <div class="stage-seg" id="stageSeg" data-group="stage">
-    <button type="button" data-stage="1" aria-pressed="true">① 1つ</button>
-    <button type="button" data-stage="2" aria-pressed="false">② 3つ</button>
-    <button type="button" data-stage="3" aria-pressed="false">③ くり返す</button>
-    <button type="button" data-stage="4" aria-pressed="false">④ はた</button>
-    <button type="button" data-stage="5" aria-pressed="false">⑤ ほし</button>
+    <button type="button" data-stage="1" aria-pressed="true">① れんしゅう</button>
+    <button type="button" data-stage="2" aria-pressed="false">② くり返す</button>
+    <button type="button" data-stage="3" aria-pressed="false">③ 本番</button>
   </div>
   <span class="stage-name" id="stageName"></span>
 </header>
@@ -659,32 +682,22 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
     flag: '<ellipse cx="-6" cy="18" rx="10" ry="3.5" fill="#7A7F86"/><line x1="-6" y1="18" x2="-6" y2="-19" stroke="#1A1A1A" stroke-width="3.5" stroke-linecap="round"/><path d="M-5,-19 L17,-10 L-5,-1 Z" fill="#0F5EA8" stroke="#1A1A1A" stroke-width="1.8" stroke-linejoin="round"/>',
     star: '<path d="M0,-20 L5.9,-8.1 L19,-6.2 L9.5,3.1 L11.8,16.2 L0,10 L-11.8,16.2 L-9.5,3.1 L-19,-6.2 L-5.9,-8.1 Z" fill="#FBE3B4" stroke="#C86A00" stroke-width="3" stroke-linejoin="round"/>'
   };
-  const ITEM_NAME = { coin: 'コイン', flag: 'はた', star: 'ほし' };
 
   // ばん（教科書の図は写さず、同じ考え方で作った配置）
-  // A：[前,右,前,左] でも [右,前,左,前] でも3回くり返して集められる（向きを元にもどす要がある）
-  // B：はじめの向きが右。[前,前,左,前,右] などを3回
-  // C：正方形をまわる。[前,前,右] を3回（向きをもどさなくてよい）
+  // A（4×4・何もない）：①は右ななめ前の はた1つ。②はその続きで、[前,右,前,左] を3回 くり返す階だん
+  // B（7×7・本番）：[前,前,右,前,左] を3回。②の くり返しを そのまま使う・左を向くを わすれる・回数を ふやす と たてものや外に ぶつかる
   const BOARDS = {
-    A: { w: 7, h: 7, start: { x: 1, y: 1, d: 0 }, item: 'coin',
-         items: [[2, 2], [3, 3], [4, 4]],
-         walls: [[0, 4], [1, 4], [1, 5], [0, 5], [5, 1], [6, 1], [5, 2], [4, 0], [6, 5], [5, 6]] },
-    B: { w: 7, h: 7, start: { x: 0, y: 1, d: 1 }, item: 'flag',
-         items: [[2, 2], [4, 3], [6, 4]],
-         walls: [[0, 4], [0, 5], [1, 5], [2, 6], [3, 0], [5, 1], [6, 0], [4, 6], [3, 5]] },
-    C: { w: 7, h: 7, start: { x: 2, y: 2, d: 0 }, item: 'star',
-         items: [[2, 4], [4, 4], [4, 2]],
-         walls: [[3, 3], [0, 0], [0, 6], [6, 6], [6, 0], [6, 3], [3, 0], [0, 3]] }
+    A: { w: 4, h: 4, start: { x: 0, y: 0, d: 0 }, walls: [] },
+    B: { w: 7, h: 7, start: { x: 0, y: 0, d: 0 },
+         walls: [[1, 1], [2, 2], [3, 4], [4, 5], [5, 2], [6, 2], [5, 0], [0, 5], [0, 6], [6, 6]] }
   };
 
   // min：その段階で使える命令での いちばん少ない命令数（くり返すは 1こ と数える）。
-  // 全探索で確かめた値（①FRF ②FRFFLFFRF ③[FRFL]×3 ④[FFLFR]×3 ⑤[FFR]×3）。盤を変えたら数え直す。
+  // 全探索で確かめた値（①FRF ②[FRFL]×3 ③[FFRFL]×3）。盤を変えたら数え直す。
   const STAGES = {
-    1: { name: '① 1つ 集める', board: 'A', need: 1, loop: false, min: 3 },
-    2: { name: '② 3つ 集める', board: 'A', need: 3, loop: false, min: 9 },
-    3: { name: '③ くり返す', board: 'A', need: 3, loop: true, min: 5 },
-    4: { name: '④ はた', board: 'B', need: 3, loop: true, min: 6 },
-    5: { name: '⑤ ほし', board: 'C', need: 3, loop: true, min: 4 }
+    1: { name: '① れんしゅう', board: 'A', item: 'flag', items: [[1, 1]], need: 1, loop: false, min: 3 },
+    2: { name: '② くり返す', board: 'A', item: 'flag', items: [[1, 1], [2, 2], [3, 3]], need: 3, loop: true, min: 5 },
+    3: { name: '③ 本番', board: 'B', item: 'flag', items: [[1, 2], [2, 4], [3, 6]], need: 3, loop: true, min: 6 }
   };
   const MAX_NODES = 24;
   const BEST_HTML = '<span class="best">1<ruby>番<rt>ばん</rt></ruby><ruby>少<rt>すく</rt></ruby>ない<ruby>指<rt>し</rt></ruby><ruby>示<rt>じ</rt></ruby>で<ruby>達成<rt>たっせい</rt></ruby>！</span>';
@@ -715,11 +728,11 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
 
   // プログラム：items は 'F'/'R'/'L' か くり返す { n, body:['F',…] }（くり返すの中に くり返すは入れない）
   // cur：入れる場所。loop=-1 は外の pos 番め、loop=i は i ばんめの くり返すの中の pos 番め
-  // プログラムは ばんごとに持つ（①〜③は同じ ばんなので、②で作ったものを③で短くできる）
+  // プログラムは ばんごとに持つ（①②は同じ ばんなので、①で作ったものの続きを②で作れる）
   const progs = {};
   Object.keys(BOARDS).forEach(k => { progs[k] = { items: [], cur: { loop: -1, pos: 0 } }; });
-  // ③で比べる2つ（教科書の あ・い と同じ問い。中身はこの盤に合わせた自作）
-  // あ：[前・右・前]を3回 → 2回めから向きがずれて集められない
+  // ②で比べる2つ（教科書の あ・い と同じ問い。中身はこの盤に合わせた自作）
+  // あ：[前・右・前]を3回 → 2回めから向きがずれて、外に ぶつかる
   // い：[前・右・前・左]を3回 → 左を向くで向きが元にもどり、3つ集められる
   // 児童が書きかえてよい（「あを なおして 集められるように しよう」に使える）
   const SLOT_INIT = { a: ['F', 'R', 'F'], i: ['F', 'R', 'F', 'L'] };
@@ -735,11 +748,12 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
     trail: [],
     token: 0,
     running: false,
-    slot: 'own'
+    slot: 'own',
+    b: null                     // いまの ばん（BOARDS に 段階の はたを のせたもの）
   };
   const S = () => STAGES[st.stage];
-  const B = () => BOARDS[S().board];
-  const useSlot = () => st.stage === 3 && st.slot !== 'own';
+  const B = () => st.b;
+  const useSlot = () => st.stage === 2 && st.slot !== 'own';
   const P = () => progs[useSlot() ? 'A_' + st.slot : S().board];
   const isLoop = it => typeof it === 'object';
   const nodeCount = p => p.items.reduce((s, it) => s + (isLoop(it) ? 1 + it.body.length : 1), 0);
@@ -897,9 +911,8 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
     });
     stackEl.innerHTML = h;
     delBtn.disabled = ck === 'S';
-    // くり返すは③〜⑤だけ。①②では場所を残して見えなくする。くり返すの中では入れられない
+    // くり返すは②③だけ。①では場所を残して見えなくする
     loopPal.classList.toggle('is-off', !S().loop);
-    loopPal.disabled = p.cur.loop >= 0;
   }
 
   // ---------- 入力（実行中でも受け付ける。受けたら実行をやめて はじめにもどす） ----------
@@ -918,9 +931,10 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
       return;
     }
     if (cmd === 'LOOP') {
-      if (c.loop >= 0) return;
-      p.items.splice(c.pos, 0, { n: 3, body: [] });
-      p.cur = { loop: c.pos, pos: 0 };
+      // くり返すの中には入れない。中を えらんでいる時は、その くり返すの すぐ下に置く
+      const at = c.loop >= 0 ? c.loop + 1 : c.pos;
+      p.items.splice(at, 0, { n: 3, body: [] });
+      p.cur = { loop: at, pos: 0 };
     } else if (c.loop < 0) {
       p.items.splice(c.pos, 0, cmd);
       c.pos++;
@@ -988,6 +1002,197 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
     playTap(1);
     edited();
   });
+
+  // ---------- ドラッグ（移動・入れかえ・外で はなすと けす） ----------
+  // 押して 8px 動いたら ドラッグ、動かなければ これまでどおりの タップ。
+  // 落とす場所は タップと同じ「その すぐ下に入る」：指より上で いちばん近い 部品の すぐ下。
+  // くり返すは くり返すの中に入れない。プログラムの外で はなすと、その部品を けす（くり返すは中ごと）。
+  ICON.DEL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" fill="currentColor"/></svg>';
+  const progBox = $('progBox');
+  const DRAG_PX = 8;
+  let drag = null, swallowClick = false;
+
+  function keyToCur(key) {
+    if (key === 'S') return { loop: -1, pos: 0 };
+    const m = key.match(/^t(\d+)(h|f|b(\d+))?$/);
+    const i = Number(m[1]);
+    if (!m[2]) return { loop: -1, pos: i + 1 };
+    if (m[2] === 'h') return { loop: i, pos: 0 };
+    if (m[2] === 'f') return { loop: -1, pos: i + 1 };
+    return { loop: i, pos: Number(m[3]) + 1 };
+  }
+
+  function dragSource(t) {
+    const pal = t.closest('#palette button[data-cmd]');
+    if (pal) return pal.classList.contains('is-off') ? null : { kind: 'pal', cmd: pal.dataset.cmd, el: pal, isLoop: pal.dataset.cmd === 'LOOP' };
+    if (!t.closest('#stack') || t.closest('.lp-btn')) return null;
+    const bar = t.closest('.loop-bar');
+    if (bar) {
+      const i = Number(bar.dataset.key.slice(1, -1));
+      return { kind: 'node', loop: -1, idx: i, el: bar.parentElement, isLoop: true };
+    }
+    const node = t.closest('.node[data-key]');
+    if (!node || node.dataset.key === 'S') return null;
+    const m = node.dataset.key.match(/^t(\d+)(?:b(\d+))?$/);
+    return m[2] == null
+      ? { kind: 'node', loop: -1, idx: Number(m[1]), el: node, key: node.dataset.key, isLoop: false }
+      : { kind: 'node', loop: Number(m[1]), idx: Number(m[2]), el: node, key: node.dataset.key, isLoop: false };
+  }
+
+  function rowOk(key) {
+    if (key === 'S') return true;
+    const src = drag.src;
+    if (src.isLoop && /(h|b\d+)$/.test(key)) return false;            // くり返すの中には落とさない
+    if (src.kind === 'node') {
+      if (src.isLoop && new RegExp(`^t${src.idx}(h|f|b\\d+)$`).test(key)) return false;  // 自分の中
+      if (!src.isLoop && key === src.key) return false;
+    }
+    return true;
+  }
+  function dropRow(y) {
+    let best = null;
+    for (const el of stackEl.querySelectorAll('[data-key]')) {
+      if (!rowOk(el.dataset.key)) continue;
+      const r = el.getBoundingClientRect();
+      if (!best || r.top + r.height / 2 < y) best = el;
+    }
+    return best;
+  }
+
+  function startDrag() {
+    drag.on = true;
+    resetRun();
+    setResult('', '', '');
+    const r = drag.src.el.getBoundingClientRect();
+    drag.dx = drag.x0 - r.left;
+    drag.dy = drag.y0 - r.top;
+    const g = drag.src.el.cloneNode(true);
+    g.removeAttribute('id');
+    g.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
+    g.classList.remove('has-cursor', 'is-run', 'is-bad');
+    g.querySelectorAll('.has-cursor, .is-run, .is-bad').forEach(x => x.classList.remove('has-cursor', 'is-run', 'is-bad'));
+    g.classList.add('drag-ghost');
+    g.setAttribute('aria-hidden', 'true');
+    g.style.width = r.width + 'px';
+    g.insertAdjacentHTML('beforeend', `<span class="del-mark">${ICON.DEL}</span>`);
+    document.body.appendChild(g);
+    drag.ghost = g;
+    if (drag.src.kind === 'node') drag.src.el.classList.add('is-dragging');
+    stackEl.classList.add('is-drag');
+    swallowClick = true;
+    requestAnimationFrame(dragFrame);
+  }
+
+  function dragFrame() {
+    if (!drag || !drag.on) return;
+    const { x, y } = drag;
+    drag.ghost.style.transform = `translate(${x - drag.dx}px,${y - drag.dy}px)`;
+    const br = progBox.getBoundingClientRect();
+    const inside = x >= br.left && x <= br.right && y >= br.top && y <= br.bottom;
+    if (inside && progBox.scrollHeight > progBox.clientHeight) {
+      if (y < br.top + 40) progBox.scrollTop -= 8;
+      else if (y > br.bottom - 40) progBox.scrollTop += 8;
+    }
+    const row = inside ? dropRow(y) : null;
+    if (row !== drag.row) {
+      if (drag.row) drag.row.classList.remove('drop-after');
+      if (row) row.classList.add('drop-after');
+      drag.row = row;
+    }
+    drag.ghost.classList.toggle('will-del', !inside && drag.src.kind === 'node');
+    drag.ghost.classList.toggle('no-drop', !inside && drag.src.kind === 'pal');
+    requestAnimationFrame(dragFrame);
+  }
+
+  function applyDrop(src, tgt) {
+    const p = P();
+    let item;
+    if (src.kind === 'pal') {
+      if (nodeCount(p) >= MAX_NODES) { setResult('ng', '×', `${MAX_NODES}こ まで`); return false; }
+      item = src.isLoop ? { n: 3, body: [] } : src.cmd;
+    } else {
+      const list = src.loop < 0 ? p.items : p.items[src.loop].body;
+      item = list.splice(src.idx, 1)[0];
+      // 取り出した ぶん、後ろの番号が1つ前に ずれる
+      if (src.loop < 0) {
+        if (tgt.loop < 0 && src.idx < tgt.pos) tgt.pos--;
+        if (tgt.loop >= 0 && src.idx < tgt.loop) tgt.loop--;
+      } else if (tgt.loop === src.loop && src.idx < tgt.pos) tgt.pos--;
+    }
+    if (isLoop(item) && tgt.loop >= 0) tgt = { loop: -1, pos: tgt.loop + 1 };
+    if (tgt.loop < 0) {
+      p.items.splice(tgt.pos, 0, item);
+      p.cur = isLoop(item) && !item.body.length ? { loop: tgt.pos, pos: 0 } : { loop: -1, pos: tgt.pos + 1 };
+    } else {
+      p.items[tgt.loop].body.splice(tgt.pos, 0, item);
+      p.cur = { loop: tgt.loop, pos: tgt.pos + 1 };
+    }
+    return true;
+  }
+
+  function dropDelete(src) {
+    const p = P();
+    if (src.loop < 0) { p.items.splice(src.idx, 1); p.cur = { loop: -1, pos: src.idx }; }
+    else { p.items[src.loop].body.splice(src.idx, 1); p.cur = { loop: src.loop, pos: src.idx }; }
+  }
+
+  function endDrag(commit) {
+    const d = drag;
+    drag = null;
+    if (!d || !d.on) return;
+    d.ghost.remove();
+    if (d.row) d.row.classList.remove('drop-after');
+    d.src.el.classList.remove('is-dragging');
+    stackEl.classList.remove('is-drag');
+    setTimeout(() => { swallowClick = false; }, 400);
+    if (!commit) { renderProgram(); return; }
+    if (d.row) {
+      if (applyDrop(d.src, keyToCur(d.row.dataset.key))) { playTap(nodeCount(P())); edited(); }
+    } else if (d.src.kind === 'node') {
+      dropDelete(d.src);
+      playTap(0);
+      edited();
+    }
+  }
+
+  // タップも ここで決める：はなした所が 押した ボタンの上なら、その場で click を出す。
+  // （ドラッグの すぐ後のタップに ブラウザが click を出さないことがあるため。あとから来る本物の click は すてる。
+  //   キーボードの Enter／スペースは pointer を通らないので、そのまま本物の click で動く）
+  document.addEventListener('pointerdown', e => {
+    swallowClick = false;               // 新しく押したら、前の click 待ちは終わり
+    if (drag || e.button !== 0) return;
+    const btn = e.target.closest('#viewCar button, header button');
+    if (!btn || btn.disabled) return;
+    drag = { btn, src: dragSource(e.target), id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, on: false, row: null };
+  });
+  window.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag.x = e.clientX;
+    drag.y = e.clientY;
+    if (!drag.on && drag.src && Math.hypot(drag.x - drag.x0, drag.y - drag.y0) >= DRAG_PX) startDrag();
+  });
+  window.addEventListener('pointerup', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (drag.on) { endDrag(true); return; }
+    const d = drag;
+    drag = null;
+    const under = document.elementFromPoint(e.clientX, e.clientY);
+    if (under && under.closest('button') === d.btn && !d.btn.disabled) {
+      d.btn.click();
+      swallowClick = true;
+      setTimeout(() => { swallowClick = false; }, 600);
+    }
+  });
+  window.addEventListener('pointercancel', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (drag.on) endDrag(false); else drag = null;
+  });
+  document.addEventListener('click', e => {
+    if (!swallowClick || !e.isTrusted) return;
+    swallowClick = false;
+    e.stopPropagation();
+    e.preventDefault();
+  }, true);
 
   // ---------- 実行 ----------
   function tween(dur, fn, token) {
@@ -1126,7 +1331,8 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
     st.stage = n;
     stageSeg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.stage) === n)));
     stageName.textContent = S().name;
-    slotSeg.hidden = n !== 3;
+    st.b = { ...BOARDS[S().board], item: S().item, items: S().items };
+    slotSeg.hidden = n !== 2;
     drawBoard();
     renderProgram();
     resetRun();
@@ -1651,7 +1857,7 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
       stageSeg.classList.add('is-locked');
       stageName.classList.add('is-shown');
     }
-    setStage(n >= 1 && n <= 5 ? n : 1);
+    setStage(n >= 1 && n <= 3 ? n : 1);
   }
 })();
 </script>
