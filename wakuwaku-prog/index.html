@@ -146,6 +146,7 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
   border:2px solid var(--cat-1);
 }
 .result-bar .msg{flex:1}
+.result-bar .mark:empty{visibility:hidden}
 .result-bar.ok{background:var(--fill-a);border-color:var(--cat-1);border-width:3px}
 .result-bar.ok .mark{background:var(--solid-on);color:#FFFFFF;border-color:var(--solid-on)}
 .result-bar.ng{border-color:var(--ink-alert);border-width:3px;color:var(--ink-alert)}
@@ -183,16 +184,6 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
 .mode-view.car-view{grid-template-columns:208px minmax(0,1fr) minmax(0,600px)}
 .pal{min-height:0;display:flex;flex-direction:column;gap:8px}
 .cmd-col{display:flex;flex-direction:column;gap:8px}
-.sec-title{
-  margin:0;
-  font-size:17px;
-  font-weight:700;
-  color:var(--ink-sub);
-  display:flex;
-  justify-content:space-between;
-  gap:8px;
-}
-.sec-title .num{color:var(--ink);white-space:nowrap}
 .cmd{
   display:flex;
   align-items:center;
@@ -205,9 +196,33 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
 .c-fwd{background:var(--card)}
 .c-right{background:var(--fill-a)}
 .c-left{background:var(--fill-b)}
-.cmd.c-loop{border:3px solid var(--cat-3);color:var(--cat-3)}
+/* くり返す：ボタンそのものを左右反対の「コ」の形にする（上の横棒・左の たて棒・下の横棒。右は開く） */
+.cmd.c-loop{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:0;
+  padding:0;
+  border:none;
+  background:transparent;
+  color:#FFFFFF;
+}
+.cmd.c-loop:active:not(:disabled){background:transparent}
+.cmd.c-loop:active:not(:disabled) .cb-top,
+.cmd.c-loop:active:not(:disabled) .cb-mid,
+.cmd.c-loop:active:not(:disabled) .cb-bot{background:#4E2F0B;border-color:#4E2F0B}
+.cb-top{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:56px;
+  padding:0 12px;
+  background:var(--cat-3);
+  border-radius:10px 10px 10px 0;
+}
+.cb-mid{height:24px;width:24px;background:var(--cat-3)}
+.cb-bot{height:24px;background:var(--cat-3);border-radius:0 10px 10px 10px}
 .cmd.is-off{visibility:hidden}
-.pal-note{margin:0;font-size:15px;color:var(--ink-sub);line-height:1.4}
 
 /* プログラム：上から下へ積む。命令どうしは すき間なく つなげる（押しても入れる場所が動くだけで、押しまちがえの損が小さい） */
 .prog-col{min-height:0;display:flex;flex-direction:column;gap:8px}
@@ -225,6 +240,8 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
   background:var(--card);
 }
 .stack{display:flex;flex-direction:column}
+/* くり返すは形が違う部品なので、寸法の比較から外す（配置は変えない） */
+.pal-shape{display:contents}
 .node{
   display:flex;
   align-items:center;
@@ -271,6 +288,7 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
 .loop-bot{border-radius:0 10px 10px 10px}
 .loop-bar .lp-tap{
   flex:1;
+  align-self:stretch;
   display:flex;
   align-items:center;
   gap:8px;
@@ -360,11 +378,13 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
   .canvas-wrap{flex:none;height:min(36dvh,calc(100vw - 24px));padding:4px}
   .cmd-col{display:grid;grid-template-columns:repeat(4,1fr)}
   .cmd{flex-direction:column;justify-content:center;gap:0;font-size:14px;min-height:64px;padding:4px}
-  .pal-note{display:none}
+  .cb-top{flex-direction:column;justify-content:center;gap:0;padding:4px}
+  .cb-mid,.cb-bot{height:12px}
+  .cb-mid{width:16px}
   .prog-box{flex:none;overflow:visible;padding:8px}
   .node{font-size:16px}
   .loop-bar .lp-btn{font-size:15px;padding:0 4px}
-  .loop-bar .lp-tap svg{display:none}
+  .loop-bar .lp-label{display:none}
   .loop-bar .lp-tap{padding:0 4px}
   .action-row .btn-del{font-size:16px;padding:0 4px;white-space:nowrap}
   .action-row{padding:0 0 calc(16px + env(safe-area-inset-bottom))}
@@ -488,11 +508,11 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
 <header>
   <h1>わくわくプログラミング</h1>
   <div class="stage-seg" id="stageSeg" data-group="stage">
-    <button type="button" data-stage="1" aria-pressed="true">①<span class="lg"> </span>1つ<span class="lg"> 集める</span></button>
-    <button type="button" data-stage="2" aria-pressed="false">②<span class="lg"> </span>3つ<span class="lg"> 集める</span></button>
-    <button type="button" data-stage="3" aria-pressed="false">③<span class="lg"> </span>くり返す</button>
-    <button type="button" data-stage="4" aria-pressed="false">④<span class="lg"> </span>はた</button>
-    <button type="button" data-stage="5" aria-pressed="false">⑤<span class="lg"> </span>ほし</button>
+    <button type="button" data-stage="1" aria-pressed="true">① 1つ</button>
+    <button type="button" data-stage="2" aria-pressed="false">② 3つ</button>
+    <button type="button" data-stage="3" aria-pressed="false">③ くり返す</button>
+    <button type="button" data-stage="4" aria-pressed="false">④ はた</button>
+    <button type="button" data-stage="5" aria-pressed="false">⑤ ほし</button>
   </div>
   <span class="stage-name" id="stageName"></span>
 </header>
@@ -500,18 +520,15 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
 <!-- ==================== くるま（前に1進む・右を向く・左を向く・くり返す） ==================== -->
 <main id="viewCar" class="mode-view car-view">
   <section class="pal" aria-label="めいれい">
-    <h2 class="sec-title">1. めいれいを おす</h2>
     <div class="cmd-col" id="palette" data-group="cmd">
       <button type="button" class="cmd c-fwd" data-cmd="F" data-flow="1"></button>
       <button type="button" class="cmd c-right" data-cmd="R"></button>
       <button type="button" class="cmd c-left" data-cmd="L"></button>
-      <button type="button" class="cmd c-loop" data-cmd="LOOP"></button>
+      <div class="pal-shape"><button type="button" class="cmd c-loop" data-cmd="LOOP"></button></div>
     </div>
-    <p class="pal-note">プログラムの 中で おした ところの すぐ下（青い 線）に 入るよ。</p>
   </section>
 
   <section class="prog-col" aria-label="プログラム">
-    <h2 class="sec-title"><span>2. プログラム</span><span class="num" id="progNum"></span></h2>
     <div class="slot-seg" id="slotSeg" data-group="slot" hidden>
       <button type="button" data-slot="own" aria-pressed="true">じぶんの</button>
       <button type="button" data-slot="a" aria-pressed="false">あ</button>
@@ -663,20 +680,16 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
   // min：その段階で使える命令での いちばん少ない命令数（くり返すは 1こ と数える）。
   // 全探索で確かめた値（①FRF ②FRFFLFFRF ③[FRFL]×3 ④[FFLFR]×3 ⑤[FFR]×3）。盤を変えたら数え直す。
   const STAGES = {
-    1: { name: '① 1つ 集める', board: 'A', need: 1, loop: false, min: 3,
-         msg: 'スタートから いちばん 近い コインを 1つ 集めよう。' },
-    2: { name: '② 3つ 集める', board: 'A', need: 3, loop: false, min: 9,
-         msg: 'コインを 3つ ぜんぶ 集めよう。' },
-    3: { name: '③ くり返す', board: 'A', need: 3, loop: true, min: 5,
-         msg: '同じ うごきを「くり返す」で かこんで、3つ 集めよう。' },
-    4: { name: '④ はた', board: 'B', need: 3, loop: true, min: 6,
-         msg: 'はたを 3つ 集めよう。はじめの 向きを よく 見よう。' },
-    5: { name: '⑤ ほし', board: 'C', need: 3, loop: true, min: 4,
-         msg: 'ほしを 3つ 集めよう。' }
+    1: { name: '① 1つ 集める', board: 'A', need: 1, loop: false, min: 3 },
+    2: { name: '② 3つ 集める', board: 'A', need: 3, loop: false, min: 9 },
+    3: { name: '③ くり返す', board: 'A', need: 3, loop: true, min: 5 },
+    4: { name: '④ はた', board: 'B', need: 3, loop: true, min: 6 },
+    5: { name: '⑤ ほし', board: 'C', need: 3, loop: true, min: 4 }
   };
   const MAX_NODES = 24;
   const BEST_HTML = '<span class="best">1<ruby>番<rt>ばん</rt></ruby><ruby>少<rt>すく</rt></ruby>ない<ruby>指<rt>し</rt></ruby><ruby>示<rt>じ</rt></ruby>で<ruby>達成<rt>たっせい</rt></ruby>！</span>';
-  ICON.LOOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3 H21 V8 H8 V16 H21 V21 H3 Z" fill="currentColor"/></svg>';
+  // 一般的なループの印（Material Icons「repeat」と同じ形。Apache License 2.0）
+  ICON.LOOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z" fill="currentColor"/></svg>';
   LABEL.LOOP = 'くり返す';
 
   const board = $('board');
@@ -689,13 +702,15 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
   const palette = $('palette');
   const loopPal = palette.querySelector('[data-cmd="LOOP"]');
   const stackEl = $('stack');
-  const progNum = $('progNum');
   const runBtn = $('runBtn');
   const delBtn = $('delBtn');
   const slotSeg = $('slotSeg');
 
   palette.querySelectorAll('button[data-cmd]').forEach(b => {
-    b.innerHTML = ICON[b.dataset.cmd] + '<span>' + LABEL[b.dataset.cmd] + '</span>';
+    const c = b.dataset.cmd;
+    b.innerHTML = c === 'LOOP'
+      ? `<span class="cb-top">${ICON.LOOP}<span>${LABEL.LOOP}</span></span><span class="cb-mid"></span><span class="cb-bot"></span>`
+      : ICON[c] + '<span>' + LABEL[c] + '</span>';
   });
 
   // プログラム：items は 'F'/'R'/'L' か くり返す { n, body:['F',…] }（くり返すの中に くり返すは入れない）
@@ -726,9 +741,6 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
   const B = () => BOARDS[S().board];
   const useSlot = () => st.stage === 3 && st.slot !== 'own';
   const P = () => progs[useSlot() ? 'A_' + st.slot : S().board];
-  const curMsg = () => useSlot()
-    ? `${SLOT_NAME[st.slot]} の プログラムで 3つ 集められるかな。うごかして たしかめよう。`
-    : S().msg;
   const isLoop = it => typeof it === 'object';
   const nodeCount = p => p.items.reduce((s, it) => s + (isLoop(it) ? 1 + it.body.length : 1), 0);
   const flatCount = p => p.items.reduce((s, it) => s + (isLoop(it) ? it.n * it.body.length : 1), 0);
@@ -869,22 +881,21 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
       const canIn = typeof p.items[i + 1] === 'string';
       h += `<div class="loop">` +
         `<div class="loop-bar loop-top${hc(`t${i}h`)}" data-key="t${i}h">` +
-          `<button type="button" class="lp-tap" data-tier="main" data-act="cur" data-loop="${i}" data-pos="0"><span class="badge">${num[`t${i}h`]}</span>${ICON.LOOP}くり返す</button>` +
+          `<button type="button" class="lp-tap" data-tier="main" data-act="cur" data-loop="${i}" data-pos="0"><span class="badge">${num[`t${i}h`]}</span>${ICON.LOOP}<span class="lp-label">くり返す</span></button>` +
           `<button type="button" class="lp-btn" data-tier="std" data-act="n-" data-i="${i}" ${it.n <= 2 ? 'disabled' : ''} aria-label="くり返す かずを へらす">−</button>` +
           `<span class="cnt">${it.n} 回</span>` +
           `<button type="button" class="lp-btn" data-tier="std" data-act="n+" data-i="${i}" ${it.n >= 9 ? 'disabled' : ''} aria-label="くり返す かずを ふやす">＋</button>` +
           `<span class="iter" id="iter${i}"></span>` +
         `</div><div class="loop-body">` +
         (it.body.length ? it.body.map((c, j) => cmdNode(c, `t${i}b${j}`, i, j + 1)).join('')
-                        : '<div class="loop-empty">ここに めいれいが 入る</div>') +
+                        : '<div class="loop-empty"></div>') +
         `</div><div class="loop-bar loop-bot${hc(`t${i}f`)}" data-key="t${i}f">` +
-          `<button type="button" class="lp-tap" data-tier="main" data-act="cur" data-loop="-1" data-pos="${i + 1}">ここまで</button>` +
-          `<button type="button" class="lp-btn" data-tier="std" data-act="in" data-i="${i}" ${canIn ? '' : 'disabled'}>↓ 1つ 中へ</button>` +
-          `<button type="button" class="lp-btn" data-tier="std" data-act="out" data-i="${i}" ${it.body.length ? '' : 'disabled'}>↑ 1つ 外へ</button>` +
+          `<button type="button" class="lp-tap" data-tier="main" data-act="cur" data-loop="-1" data-pos="${i + 1}" aria-label="くり返すの 下に 入れる"></button>` +
+          `<button type="button" class="lp-btn" data-tier="std" data-act="in" data-i="${i}" ${canIn ? '' : 'disabled'}>↓ 中へ</button>` +
+          `<button type="button" class="lp-btn" data-tier="std" data-act="out" data-i="${i}" ${it.body.length ? '' : 'disabled'}>↑ 外へ</button>` +
         `</div></div>`;
     });
     stackEl.innerHTML = h;
-    progNum.textContent = `めいれい ${nodeCount(p)}こ`;
     delBtn.disabled = ck === 'S';
     // くり返すは③〜⑤だけ。①②では場所を残して見えなくする。くり返すの中では入れられない
     loopPal.classList.toggle('is-off', !S().loop);
@@ -895,7 +906,7 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
   function edited() {
     resetRun();
     renderProgram();
-    setResult('', '？', curMsg());
+    setResult('', '', '');
   }
 
   palette.addEventListener('click', e => {
@@ -903,7 +914,7 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
     if (!btn || btn.disabled) return;
     const p = P(), c = p.cur, cmd = btn.dataset.cmd;
     if (nodeCount(p) >= MAX_NODES) {
-      setResult('ng', '×', `めいれいは ${MAX_NODES}こ までだよ。`);
+      setResult('ng', '×', `${MAX_NODES}こ まで`);
       return;
     }
     if (cmd === 'LOOP') {
@@ -1031,11 +1042,11 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
     const p = P(), b = B();
     const list = steps(p);
     if (list.length === 0) {
-      setResult('ng', '×', 'めいれいを おしてから うごかそう。');
+      setResult('ng', '×', '');
       return;
     }
     st.running = true;
-    setResult('', '→', 'うごいて います<span class="ldots" aria-hidden="true"></span>');
+    setResult('', '', '');
 
     for (const s of list) {
       if (token !== st.token) return;
@@ -1044,7 +1055,6 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
         const it = $('iter' + s.loop);
         if (it) it.textContent = `いま ${s.iter}回め`;
       }
-      const where = (s.loop >= 0 ? `くり返す ${s.iter}回めの ` : '') + `${s.num}ばんの めいれい`;
       if (s.c === 'F') {
         const d = ((Math.round(st.car.a / 90) % 4) + 4) % 4;
         const x0 = st.car.x, y0 = st.car.y;
@@ -1060,7 +1070,7 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
           markNode(s.key, 'is-bad');
           st.running = false;
           playNg();
-          setResult('ng', '×', `${where}で ${out ? 'ばんの そとに 出て しまうよ' : 'たてものに ぶつかったよ'}。`);
+          setResult('ng', '×', '');
           return;
         }
         st.trail.push({ x: x0, y: y0 });
@@ -1096,18 +1106,15 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
   function finish() {
     const p = P(), s = S(), b = B();
     const got = st.got.filter(Boolean).length;
-    const nm = ITEM_NAME[b.item];
     if (got < s.need) {
       playNg();
-      setResult('ng', '×', (useSlot() ? `${SLOT_NAME[st.slot]} では ` : '') + `${nm}が あと ${s.need - got}こ だよ。`);
+      setResult('ng', '×', '');
       return;
     }
     playOk();
     const n = nodeCount(p);
-    const head = useSlot() ? `${SLOT_NAME[st.slot]} で 3つ 集められたよ` : (s.need === 1 ? `${nm}を 集められたよ` : '3つ 集められたよ');
-    const cnt = `めいれい ${n}こ` + (hasLoop(p) ? `（くり返さないと ${flatCount(p)}こ）` : '');
     const best = !useSlot() && n <= s.min ? BEST_HTML : '';
-    setResult('ok', '○', `${head}。${cnt}。${best}`);
+    setResult('ok', '○', `めいれい ${n}こ${best}`);
   }
 
   runBtn.addEventListener('click', run);
@@ -1123,7 +1130,7 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
     drawBoard();
     renderProgram();
     resetRun();
-    setResult('', '？', curMsg());
+    setResult('', '', '');
   }
   stageSeg.addEventListener('click', e => {
     const b = e.target.closest('button[data-stage]');
