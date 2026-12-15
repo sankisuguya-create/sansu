@@ -7,7 +7,10 @@
      利用者＝小3児童・入力＝指タップ・端末＝CZ1104（11.6型 1366x768, 約5.3 CSS px/mm）。
      児童の指の誤タップ率（Brown & Anthony 2012）を踏まえ基準 56px（約10.5mm）、
      主操作 64px、余白の単位 8px（本文18pxの約半分）。
-     色トークンは - リポジトリ skills/color-coding/SKILL.md の既定値（赤×緑不使用・塗り2色＋白）。 -->
+     色トークンは - リポジトリ skills/color-coding/SKILL.md の既定値（赤×緑不使用・塗り2色＋白）。
+     教師が URL で決めるもの（児童の画面には出さない）：
+       ?step=1〜5  はじめの段階　?lock=1  段階を切りかえさせない　?sound=1  音を出す
+       ?mode=cook  りょうり（今は表に出していない） -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>わくわくプログラミング（3年）</title>
 <style>
@@ -18,13 +21,13 @@
   /* color-coding 既定トークン */
   --ink:#1A1A1A;
   --ink-sub:#616870;
-  --ink-link:#0F5EA8;
   --ink-alert:#C0330A;
-  --cat-1:#0F5EA8;     /* 青：みぎ・主操作・せいかい */
-  --cat-2:#C86A00;     /* 橙：うえ（線・面用） */
-  --cat-2-tx:#A85800;  /* 橙の文字用（コントラスト確保） */
-  --fill-a:#D7E8F8;    /* 青系淡（塗り1） */
-  --fill-b:#FBE3B4;    /* 黄系淡（塗り2） */
+  --cat-1:#0F5EA8;     /* 青：主操作・道のあと・せいかい */
+  --cat-2:#C86A00;     /* 橙：アイテム（線・面用） */
+  --cat-3:#6E4310;     /* 茶：くり返すの枠 */
+  --cat-4:#7A7F86;     /* 灰：たてもの */
+  --fill-a:#D7E8F8;    /* 青系淡：右を向く */
+  --fill-b:#FBE3B4;    /* 黄系淡：左を向く */
   --solid-on:#0F5EA8;
   --solid-alert:#C0330A;
 
@@ -32,7 +35,7 @@
   --card:#FFFFFF;
   --line:#C9C2B2;
   --press:#C4DCF4;
-  --font:"BIZ UDPGothic","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP","Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","IPAexGothic","IPAGothic",sans-serif;
+  --font:"BIZ UDPGothic","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP","Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
 }
 *{box-sizing:border-box}
 html,body{height:100%}
@@ -49,7 +52,7 @@ body{
 }
 button,select,input{font:inherit;color:inherit}
 
-/* 受付（operation-feel.md）：押した瞬間の沈みと塗り（<=500ms, transform/opacity中心） */
+/* 受付（operation-feel.md）：押した瞬間の沈みと塗り（<=100ms, transform中心） */
 button{
   cursor:pointer;
   border:2px solid var(--ink);
@@ -61,103 +64,59 @@ button{
   font-size:18px;
   font-weight:700;
   touch-action:manipulation;
-  transition:transform .1s,opacity .1s;
+  transition:transform .1s;
 }
-button:hover:not(:disabled){background:#F2EFE8}
 button:active:not(:disabled){transform:scale(.97);background:var(--press)}
-button:disabled,button[aria-disabled="true"]{opacity:.35;cursor:default}
-button:disabled:active,button[aria-disabled="true"]:active{transform:none;background:var(--card)}
-button:focus-visible,select:focus-visible,input:focus-visible{
-  outline:3px solid var(--cat-1);
-  outline-offset:2px;
-}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible{outline:3px solid var(--cat-1);outline-offset:2px}
 
-/* 主操作（tier=main）：標準より1.15〜1.25倍以上の存在感 */
 button.btn-main{
   min-height:64px;
   background:var(--solid-on);
   border-color:var(--solid-on);
   color:#FFFFFF;
-  font-size:21px;
+  font-size:22px;
 }
-button.btn-main:hover:not(:disabled){background:#0B4B87}
 button.btn-main:active:not(:disabled){background:#083B6B}
 
-button.btn-sub{
-  min-height:56px;
-  background:var(--card);
-  border-color:var(--ink);
-  color:var(--ink);
-  font-size:18px;
-}
-
-/* ヘッダー：最小限の要素（2モード切替＋せってい） */
+/* ヘッダー：題名＋段階（授業の流れの順に左→右） */
 header{
   flex:none;
   display:flex;
   align-items:center;
   gap:16px;
   padding:8px 16px;
-  background:var(--paper);
   border-bottom:2px solid var(--ink);
 }
-header h1{
-  margin:0;
-  font-size:20px;
-  white-space:nowrap;
-}
-.mode-tabs{
+header h1{margin:0;font-size:20px;white-space:nowrap}
+.stage-seg{
+  flex:1;
   display:grid;
-  grid-template-columns:1fr 1fr;
+  grid-template-columns:repeat(5,1fr);
   gap:8px;
+  max-width:960px;
 }
-.mode-tabs button{
-  min-height:56px;
-  min-width:176px;
-  border-width:2px;
-  border-color:var(--ink);
-  background:var(--card);
-  color:var(--ink);
-}
-.mode-tabs button[aria-selected="true"]{
-  background:var(--ink);
-  color:var(--paper);
-  border-width:3px;
-}
-header .sp{flex:1}
-.btn-settings{
-  min-height:56px;
-  min-width:128px;
-}
+.stage-seg button{padding:0 8px;font-size:17px;white-space:nowrap}
+.stage-seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-width:3px}
+.stage-seg.is-locked{display:none}
+.stage-name{font-size:20px;font-weight:700;display:none}
+.stage-name.is-shown{display:block}
 
-/* メイン：左＝見る場所、右＝操作する場所（上から下へ1方向） */
+/* メイン：左＝見る場所（ばん）、右＝操作する場所（上から下へ1方向） */
 .mode-view{
   flex:1;
   min-height:0;
   display:grid;
-  grid-template-columns:minmax(0,1.2fr) minmax(360px,0.9fr);
+  grid-template-columns:minmax(0,1fr) 576px;
   gap:24px;
   padding:16px;
   overflow:hidden;
 }
 .mode-view[hidden]{display:none}
+.stage-pane{min-height:0;display:flex;flex-direction:column;gap:16px}
+.op-pane{min-height:0;display:flex;flex-direction:column;gap:24px}
 
-.stage-pane{
-  min-height:0;
-  display:flex;
-  flex-direction:column;
-  gap:16px;
-}
-.op-pane{
-  min-height:0;
-  display:flex;
-  flex-direction:column;
-  gap:24px;
-  overflow:auto;
-  padding-right:4px;
-}
-
-/* 結果・状態バー（対象のすぐ上＝視線の中心） */
+/* 結果・状態（ばんの真上＝視線の中心） */
 .result-bar{
   flex:none;
   min-height:64px;
@@ -174,41 +133,35 @@ header .sp{flex:1}
 }
 .result-bar .mark{
   flex:none;
-  min-width:44px;
+  width:44px;
   height:44px;
   border-radius:50%;
   display:inline-flex;
   align-items:center;
   justify-content:center;
   font-size:22px;
-  font-weight:700;
   background:var(--fill-a);
   color:var(--cat-1);
   border:2px solid var(--cat-1);
 }
-.result-bar.ok{
-  background:var(--fill-a);
-  border-color:var(--cat-1);
-  border-width:3px;
+.result-bar .msg{flex:1}
+.result-bar.ok{background:var(--fill-a);border-color:var(--cat-1);border-width:3px}
+.result-bar.ok .mark{background:var(--solid-on);color:#FFFFFF;border-color:var(--solid-on)}
+.result-bar.ng{border-color:var(--ink-alert);border-width:3px;color:var(--ink-alert)}
+.result-bar.ng .mark{background:var(--solid-alert);color:#FFFFFF;border-color:var(--solid-alert)}
+.item-count{
+  flex:none;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding-left:12px;
+  border-left:2px solid var(--line);
+  color:var(--ink);
+  font-size:20px;
+  white-space:nowrap;
 }
-.result-bar.ok .mark{
-  background:var(--solid-on);
-  color:#FFFFFF;
-  border-color:var(--solid-on);
-}
-.result-bar.ng{
-  background:var(--card);
-  border-color:var(--ink-alert);
-  border-width:3px;
-  color:var(--ink-alert);
-}
-.result-bar.ng .mark{
-  background:var(--solid-alert);
-  color:#FFFFFF;
-  border-color:var(--solid-alert);
-}
+.item-count svg{width:32px;height:32px}
 
-/* 盤面／料理ステージ枠 */
 .canvas-wrap{
   flex:1;
   min-height:0;
@@ -219,64 +172,120 @@ header .sp{flex:1}
   display:flex;
   align-items:center;
   justify-content:center;
-  position:relative;
   overflow:hidden;
 }
-#carCanvas{
-  width:100%;
-  height:100%;
-  display:block;
-  touch-action:manipulation;
-}
-#cookStageSvg{
-  width:100%;
-  height:100%;
-  max-width:560px;
-  max-height:420px;
-  display:block;
-}
+#board{width:100%;height:100%;display:block}
+#cookStageSvg{width:100%;height:100%;max-width:560px;max-height:420px;display:block}
 
-.coord-readout{
-  flex:none;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:16px;
+/* ===== くるま：操作 ===== */
+.sec{display:flex;flex-direction:column;gap:8px}
+.sec-title{
+  margin:0;
   font-size:17px;
   font-weight:700;
-  padding:0 4px;
-  flex-wrap:wrap;
-}
-.coord-readout .sub{color:var(--ink-sub);font-weight:700}
-
-/* ===== ① くるま：操作グループ（近接：内8〜12px、外24px） ===== */
-.cmd-group{
+  color:var(--ink-sub);
   display:flex;
-  flex-direction:column;
-  gap:12px;
+  justify-content:space-between;
 }
-.cmd-card{
-  border:2.5px solid var(--ink);
-  border-radius:12px;
-  padding:12px 16px;
-  display:flex;
-  flex-direction:column;
-  gap:12px;
-  transition:transform .12s;
+.sec-title .num{color:var(--ink)}
+.cmd-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
 }
-.cmd-card.cmd-right{background:var(--fill-a)}
-.cmd-card.cmd-up{background:var(--fill-b)}
-.cmd-card.is-running{
-  border-width:4px;
-  border-color:var(--cat-1);
-  transform:translateX(4px);
-}
-.cmd-head{
+.cmd{
   display:flex;
   align-items:center;
-  gap:10px;
-  font-size:20px;
+  justify-content:center;
+  gap:8px;
+  padding:0 8px;
+  font-size:18px;
+  white-space:nowrap;
+}
+.cmd svg{width:24px;height:24px;flex:none}
+.cmd.c-fwd{background:var(--card)}
+.cmd.c-right{background:var(--fill-a)}
+.cmd.c-left{background:var(--fill-b)}
+
+/* くり返す（使わない段階では枠ごと隠し、位置は動かさない） */
+.loop-row{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  align-items:center;
+}
+.loop-row.is-off{visibility:hidden}
+.loop-row button[role="switch"]{border-color:var(--cat-3);border-width:3px}
+.loop-row button[role="switch"][aria-checked="true"]{background:var(--cat-3);color:#FFFFFF}
+.loop-count{
+  grid-column:span 2;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.loop-count .cnt{
+  min-width:96px;
+  text-align:center;
+  font-size:22px;
   font-weight:700;
+}
+.loop-count.is-off{visibility:hidden}
+
+/* プログラム（3列。番号の順に左→右、上→下） */
+.prog-sec{flex:1;min-height:0}
+.prog-box{
+  flex:1;
+  min-height:0;
+  overflow:auto;
+  border:2px dashed var(--line);
+  border-radius:12px;
+  padding:12px;
+  background:var(--card);
+}
+.prog-box.is-loop{border:4px solid var(--cat-3);border-style:solid}
+.loop-tag{
+  display:none;
+  margin:0 0 8px;
+  font-size:18px;
+  font-weight:700;
+  color:var(--cat-3);
+}
+.prog-box.is-loop .loop-tag{display:block}
+.chips{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px 16px;
+}
+.chip{
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:0 8px;
+  font-size:17px;
+  white-space:nowrap;
+  border-radius:10px;
+}
+.chip svg{width:22px;height:22px;flex:none}
+.chip.c-fwd{background:var(--card)}
+.chip.c-right{background:var(--fill-a)}
+.chip.c-left{background:var(--fill-b)}
+.chip.c-start{background:var(--paper);border-style:dashed;color:var(--ink-sub)}
+/* 入れる場所（この カードの あとに 入る）。影で描き、カードの大きさを変えない */
+.chip.has-cursor{box-shadow:4px 0 0 0 var(--card),10px 0 0 0 var(--cat-1)}
+.chip.is-run{border-color:var(--cat-1);box-shadow:0 0 0 3px var(--cat-1)}
+.chip.is-bad{border-color:var(--ink-alert);box-shadow:0 0 0 3px var(--ink-alert)}
+.badge{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:28px;
+  height:28px;
+  border-radius:50%;
+  background:var(--ink);
+  color:var(--paper);
+  font-size:15px;
+  flex:none;
 }
 .step-badge{
   display:inline-flex;
@@ -291,63 +300,25 @@ header .sp{flex:1}
   font-weight:700;
   flex:none;
 }
-.stepper-row{
-  display:flex;
-  align-items:center;
+.action-row{
+  flex:none;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
   gap:8px;
-  flex-wrap:wrap;
 }
-.stepper-row button{
-  min-width:56px;
-  min-height:56px;
-  padding:0 10px;
-  font-size:20px;
-}
-.num-box{
-  width:88px;
-  height:56px;
-  border:2.5px solid var(--ink);
-  border-radius:10px;
-  background:#FFFFFF;
-  font-size:26px;
-  font-weight:700;
-  text-align:center;
-  padding:0 4px;
-}
-.unit-lbl{
-  font-size:20px;
-  font-weight:700;
-  margin-left:4px;
-}
+.action-row .btn-main{grid-column:span 2}
+.action-row .btn-del{min-height:64px}
 
-.swap-wrap{
-  display:flex;
-  justify-content:center;
+@media (prefers-reduced-motion:reduce){
+  *{transition-duration:0s!important;animation-duration:0s!important}
 }
-.swap-wrap button{
-  width:100%;
-  min-height:56px;
-  background:var(--card);
-}
+/* 待ちの表示（ui-layout の決まり。名前・値を変えない） */
+.ldots{display:inline-block;width:1.6em;text-align:left}
+.ldots::after{content:'';animation:ldots 1.2s steps(1,end) infinite}
+@keyframes ldots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+@media (prefers-reduced-motion:reduce){.ldots::after{animation:none;content:'...'}}
 
-/* 順路の終点：主ボタン＋補助ボタン（位置を固定） */
-.action-group{
-  margin-top:auto;
-  display:flex;
-  flex-direction:column;
-  gap:12px;
-}
-.action-primary-row{
-  display:grid;
-  grid-template-columns:1.6fr 1fr;
-  gap:12px;
-}
-.action-secondary-row{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:12px;
-}
-
+/* ===== りょうり（今は表に出していない） ===== */
 /* ===== ② りょうり：操作グループ ===== */
 .recipe-bar{
   flex:none;
@@ -445,132 +416,70 @@ header .sp{flex:1}
   font-size:20px;
 }
 
-/* 設定ダイアログ（頻度の低い操作を隔離） */
-dialog{
-  border:3px solid var(--ink);
-  border-radius:14px;
-  background:var(--paper);
-  padding:20px 24px;
-  width:min(620px,94vw);
-  max-height:90dvh;
-  overflow:auto;
-  box-shadow:0 12px 36px rgba(0,0,0,.25);
-}
-dialog::backdrop{background:rgba(0,0,0,.45)}
-dialog h2{margin:0 0 16px;font-size:21px}
-.dlg-group{
-  background:var(--card);
-  border:2px solid var(--line);
-  border-radius:12px;
-  padding:14px 16px;
-  margin-bottom:16px;
-  display:flex;
-  flex-direction:column;
-  gap:12px;
-}
-.dlg-group h3{margin:0;font-size:17px;color:var(--ink-sub)}
-.seg-row{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(104px,1fr));
-  gap:8px;
-}
-.seg-row button{min-height:56px;font-size:16px;padding:0 8px}
-.seg-row button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
-.sw-row{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  min-height:56px;
-}
-.sw-row button[role="switch"]{
-  min-width:112px;
-  min-height:56px;
-  border-radius:28px;
-}
-.sw-row button[role="switch"][aria-checked="true"]{
-  background:var(--solid-on);
-  border-color:var(--solid-on);
-  color:#FFFFFF;
-}
-.custom-inputs{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  flex-wrap:wrap;
-  padding-top:4px;
-}
-.custom-inputs input{
-  width:84px;
-  height:56px;
-  border:2px solid var(--ink);
-  border-radius:8px;
-  text-align:center;
-  font-size:20px;
-  font-weight:700;
-  background:#fff;
-}
-.dlg-foot{
-  display:flex;
-  justify-content:flex-end;
-  gap:12px;
-  margin-top:8px;
-}
-.dlg-foot button{min-width:140px}
-
-@media (max-width:920px){
-  body{height:auto;min-height:100dvh;overflow:auto}
-  .mode-view{grid-template-columns:1fr;overflow:visible}
-  .canvas-wrap{min-height:320px;aspect-ratio:1/0.86}
-  .op-pane{overflow:visible}
-}
-@media (prefers-reduced-motion:reduce){
-  *{transition-duration:0s!important;animation-duration:0s!important}
-}
+/* りょうり用の行（りょうりモードだけで使う） */
+.btn-sub{min-height:56px}
+.action-group{margin-top:auto;display:flex;flex-direction:column;gap:12px}
+.action-primary-row{display:grid;grid-template-columns:1.6fr 1fr;gap:12px}
+.action-secondary-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 </style>
 </head>
 <body>
 
 <header>
   <h1>わくわくプログラミング</h1>
-  <div class="mode-tabs" role="tablist" aria-label="あそびをえらぶ" data-group="mode">
-    <button id="tabCar" type="button" role="tab" aria-selected="true" data-tier="std">① くるま</button>
-    <button id="tabCook" type="button" role="tab" aria-selected="false" data-tier="std">② りょうり</button>
+  <div class="stage-seg" id="stageSeg" data-group="stage">
+    <button type="button" data-stage="1" aria-pressed="true">① 1つ 集める</button>
+    <button type="button" data-stage="2" aria-pressed="false">② 3つ 集める</button>
+    <button type="button" data-stage="3" aria-pressed="false">③ くり返す</button>
+    <button type="button" data-stage="4" aria-pressed="false">④ はた</button>
+    <button type="button" data-stage="5" aria-pressed="false">⑤ ほし</button>
   </div>
-  <div class="sp"></div>
-  <button id="openSettingsBtn" class="btn-settings" type="button" data-tier="std">せってい</button>
+  <span class="stage-name" id="stageName"></span>
 </header>
 
-<!-- ==================== モード①：くるま（二次元座標・軽量＆大数値） ==================== -->
+<!-- ==================== くるま（前に1進む・右を向く・左を向く・くり返す） ==================== -->
 <main id="viewCar" class="mode-view">
-  <section class="stage-pane" aria-label="くるまの ばしょ">
+  <section class="stage-pane" aria-label="くるまの ばん">
     <div id="carResult" class="result-bar" role="status" aria-live="polite">
       <span class="mark" id="carMark">？</span>
-      <span id="carMsg">みぎと うえの かずを いれて、「うごかす」を おそう。</span>
+      <span class="msg" id="carMsg"></span>
+      <span class="item-count" id="itemCount"></span>
     </div>
-
     <div class="canvas-wrap">
-      <canvas id="carCanvas" aria-label="くるまと ゴールの ざひょう"></canvas>
-    </div>
-
-    <div class="coord-readout">
-      <span id="carPosText">いまの くるま：みぎ 0、うえ 0</span>
-      <span id="carGoalText">ゴール：みぎ 6、うえ 4</span>
+      <svg id="board" role="img" aria-label="くるまと アイテムの ばん"></svg>
     </div>
   </section>
 
   <section class="op-pane" aria-label="くるまを うごかす プログラム">
-    <div class="cmd-group" id="carCmdList" data-group="car-cmd"></div>
+    <div class="sec">
+      <h2 class="sec-title">1. めいれいを おす</h2>
+      <div class="cmd-grid" id="palette" data-group="cmd">
+        <button type="button" class="cmd c-fwd" data-cmd="F" data-flow="1"></button>
+        <button type="button" class="cmd c-right" data-cmd="R"></button>
+        <button type="button" class="cmd c-left" data-cmd="L"></button>
+      </div>
+    </div>
 
-    <div class="action-group" data-group="car-action">
-      <div class="action-primary-row">
-        <button id="carRunBtn" class="btn-main" type="button" data-tier="main" data-flow="3">▶ うごかす</button>
-        <button id="carResetBtn" class="btn-sub" type="button" data-tier="std" data-flow="4">↺ もどす</button>
+    <div class="loop-row" id="loopRow" data-group="cmd">
+      <button type="button" id="loopSw" role="switch" aria-checked="false">くり返す</button>
+      <div class="loop-count" id="loopCount">
+        <button type="button" id="loopMinus" aria-label="くり返す かずを へらす">−</button>
+        <span class="cnt" id="loopCnt">3 回</span>
+        <button type="button" id="loopPlus" aria-label="くり返す かずを ふやす">＋</button>
       </div>
-      <div class="action-secondary-row">
-        <button id="carZeroBtn" class="btn-sub" type="button" data-tier="std">かずを 0 にする</button>
-        <button id="carNextBtn" class="btn-sub" type="button" data-tier="std">つぎの もんだい</button>
+    </div>
+
+    <div class="sec prog-sec">
+      <h2 class="sec-title"><span>2. プログラム（カードを おすと、その あとに 入る）</span><span class="num" id="progNum"></span></h2>
+      <div class="prog-box" id="progBox">
+        <p class="loop-tag" id="loopTag"></p>
+        <div class="chips" id="chips" data-flow="2"></div>
       </div>
+    </div>
+
+    <div class="action-row" data-group="action">
+      <button id="runBtn" type="button" class="btn-main" data-tier="main" data-flow="3">▶ うごかす</button>
+      <button id="delBtn" type="button" class="btn-del" data-tier="main">⌫ 1つ けす</button>
     </div>
   </section>
 </main>
@@ -617,87 +526,17 @@ dialog h2{margin:0 0 16px;font-size:21px}
     </div>
   </section>
 </main>
-
-<!-- ==================== せっていダイアログ（頻度の低い操作） ==================== -->
-<dialog id="settingsDlg" aria-label="せってい">
-  <h2>せってい</h2>
-
-  <div class="dlg-group">
-    <h3>くるま：ます目の おおきさ</h3>
-    <div class="seg-row" id="sizeSeg">
-      <button type="button" data-size="10" aria-pressed="true">10 × 10</button>
-      <button type="button" data-size="20" aria-pressed="false">20 × 20</button>
-      <button type="button" data-size="50" aria-pressed="false">50 × 50</button>
-      <button type="button" data-size="100" aria-pressed="false">100 × 100</button>
-      <button type="button" data-size="custom" aria-pressed="false">じゆう</button>
-    </div>
-    <div class="custom-inputs" id="customInputs" hidden>
-      <label>さいだい <input id="cMax" type="number" min="5" max="1000" value="200"></label>
-      <label>ゴール みぎ <input id="cGx" type="number" min="0" max="1000" value="135"></label>
-      <label>うえ <input id="cGy" type="number" min="0" max="1000" value="84"></label>
-      <button id="cApplyBtn" type="button" class="btn-main" style="min-height:56px;font-size:17px">きめる</button>
-    </div>
-  </div>
-
-  <div class="dlg-group">
-    <h3>くるま：うごく はやさ</h3>
-    <div class="seg-row" id="speedSeg">
-      <button type="button" data-speed="slow" aria-pressed="false">ゆっくり</button>
-      <button type="button" data-speed="normal" aria-pressed="true">ふつう</button>
-      <button type="button" data-speed="fast" aria-pressed="false">はやい</button>
-    </div>
-  </div>
-
-  <div class="dlg-group">
-    <h3>ひょうじ と 音</h3>
-    <div class="sw-row">
-      <span>くるま：しょうがいぶつ（いわ）を だす</span>
-      <button id="swBlock" type="button" role="switch" aria-checked="false">オフ</button>
-    </div>
-    <div class="sw-row">
-      <span>くるま：めもりの かずを 見せる</span>
-      <button id="swAxis" type="button" role="switch" aria-checked="true">オン</button>
-    </div>
-    <div class="sw-row">
-      <span>音（こうか音）</span>
-      <button id="swSound" type="button" role="switch" aria-checked="true">オン</button>
-    </div>
-    <div class="sw-row" id="fsRow">
-      <span>ぜんがめん（大きく 見せる）</span>
-      <button id="fsBtn" type="button" class="btn-sub">きりかえ</button>
-    </div>
-  </div>
-
-  <div class="dlg-foot">
-    <button id="closeSettingsBtn" type="button" class="btn-main" style="min-height:56px;font-size:18px">とじる</button>
-  </div>
-</dialog>
-
 <script>
 (() => {
   'use strict';
 
+  const params = new URLSearchParams(location.search);
   const reduceMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = id => document.getElementById(id);
 
-  // ==================== 共通：音・設定・タブ ====================
-  let soundOn = true;
+  // ==================== 共通：音（教室で30台が鳴るので既定は消音。?sound=1 で出す） ====================
+  const soundOn = params.get('sound') === '1';
   let audioCtx = null;
-
-  const tabCar = document.getElementById('tabCar');
-  const tabCook = document.getElementById('tabCook');
-  const viewCar = document.getElementById('viewCar');
-  const viewCook = document.getElementById('viewCook');
-  const openSettingsBtn = document.getElementById('openSettingsBtn');
-  const settingsDlg = document.getElementById('settingsDlg');
-  const closeSettingsBtn = document.getElementById('closeSettingsBtn');
-  const swBlock = document.getElementById('swBlock');
-  const swAxis = document.getElementById('swAxis');
-  const swSound = document.getElementById('swSound');
-  const fsRow = document.getElementById('fsRow');
-  const fsBtn = document.getElementById('fsBtn');
-
-  if (!document.fullscreenEnabled) fsRow.hidden = true;
-
   function beep(freq, dur, type = 'sine', gainVal = 0.08, delay = 0) {
     if (!soundOn) return;
     try {
@@ -723,677 +562,412 @@ dialog h2{margin:0 0 16px;font-size:21px}
   const playOk = () => {
     beep(523.25, 0.1, 'triangle', 0.1, 0);
     beep(659.25, 0.1, 'triangle', 0.1, 0.09);
-    beep(783.99, 0.1, 'triangle', 0.1, 0.18);
-    beep(1046.5, 0.22, 'triangle', 0.1, 0.27);
+    beep(783.99, 0.18, 'triangle', 0.1, 0.18);
   };
-  const playNg = () => {
-    beep(210, 0.13, 'sawtooth', 0.07, 0);
-    beep(155, 0.2, 'sawtooth', 0.07, 0.12);
+  // 失敗は周りに聞こえる音にしない（だれが失敗したかが教室に知れるため）。低く短い1音だけ
+  const playNg = () => beep(260, 0.12, 'triangle', 0.05);
+  const playTap = (n = 0) => beep(440 + (n % 5) * 40, 0.05, 'triangle', 0.05);
+
+  // ==================== くるま ====================
+  const NS = 'http://www.w3.org/2000/svg';
+  const C = 64;            // 1ますの大きさ（SVG の単位）
+  const MG = 8;            // ばんの外の余白
+  const DX = [0, 1, 0, -1];
+  const DY = [1, 0, -1, 0];  // 0=上 1=右 2=下 3=左（y は上が大きい）
+
+  const ICON = {
+    F: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 L4 11 H9.5 V22 H14.5 V11 H20 Z" fill="currentColor"/></svg>',
+    R: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 22 V13 Q5 7 11 7 H15 V2.5 L22 9.5 L15 16.5 V12 H11 Q10 12 10 13 V22 Z" fill="currentColor"/></svg>',
+    L: '<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(24,0) scale(-1,1)"><path d="M5 22 V13 Q5 7 11 7 H15 V2.5 L22 9.5 L15 16.5 V12 H11 Q10 12 10 13 V22 Z" fill="currentColor"/></g></svg>'
   };
-  const playTap = (n = 0) => beep(440 + (n % 5) * 40, 0.06, 'triangle', 0.06);
+  const LABEL = { F: '前に1進む', R: '右を向く', L: '左を向く' };
+  const CLS = { F: 'c-fwd', R: 'c-right', L: 'c-left' };
 
-  function switchTab(mode) {
-    const isCar = mode === 'car';
-    tabCar.setAttribute('aria-selected', String(isCar));
-    tabCook.setAttribute('aria-selected', String(!isCar));
-    viewCar.hidden = !isCar;
-    viewCook.hidden = isCar;
-    if (isCar) {
-      resizeCarCanvas();
-      drawCarBoard();
-    }
-  }
-  tabCar.addEventListener('click', () => switchTab('car'));
-  tabCook.addEventListener('click', () => switchTab('cook'));
-  openSettingsBtn.addEventListener('click', () => settingsDlg.showModal());
-  closeSettingsBtn.addEventListener('click', () => settingsDlg.close());
+  const ITEM_SVG = {
+    coin: '<circle r="17" fill="#FBE3B4" stroke="#C86A00" stroke-width="3"/><circle r="10" fill="none" stroke="#C86A00" stroke-width="2"/>',
+    flag: '<ellipse cx="-6" cy="18" rx="10" ry="3.5" fill="#7A7F86"/><line x1="-6" y1="18" x2="-6" y2="-19" stroke="#1A1A1A" stroke-width="3.5" stroke-linecap="round"/><path d="M-5,-19 L17,-10 L-5,-1 Z" fill="#0F5EA8" stroke="#1A1A1A" stroke-width="1.8" stroke-linejoin="round"/>',
+    star: '<path d="M0,-20 L5.9,-8.1 L19,-6.2 L9.5,3.1 L11.8,16.2 L0,10 L-11.8,16.2 L-9.5,3.1 L-19,-6.2 L-5.9,-8.1 Z" fill="#FBE3B4" stroke="#C86A00" stroke-width="3" stroke-linejoin="round"/>'
+  };
+  const ITEM_NAME = { coin: 'コイン', flag: 'はた', star: 'ほし' };
 
-  swSound.addEventListener('click', () => {
-    soundOn = !soundOn;
-    swSound.setAttribute('aria-checked', String(soundOn));
-    swSound.textContent = soundOn ? 'オン' : 'オフ';
+  // ばん（教科書の図は写さず、同じ考え方で作った配置）
+  // A：[前,右,前,左] でも [右,前,左,前] でも3回くり返して集められる（向きを元にもどす要がある）
+  // B：はじめの向きが右。[前,前,左,前,右] などを3回
+  // C：正方形をまわる。[前,前,右] を3回（向きをもどさなくてよい）
+  const BOARDS = {
+    A: { w: 7, h: 7, start: { x: 1, y: 1, d: 0 }, item: 'coin',
+         items: [[2, 2], [3, 3], [4, 4]],
+         walls: [[0, 4], [1, 4], [1, 5], [0, 5], [5, 1], [6, 1], [5, 2], [4, 0], [6, 5], [5, 6]] },
+    B: { w: 7, h: 7, start: { x: 0, y: 1, d: 1 }, item: 'flag',
+         items: [[2, 2], [4, 3], [6, 4]],
+         walls: [[0, 4], [0, 5], [1, 5], [2, 6], [3, 0], [5, 1], [6, 0], [4, 6], [3, 5]] },
+    C: { w: 7, h: 7, start: { x: 2, y: 2, d: 0 }, item: 'star',
+         items: [[2, 4], [4, 4], [4, 2]],
+         walls: [[3, 3], [0, 0], [0, 6], [6, 6], [6, 0], [6, 3], [3, 0], [0, 3]] }
+  };
+
+  const STAGES = {
+    1: { name: '① 1つ 集める', board: 'A', need: 1, loop: false,
+         msg: 'スタートから いちばん 近い コインを 1つ 集めよう。' },
+    2: { name: '② 3つ 集める', board: 'A', need: 3, loop: false,
+         msg: 'コインを 3つ ぜんぶ 集めよう。' },
+    3: { name: '③ くり返す', board: 'A', need: 3, loop: true, wantLoop: true,
+         msg: '同じ うごきを「くり返す」で、3つ 集めよう。' },
+    4: { name: '④ はた', board: 'B', need: 3, loop: true,
+         msg: 'はたを 3つ 集めよう。はじめの 向きを よく 見よう。' },
+    5: { name: '⑤ ほし', board: 'C', need: 3, loop: true,
+         msg: 'ほしを 3つ 集めよう。' }
+  };
+  const MAX_CMDS = 20;
+
+  const board = $('board');
+  const stageSeg = $('stageSeg');
+  const stageName = $('stageName');
+  const carResult = $('carResult');
+  const carMark = $('carMark');
+  const carMsg = $('carMsg');
+  const itemCount = $('itemCount');
+  const palette = $('palette');
+  const loopRow = $('loopRow');
+  const loopSw = $('loopSw');
+  const loopCount = $('loopCount');
+  const loopCnt = $('loopCnt');
+  const loopMinus = $('loopMinus');
+  const loopPlus = $('loopPlus');
+  const progBox = $('progBox');
+  const loopTag = $('loopTag');
+  const chipsEl = $('chips');
+  const progNum = $('progNum');
+  const runBtn = $('runBtn');
+  const delBtn = $('delBtn');
+
+  palette.querySelectorAll('button[data-cmd]').forEach(b => {
+    b.innerHTML = ICON[b.dataset.cmd] + '<span>' + LABEL[b.dataset.cmd] + '</span>';
   });
-  fsBtn.addEventListener('click', () => {
-    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
-    else document.exitFullscreen?.().catch(() => {});
-  });
 
-  // ==================== ① くるま（Canvas超軽量・大数値対応） ====================
-  const carCanvas = document.getElementById('carCanvas');
-  const ctx = carCanvas.getContext('2d');
-  const carResult = document.getElementById('carResult');
-  const carMark = document.getElementById('carMark');
-  const carMsg = document.getElementById('carMsg');
-  const carPosText = document.getElementById('carPosText');
-  const carGoalText = document.getElementById('carGoalText');
-  const carCmdList = document.getElementById('carCmdList');
-  const carRunBtn = document.getElementById('carRunBtn');
-  const carResetBtn = document.getElementById('carResetBtn');
-  const carZeroBtn = document.getElementById('carZeroBtn');
-  const carNextBtn = document.getElementById('carNextBtn');
-  const sizeSeg = document.getElementById('sizeSeg');
-  const speedSeg = document.getElementById('speedSeg');
-  const customInputs = document.getElementById('customInputs');
-  const cMax = document.getElementById('cMax');
-  const cGx = document.getElementById('cGx');
-  const cGy = document.getElementById('cGy');
-  const cApplyBtn = document.getElementById('cApplyBtn');
+  // プログラムは ばんごとに持つ（①〜③は同じ ばんなので、②で作ったものを③で短くできる）
+  const progs = {};
+  Object.keys(BOARDS).forEach(k => { progs[k] = { cmds: [], cursor: 0, loop: false, count: 3 }; });
 
-  const carState = {
-    maxGrid: 10,
-    speed: 'normal',
-    start: { x: 0, y: 0 },
-    goal: { x: 6, y: 4 },
-    block: null,
-    useBlock: false,
-    showAxis: true,
-    order: ['right', 'up'],
-    vals: { right: 0, up: 0 },
-    car: { x: 0, y: 0, dir: 'right' },
-    trail: [{ x: 0, y: 0 }],
-    ghostTrail: [],
-    running: false,
-    rafId: null
+  const st = {
+    stage: 1,
+    car: { x: 0, y: 0, a: 0 },  // a：向き（度。右を向くで +90）
+    got: [],
+    trail: [],
+    token: 0,
+    running: false
   };
+  const S = () => STAGES[st.stage];
+  const B = () => BOARDS[S().board];
+  const P = () => progs[S().board];
+  const loopOn = () => S().loop && P().loop;
 
-  function setCarResult(kind, mark, text) {
+  const px = x => MG + x * C + C / 2;
+  const py = y => MG + (B().h - 1 - y) * C + C / 2;
+
+  function setResult(kind, mark, html) {
     carResult.className = 'result-bar' + (kind ? ' ' + kind : '');
     carMark.textContent = mark;
-    carMsg.textContent = text;
+    carMsg.innerHTML = html;
   }
 
-  function resizeCarCanvas() {
-    const rect = carCanvas.parentElement.getBoundingClientRect();
-    if (rect.width < 10 || rect.height < 10) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.floor(rect.width - 24);
-    const h = Math.floor(rect.height - 24);
-    carCanvas.width = Math.max(240, Math.floor(w * dpr));
-    carCanvas.height = Math.max(200, Math.floor(h * dpr));
-    carCanvas.style.width = w + 'px';
-    carCanvas.style.height = h + 'px';
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  window.addEventListener('resize', () => {
-    if (!viewCar.hidden) {
-      resizeCarCanvas();
-      drawCarBoard();
-    }
-  });
-
-  function getNiceStep(M) {
-    if (M <= 12) return 1;
-    if (M <= 25) return 2;
-    if (M <= 60) return 5;
-    if (M <= 120) return 10;
-    if (M <= 250) return 20;
-    if (M <= 600) return 50;
-    return 100;
+  function renderCount() {
+    const b = B();
+    const got = Math.min(st.got.filter(Boolean).length, S().need);
+    itemCount.innerHTML = `<svg viewBox="-22 -22 44 44" aria-hidden="true">${ITEM_SVG[b.item]}</svg><span>${got} / ${S().need}</span>`;
   }
 
-  function roundRect(c, x, y, w, h, r) {
-    c.beginPath();
-    c.moveTo(x + r, y);
-    c.arcTo(x + w, y, x + w, y + h, r);
-    c.arcTo(x + w, y + h, x, y + h, r);
-    c.arcTo(x, y + h, x, y, r);
-    c.arcTo(x, y, x + w, y, r);
-    c.closePath();
-  }
-
-  function drawCarBoard() {
-    const W = parseFloat(carCanvas.style.width) || 480;
-    const H = parseFloat(carCanvas.style.height) || 360;
-    ctx.clearRect(0, 0, W, H);
-
-    const padL = 56, padR = 24, padT = 24, padB = 48;
-    const plotW = Math.max(120, W - padL - padR);
-    const plotH = Math.max(120, H - padT - padB);
-    const side = Math.min(plotW, plotH);
-    const ox = padL + (plotW - side) / 2;
-    const oy = padT + (plotH - side) / 2;
-    const M = carState.maxGrid;
-    const scale = side / M;
-    const toX = x => ox + x * scale;
-    const toY = y => oy + (M - y) * scale;
-
-    ctx.fillStyle = '#FFFDF8';
-    ctx.fillRect(ox, oy, side, side);
-
-    const tick = getNiceStep(M);
-    const subTick = M <= 20 ? 1 : (M <= 50 ? 5 : tick);
-
-    ctx.beginPath();
-    ctx.strokeStyle = '#E0DACB';
-    ctx.lineWidth = 1;
-    for (let i = subTick; i < M; i += subTick) {
-      ctx.moveTo(toX(i), oy);
-      ctx.lineTo(toX(i), oy + side);
-      ctx.moveTo(ox, toY(i));
-      ctx.lineTo(ox + side, toY(i));
-    }
-    ctx.stroke();
-
-    if (tick > subTick) {
-      ctx.beginPath();
-      ctx.strokeStyle = '#BFB7A4';
-      ctx.lineWidth = 1.4;
-      for (let i = tick; i < M; i += tick) {
-        ctx.moveTo(toX(i), oy);
-        ctx.lineTo(toX(i), oy + side);
-        ctx.moveTo(ox, toY(i));
-        ctx.lineTo(ox + side, toY(i));
-      }
-      ctx.stroke();
-    }
-
-    ctx.strokeStyle = '#1A1A1A';
-    ctx.lineWidth = 2.2;
-    ctx.strokeRect(ox, oy, side, side);
-
-    if (carState.showAxis) {
-      ctx.fillStyle = '#1A1A1A';
-      ctx.font = '700 14px "BIZ UDPGothic","Yu Gothic UI",sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'top';
-      for (let i = 0; i <= M; i += tick) ctx.fillText(String(i), toX(i), oy + side + 6);
-      if (M % tick !== 0) ctx.fillText(String(M), toX(M), oy + side + 6);
-
-      ctx.textAlign = 'right';
-      ctx.textBaseline = 'middle';
-      for (let i = 0; i <= M; i += tick) ctx.fillText(String(i), ox - 8, toY(i));
-      if (M % tick !== 0) ctx.fillText(String(M), ox - 8, toY(M));
-
-      ctx.fillStyle = '#616870';
-      ctx.font = '700 13px "BIZ UDPGothic","Yu Gothic UI",sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'bottom';
-      ctx.fillText('みぎに すすむ かず →', ox + side / 2, oy + side + 44);
-
-      ctx.save();
-      ctx.translate(ox - 40, oy + side / 2);
-      ctx.rotate(-Math.PI / 2);
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('うえに すすむ かず →', 0, 0);
-      ctx.restore();
-    }
-
-    // まえの道（点線）
-    if (carState.ghostTrail.length > 1) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.setLineDash([6, 6]);
-      ctx.strokeStyle = 'rgba(97,104,112,0.5)';
-      ctx.lineWidth = 5;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      carState.ghostTrail.forEach((p, idx) => {
-        if (idx === 0) ctx.moveTo(toX(p.x), toY(p.y));
-        else ctx.lineTo(toX(p.x), toY(p.y));
+  // ---------- ばんを描く ----------
+  let carG = null, trailEl = null, crashG = null, itemEls = [];
+  function drawBoard() {
+    const b = B();
+    const W = b.w * C + MG * 2, H = b.h * C + MG * 2;
+    board.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    let s = `<rect x="${MG}" y="${MG}" width="${b.w * C}" height="${b.h * C}" fill="#FFFDF8"/>`;
+    s += '<g stroke="#E0DACB" stroke-width="1.5">';
+    for (let i = 1; i < b.w; i++) s += `<line x1="${MG + i * C}" y1="${MG}" x2="${MG + i * C}" y2="${MG + b.h * C}"/>`;
+    for (let i = 1; i < b.h; i++) s += `<line x1="${MG}" y1="${MG + i * C}" x2="${MG + b.w * C}" y2="${MG + i * C}"/>`;
+    s += '</g>';
+    // スタートのます
+    s += `<rect x="${px(b.start.x) - C / 2 + 3}" y="${py(b.start.y) - C / 2 + 3}" width="${C - 6}" height="${C - 6}" rx="6" fill="#D7E8F8" stroke="#0F5EA8" stroke-width="2" stroke-dasharray="6 4"/>`;
+    // たてもの
+    b.walls.forEach(([x, y]) => {
+      const l = px(x) - C / 2 + 4, t = py(y) - C / 2 + 4, w = C - 8;
+      s += `<g><rect x="${l}" y="${t}" width="${w}" height="${w}" rx="4" fill="#7A7F86" stroke="#1A1A1A" stroke-width="2"/>`;
+      [[12, 12], [32, 12], [12, 32], [32, 32]].forEach(([dx, dy]) => {
+        s += `<rect x="${l + dx}" y="${t + dy}" width="12" height="12" fill="#D7E8F8"/>`;
       });
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // 今回の道（みぎ＝青実線、うえ＝橙破線）
-    if (carState.trail.length > 1) {
-      for (let i = 1; i < carState.trail.length; i++) {
-        const a = carState.trail[i - 1], b = carState.trail[i];
-        const isH = Math.abs(b.x - a.x) > Math.abs(b.y - a.y);
-        ctx.save();
-        ctx.beginPath();
-        ctx.strokeStyle = isH ? '#0F5EA8' : '#C86A00';
-        ctx.lineWidth = 6;
-        ctx.lineCap = 'round';
-        if (!isH) ctx.setLineDash([10, 6]);
-        ctx.moveTo(toX(a.x), toY(a.y));
-        ctx.lineTo(toX(b.x), toY(b.y));
-        ctx.stroke();
-        ctx.restore();
-
-        const dist = Math.round(Math.abs(b.x - a.x) + Math.abs(b.y - a.y));
-        if (dist > 0) {
-          const mx = (toX(a.x) + toX(b.x)) / 2;
-          const my = (toY(a.y) + toY(b.y)) / 2;
-          const lbl = (isH ? '→' : '↑') + dist;
-          ctx.font = '700 13px "BIZ UDPGothic","Yu Gothic UI",sans-serif';
-          const tw = ctx.measureText(lbl).width + 12;
-          ctx.fillStyle = isH ? '#0F5EA8' : '#A85800';
-          roundRect(ctx, mx - tw / 2, my - 11, tw, 22, 11);
-          ctx.fill();
-          ctx.fillStyle = '#FFFFFF';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(lbl, mx, my);
-        }
-      }
-    }
-
-    // スタート
-    {
-      const sx = toX(carState.start.x), sy = toY(carState.start.y);
-      ctx.beginPath();
-      ctx.arc(sx, sy, 12, 0, Math.PI * 2);
-      ctx.fillStyle = '#D7E8F8';
-      ctx.fill();
-      ctx.strokeStyle = '#0F5EA8';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-    }
-
-    // しょうがいぶつ（いわ）
-    if (carState.block) {
-      const bx = toX(carState.block.x), by = toY(carState.block.y);
-      ctx.save();
-      ctx.translate(bx, by);
-      ctx.beginPath();
-      ctx.moveTo(-15, 10);
-      ctx.lineTo(-13, -6);
-      ctx.lineTo(-3, -14);
-      ctx.lineTo(10, -10);
-      ctx.lineTo(15, 0);
-      ctx.lineTo(13, 10);
-      ctx.closePath();
-      ctx.fillStyle = '#7A7F86';
-      ctx.fill();
-      ctx.strokeStyle = '#1A1A1A';
-      ctx.lineWidth = 2.2;
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // ゴール（はた＋ガイド線）
-    {
-      const gx = toX(carState.goal.x), gy = toY(carState.goal.y);
-      ctx.save();
-      ctx.setLineDash([4, 4]);
-      ctx.strokeStyle = 'rgba(192,51,10,0.4)';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(gx, gy);
-      ctx.lineTo(gx, oy + side);
-      ctx.moveTo(gx, gy);
-      ctx.lineTo(ox, gy);
-      ctx.stroke();
-      ctx.restore();
-
-      ctx.save();
-      ctx.translate(gx, gy);
-      ctx.beginPath();
-      ctx.arc(0, 0, 16, 0, Math.PI * 2);
-      ctx.fillStyle = '#FBE3B4';
-      ctx.fill();
-      ctx.strokeStyle = '#C0330A';
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(-5, 10);
-      ctx.lineTo(-5, -10);
-      ctx.strokeStyle = '#1A1A1A';
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(-4, -10);
-      ctx.lineTo(11, -5);
-      ctx.lineTo(-4, 0);
-      ctx.closePath();
-      ctx.fillStyle = '#C0330A';
-      ctx.fill();
-      ctx.strokeStyle = '#1A1A1A';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // くるま
-    {
-      const cx = toX(carState.car.x), cy = toY(carState.car.y);
-      ctx.save();
-      ctx.translate(cx, cy);
-      if (carState.car.dir === 'up') ctx.rotate(-Math.PI / 2);
-      ctx.fillStyle = '#1A1A1A';
-      ctx.fillRect(-12, -13, 8, 3.5);
-      ctx.fillRect(4, -13, 8, 3.5);
-      ctx.fillRect(-12, 9.5, 8, 3.5);
-      ctx.fillRect(4, 9.5, 8, 3.5);
-      ctx.fillStyle = '#0F5EA8';
-      ctx.strokeStyle = '#1A1A1A';
-      ctx.lineWidth = 2.2;
-      roundRect(ctx, -17, -10, 34, 20, 6);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#D7E8F8';
-      ctx.fillRect(3, -6, 8, 12);
-      ctx.strokeRect(3, -6, 8, 12);
-      ctx.fillStyle = '#FBE3B4';
-      ctx.fillRect(-11, -5, 8, 10);
-      ctx.restore();
-    }
-  }
-
-  function updateCarReadout() {
-    const cx = Math.round(carState.car.x), cy = Math.round(carState.car.y);
-    if (carState.showAxis) {
-      carPosText.textContent = `いまの くるま：みぎ ${cx}、うえ ${cy}`;
-      carGoalText.textContent = `ゴール：みぎ ${carState.goal.x}、うえ ${carState.goal.y}`;
-    } else {
-      carPosText.textContent = 'めもり：かくしています';
-      carGoalText.textContent = '';
-    }
-  }
-
-  function renderCarCommands() {
-    carCmdList.innerHTML = '';
-    const M = carState.maxGrid;
-    const big = M >= 50 ? 10 : (M >= 20 ? 5 : 0);
-
-    carState.order.forEach((dir, idx) => {
-      const isR = dir === 'right';
-      const card = document.createElement('div');
-      card.className = `cmd-card ${isR ? 'cmd-right' : 'cmd-up'}`;
-      card.dataset.dir = dir;
-      card.dataset.flow = String(idx + 1);
-      card.innerHTML = `
-        <div class="cmd-head">
-          <span class="step-badge">${idx + 1}</span>
-          <span>${isR ? '→ みぎに すすむ' : '↑ うえに すすむ'}</span>
-        </div>
-        <div class="stepper-row">
-          ${big ? `<button type="button" data-dir="${dir}" data-delta="${-big}">−${big}</button>` : ''}
-          <button type="button" data-dir="${dir}" data-delta="-1">−1</button>
-          <input type="number" class="num-box" data-dir="${dir}" min="0" max="${M}" value="${carState.vals[dir]}" inputmode="numeric" aria-label="${isR ? 'みぎにすすむます数' : 'うえにすすむます数'}">
-          <button type="button" data-dir="${dir}" data-delta="1">＋1</button>
-          ${big ? `<button type="button" data-dir="${dir}" data-delta="${big}">＋${big}</button>` : ''}
-          <span class="unit-lbl">ます</span>
-        </div>
-      `;
-      carCmdList.appendChild(card);
-
-      if (idx === 0) {
-        const sw = document.createElement('div');
-        sw.className = 'swap-wrap';
-        sw.innerHTML = `<button id="carSwapBtn" type="button" data-tier="std">↕ じゅんばんを いれかえる</button>`;
-        carCmdList.appendChild(sw);
-      }
+      s += '</g>';
     });
-    updateCarLocks();
+    s += `<rect x="${MG}" y="${MG}" width="${b.w * C}" height="${b.h * C}" fill="none" stroke="#1A1A1A" stroke-width="3"/>`;
+    board.innerHTML = s;
+
+    trailEl = document.createElementNS(NS, 'polyline');
+    trailEl.setAttribute('fill', 'none');
+    trailEl.setAttribute('stroke', '#0F5EA8');
+    trailEl.setAttribute('stroke-width', '8');
+    trailEl.setAttribute('stroke-linecap', 'round');
+    trailEl.setAttribute('stroke-linejoin', 'round');
+    trailEl.setAttribute('opacity', '0.35');
+    board.appendChild(trailEl);
+
+    itemEls = b.items.map(([x, y]) => {
+      const g = document.createElementNS(NS, 'g');
+      g.setAttribute('transform', `translate(${px(x)},${py(y)})`);
+      g.style.transition = 'opacity .25s';
+      g.innerHTML = ITEM_SVG[b.item];
+      board.appendChild(g);
+      return g;
+    });
+
+    crashG = document.createElementNS(NS, 'g');
+    board.appendChild(crashG);
+
+    carG = document.createElementNS(NS, 'g');
+    carG.innerHTML = `
+      <rect x="-21" y="-19" width="7" height="13" rx="2" fill="#1A1A1A"/>
+      <rect x="14" y="-19" width="7" height="13" rx="2" fill="#1A1A1A"/>
+      <rect x="-21" y="7" width="7" height="13" rx="2" fill="#1A1A1A"/>
+      <rect x="14" y="7" width="7" height="13" rx="2" fill="#1A1A1A"/>
+      <rect x="-16" y="-25" width="32" height="49" rx="9" fill="#0F5EA8" stroke="#1A1A1A" stroke-width="2.5"/>
+      <rect x="-11" y="-18" width="22" height="9" rx="3" fill="#D7E8F8" stroke="#1A1A1A" stroke-width="1.5"/>
+      <path d="M0,-3 L9,12 H-9 Z" fill="#FFFFFF"/>`;
+    board.appendChild(carG);
   }
 
-  function updateCarLocks() {
-    const dis = carState.running;
-    carRunBtn.disabled = dis;
-    carZeroBtn.disabled = dis;
-    carNextBtn.disabled = dis;
-    carCmdList.querySelectorAll('button, input').forEach(el => { el.disabled = dis; });
+  function placeCar() {
+    carG.setAttribute('transform', `translate(${MG + st.car.x * C + C / 2},${MG + (B().h - 1 - st.car.y) * C + C / 2}) rotate(${st.car.a})`);
+  }
+  function drawTrail() {
+    trailEl.setAttribute('points', st.trail.map(p => `${MG + p.x * C + C / 2},${MG + (B().h - 1 - p.y) * C + C / 2}`).join(' '));
+  }
+  function drawItems() {
+    itemEls.forEach((g, i) => { g.style.opacity = st.got[i] ? '0.18' : '1'; });
   }
 
-  function setCarVal(dir, v) {
-    carState.vals[dir] = Math.max(0, Math.min(carState.maxGrid, Math.floor(v)));
-    // 入力欄のフォーカスを失わないよう数値だけ更新
-    const inp = carCmdList.querySelector(`input[data-dir="${dir}"]`);
-    if (inp && document.activeElement !== inp) inp.value = String(carState.vals[dir]);
+  function resetRun() {
+    st.token++;
+    st.running = false;
+    const b = B();
+    st.car = { x: b.start.x, y: b.start.y, a: b.start.d * 90 };
+    st.got = b.items.map(() => false);
+    st.trail = [{ x: b.start.x, y: b.start.y }];
+    crashG.innerHTML = '';
+    placeCar();
+    drawTrail();
+    drawItems();
+    renderCount();
+    chipsEl.querySelectorAll('.chip').forEach(c => c.classList.remove('is-run', 'is-bad'));
+    renderLoopTag();
   }
 
-  carCmdList.addEventListener('click', (e) => {
-    if (carState.running) return;
-    const btn = e.target.closest('button');
+  // ---------- プログラムを描く ----------
+  function renderProgram() {
+    const p = P();
+    const on = loopOn();
+    let h = `<button type="button" class="chip c-start ${p.cursor === 0 ? 'has-cursor' : ''}" data-pos="0">スタート</button>`;
+    p.cmds.forEach((c, i) => {
+      h += `<button type="button" class="chip ${CLS[c]} ${p.cursor === i + 1 ? 'has-cursor' : ''}" data-pos="${i + 1}" data-idx="${i}">` +
+           `<span class="badge">${i + 1}</span>${ICON[c]}<span>${LABEL[c]}</span></button>`;
+    });
+    chipsEl.innerHTML = h;
+    progBox.classList.toggle('is-loop', on);
+    const n = p.cmds.length + (on ? 1 : 0);
+    progNum.textContent = `めいれい ${n}こ`;
+    delBtn.disabled = p.cursor === 0;
+    // くり返す
+    loopRow.classList.toggle('is-off', !S().loop);
+    loopSw.setAttribute('aria-checked', String(p.loop));
+    loopSw.textContent = p.loop ? 'くり返す：あり' : 'くり返す：なし';
+    loopCount.classList.toggle('is-off', !p.loop);
+    loopCnt.textContent = `${p.count} 回`;
+    loopMinus.disabled = p.count <= 2;
+    loopPlus.disabled = p.count >= 9;
+    renderLoopTag();
+  }
+  function renderLoopTag(iter) {
+    const p = P();
+    loopTag.textContent = `くり返す ${p.count}回` + (iter ? `（いま ${iter}回め）` : '');
+  }
+
+  // ---------- 入力（入力は実行中でも受け付ける。受けたら実行をやめて はじめにもどす） ----------
+  function edited() {
+    resetRun();
+    renderProgram();
+    setResult('', '？', S().msg);
+  }
+
+  palette.addEventListener('click', e => {
+    const btn = e.target.closest('button[data-cmd]');
     if (!btn) return;
-    if (btn.id === 'carSwapBtn') {
-      carState.order = [carState.order[1], carState.order[0]];
-      if (carState.trail.length <= 1) {
-        carState.car.dir = carState.order[0];
-        drawCarBoard();
-      }
-      renderCarCommands();
-      playTap(2);
+    const p = P();
+    if (p.cmds.length >= MAX_CMDS) {
+      setResult('ng', '×', `めいれいは ${MAX_CMDS}こ までだよ。`);
       return;
     }
-    const dir = btn.dataset.dir;
-    if (dir && btn.dataset.delta !== undefined) {
-      setCarVal(dir, carState.vals[dir] + Number(btn.dataset.delta));
-      playTap(0);
-    }
+    p.cmds.splice(p.cursor, 0, btn.dataset.cmd);
+    p.cursor++;
+    playTap(p.cursor);
+    edited();
   });
-  carCmdList.addEventListener('input', (e) => {
-    const inp = e.target.closest('input.num-box');
-    if (!inp) return;
-    const v = parseInt(inp.value, 10);
-    carState.vals[inp.dataset.dir] = Number.isFinite(v) ? Math.max(0, Math.min(carState.maxGrid, v)) : 0;
+  chipsEl.addEventListener('click', e => {
+    const chip = e.target.closest('.chip');
+    if (!chip) return;
+    P().cursor = Number(chip.dataset.pos);
+    playTap(1);
+    edited();
   });
-  carCmdList.addEventListener('change', (e) => {
-    const inp = e.target.closest('input.num-box');
-    if (!inp) return;
-    inp.value = String(carState.vals[inp.dataset.dir]);
-  });
-
-  function stopCarAnim() {
-    if (carState.rafId) {
-      cancelAnimationFrame(carState.rafId);
-      carState.rafId = null;
-    }
-    carState.running = false;
-    updateCarLocks();
-    carCmdList.querySelectorAll('.cmd-card').forEach(el => el.classList.remove('is-running'));
-  }
-
-  function resetCar(saveGhost = true) {
-    stopCarAnim();
-    if (saveGhost && carState.trail.length > 1) {
-      carState.ghostTrail = carState.trail.map(p => ({ x: p.x, y: p.y }));
-    }
-    carState.car = { x: carState.start.x, y: carState.start.y, dir: carState.order[0] };
-    carState.trail = [{ x: carState.start.x, y: carState.start.y }];
-    drawCarBoard();
-    updateCarReadout();
-  }
-
-  function generateCarProblem() {
-    stopCarAnim();
-    const M = carState.maxGrid;
-    const sx = M <= 10 && Math.random() < 0.25 ? Math.floor(Math.random() * 3) : 0;
-    const sy = M <= 10 && Math.random() < 0.25 ? Math.floor(Math.random() * 2) : 0;
-    const minD = Math.max(2, Math.floor(M * 0.2));
-    const gx = Math.min(M, sx + minD + Math.floor(Math.random() * Math.max(1, M - sx - minD)));
-    const gy = Math.min(M, sy + minD + Math.floor(Math.random() * Math.max(1, M - sy - minD)));
-    carState.start = { x: sx, y: sy };
-    carState.goal = { x: gx, y: gy };
-    carState.block = null;
-    if (carState.useBlock && gx - sx >= 2 && gy - sy >= 2) {
-      carState.block = Math.random() < 0.5
-        ? { x: sx + Math.floor((gx - sx) / 2), y: sy }
-        : { x: sx, y: sy + Math.floor((gy - sy) / 2) };
-    }
-    carState.vals = { right: 0, up: 0 };
-    carState.ghostTrail = [];
-    resetCar(false);
-    renderCarCommands();
-    setCarResult('', '？', `ゴール（みぎ ${gx}、うえ ${gy}）まで すすませよう。`);
-  }
-
-  function runCarProgram() {
-    if (carState.running) return;
-    resetCar(true);
-    const rVal = carState.vals.right, uVal = carState.vals.up;
-    if (rVal === 0 && uVal === 0) {
-      setCarResult('ng', '×', 'かずが 0 のままだよ。かずを いれて もういちど。');
-      playNg();
-      return;
-    }
-
-    const segs = [];
-    let curX = carState.start.x, curY = carState.start.y;
-    let failReason = null;
-    for (const dir of carState.order) {
-      const dist = carState.vals[dir];
-      if (dist <= 0) continue;
-      let tx = dir === 'right' ? curX + dist : curX;
-      let ty = dir === 'up' ? curY + dist : curY;
-      if (carState.block) {
-        const b = carState.block;
-        if (dir === 'right' && b.y === curY && b.x > curX && b.x <= tx) {
-          tx = b.x - Math.max(0.25, carState.maxGrid * 0.015);
-          failReason = 'block';
-        } else if (dir === 'up' && b.x === curX && b.y > curY && b.y <= ty) {
-          ty = b.y - Math.max(0.25, carState.maxGrid * 0.015);
-          failReason = 'block';
-        }
-      }
-      if (!failReason) {
-        if (tx > carState.maxGrid) { tx = carState.maxGrid; failReason = 'out'; }
-        if (ty > carState.maxGrid) { ty = carState.maxGrid; failReason = 'out'; }
-      }
-      segs.push({ dir, x0: curX, y0: curY, x1: tx, y1: ty });
-      curX = tx;
-      curY = ty;
-      if (failReason) break;
-    }
-
-    if (reduceMotion()) {
-      const pts = [{ x: carState.start.x, y: carState.start.y }];
-      segs.forEach(s => pts.push({ x: s.x1, y: s.y1 }));
-      const last = segs[segs.length - 1];
-      carState.car = { x: last.x1, y: last.y1, dir: last.dir };
-      carState.trail = pts;
-      drawCarBoard();
-      updateCarReadout();
-      finishCarRun(failReason);
-      return;
-    }
-
-    const segDur = carState.speed === 'fast' ? 240 : (carState.speed === 'slow' ? 900 : 480);
-    carState.running = true;
-    updateCarLocks();
-    setCarResult('', '→', 'うごいているよ…');
-
-    let segIdx = 0;
-    let segStart = performance.now();
+  delBtn.addEventListener('click', () => {
+    const p = P();
+    if (p.cursor === 0) return;
+    p.cmds.splice(p.cursor - 1, 1);
+    p.cursor--;
     playTap(0);
+    edited();
+  });
+  loopSw.addEventListener('click', () => { P().loop = !P().loop; edited(); });
+  loopMinus.addEventListener('click', () => { P().count = Math.max(2, P().count - 1); edited(); });
+  loopPlus.addEventListener('click', () => { P().count = Math.min(9, P().count + 1); edited(); });
 
-    function frame(now) {
-      if (!carState.running) return;
-      const s = segs[segIdx];
-      carCmdList.querySelectorAll('.cmd-card').forEach(el => {
-        el.classList.toggle('is-running', el.dataset.dir === s.dir);
-      });
-      const t = Math.min(1, (now - segStart) / segDur);
-      const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-      const x = s.x0 + (s.x1 - s.x0) * ease;
-      const y = s.y0 + (s.y1 - s.y0) * ease;
-      carState.car = { x, y, dir: s.dir };
-      const pts = [{ x: carState.start.x, y: carState.start.y }];
-      for (let i = 0; i < segIdx; i++) pts.push({ x: segs[i].x1, y: segs[i].y1 });
-      pts.push({ x, y });
-      carState.trail = pts;
-      drawCarBoard();
-      updateCarReadout();
+  // ---------- 実行 ----------
+  function tween(dur, fn, token) {
+    return new Promise(resolve => {
+      if (reduceMotion() || dur <= 0) { fn(1); setTimeout(resolve, 120); return; }
+      const t0 = performance.now();
+      function f(now) {
+        if (token !== st.token) { resolve(); return; }
+        const t = Math.min(1, (now - t0) / dur);
+        fn(t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+        if (t < 1) requestAnimationFrame(f); else resolve();
+      }
+      requestAnimationFrame(f);
+    });
+  }
+  const wait = ms => new Promise(r => setTimeout(r, reduceMotion() ? 60 : ms));
 
-      if (t >= 1) {
-        segIdx++;
-        if (segIdx < segs.length) {
-          segStart = now;
-          playTap(segIdx);
-          carState.rafId = requestAnimationFrame(frame);
+  function markChip(idx, cls) {
+    chipsEl.querySelectorAll('.chip').forEach(c => c.classList.remove('is-run'));
+    const el = chipsEl.querySelector(`.chip[data-idx="${idx}"]`);
+    if (el) el.classList.add(cls);
+  }
+
+  function drawCrash(x, y) {
+    const cx = MG + x * C + C / 2, cy = MG + (B().h - 1 - y) * C + C / 2;
+    crashG.innerHTML = `<g transform="translate(${cx},${cy})"><circle r="20" fill="#FFFFFF" stroke="#C0330A" stroke-width="4"/>` +
+      `<path d="M-9,-9 L9,9 M9,-9 L-9,9" stroke="#C0330A" stroke-width="5" stroke-linecap="round"/></g>`;
+  }
+
+  async function run() {
+    if (st.running) return;              // 続けて押しても1回分だけ
+    resetRun();
+    const token = st.token;
+    const p = P();
+    const b = B();
+    if (p.cmds.length === 0) {
+      setResult('ng', '×', 'めいれいを おしてから うごかそう。');
+      return;
+    }
+    const on = loopOn();
+    const reps = on ? p.count : 1;
+    st.running = true;
+    setResult('', '→', 'うごいて います<span class="ldots" aria-hidden="true"></span>');
+
+    for (let it = 1; it <= reps; it++) {
+      if (on) renderLoopTag(it);
+      for (let i = 0; i < p.cmds.length; i++) {
+        if (token !== st.token) return;
+        const c = p.cmds[i];
+        markChip(i, 'is-run');
+        const where = (on ? `${it}回めの ` : '') + `${i + 1}ばんの めいれい`;
+        if (c === 'F') {
+          const d = ((Math.round(st.car.a / 90) % 4) + 4) % 4;
+          const x0 = st.car.x, y0 = st.car.y;
+          const tx = x0 + DX[d], ty = y0 + DY[d];
+          const out = tx < 0 || ty < 0 || tx >= b.w || ty >= b.h;
+          const wall = !out && b.walls.some(([wx, wy]) => wx === tx && wy === ty);
+          if (out || wall) {
+            await tween(140, k => { st.car.x = x0 + DX[d] * 0.3 * k; st.car.y = y0 + DY[d] * 0.3 * k; placeCar(); }, token);
+            await tween(140, k => { st.car.x = x0 + DX[d] * 0.3 * (1 - k); st.car.y = y0 + DY[d] * 0.3 * (1 - k); placeCar(); }, token);
+            if (token !== st.token) return;
+            st.car.x = x0; st.car.y = y0; placeCar();
+            drawCrash(out ? x0 + DX[d] * 0.5 : tx, out ? y0 + DY[d] * 0.5 : ty);
+            markChip(i, 'is-bad');
+            st.running = false;
+            playNg();
+            setResult('ng', '×', `${where}で ${out ? 'ばんの そとに 出て しまうよ' : 'たてものに ぶつかったよ'}。`);
+            return;
+          }
+          st.trail.push({ x: x0, y: y0 });
+          await tween(260, k => {
+            st.car.x = x0 + DX[d] * k; st.car.y = y0 + DY[d] * k;
+            st.trail[st.trail.length - 1] = { x: st.car.x, y: st.car.y };
+            placeCar(); drawTrail();
+          }, token);
+          if (token !== st.token) return;
+          st.car.x = tx; st.car.y = ty;
+          st.trail[st.trail.length - 1] = { x: tx, y: ty };
+          placeCar(); drawTrail();
+          b.items.forEach(([ix, iy], k) => {
+            if (!st.got[k] && ix === tx && iy === ty) { st.got[k] = true; playTap(k + 2); }
+          });
+          drawItems();
+          renderCount();
         } else {
-          finishCarRun(failReason);
+          const a0 = st.car.a, da = c === 'R' ? 90 : -90;
+          await tween(220, k => { st.car.a = a0 + da * k; placeCar(); }, token);
+          if (token !== st.token) return;
+          st.car.a = a0 + da; placeCar();
         }
-      } else {
-        carState.rafId = requestAnimationFrame(frame);
+        await wait(120);
       }
     }
-    carState.rafId = requestAnimationFrame(frame);
+    if (token !== st.token) return;
+    st.running = false;
+    chipsEl.querySelectorAll('.chip').forEach(c => c.classList.remove('is-run'));
+    if (on) renderLoopTag();
+    finish(on);
   }
 
-  function finishCarRun(failReason) {
-    stopCarAnim();
-    if (failReason === 'block') {
+  function finish(on) {
+    const p = P(), s = S(), b = B();
+    const got = st.got.filter(Boolean).length;
+    const nm = ITEM_NAME[b.item];
+    if (got < s.need) {
       playNg();
-      setCarResult('ng', '×', 'いわに ぶつかったよ。じゅんばんを いれかえて もういちど。');
+      setResult('ng', '×', `${nm}が あと ${s.need - got}こ だよ。`);
       return;
     }
-    if (failReason === 'out') {
-      playNg();
-      setCarResult('ng', '×', 'はしに ぶつかったよ。かずを すこし へらして もういちど。');
-      return;
-    }
-    const fx = Math.round(carState.car.x), fy = Math.round(carState.car.y);
-    if (fx === carState.goal.x && fy === carState.goal.y) {
-      playOk();
-      setCarResult('ok', '○', `できた（ゴール：みぎ ${fx}、うえ ${fy}）。つぎの もんだいも ためそう。`);
+    playOk();
+    const n = p.cmds.length + (on ? 1 : 0);
+    if (on) {
+      setResult('ok', '○', `できた。めいれいは ${n}こ（くり返さないと ${p.cmds.length * p.count}こ）。`);
+    } else if (s.wantLoop) {
+      setResult('ok', '○', `3つ 集められたよ。「くり返す」で みじかく できるかな。`);
     } else {
-      const dx = carState.goal.x - fx, dy = carState.goal.y - fy;
-      const hints = [];
-      if (dx > 0) hints.push(`みぎに あと ${dx}`);
-      else if (dx < 0) hints.push(`みぎに ${-dx} いきすぎ`);
-      if (dy > 0) hints.push(`うえに あと ${dy}`);
-      else if (dy < 0) hints.push(`うえに ${-dy} いきすぎ`);
-      setCarResult('ng', '×', `もういちど（${hints.join('、')}）。`);
+      setResult('ok', '○', `${s.need === 1 ? nm + 'を 集められたよ' : '3つ 集められたよ'}。めいれいは ${n}こ。`);
     }
   }
 
-  carRunBtn.addEventListener('click', runCarProgram);
-  carResetBtn.addEventListener('click', () => {
-    resetCar(true);
-    setCarResult('', '？', 'スタートに もどしたよ。なおして もういちど ためそう。');
-  });
-  carZeroBtn.addEventListener('click', () => {
-    if (carState.running) return;
-    carState.vals = { right: 0, up: 0 };
-    renderCarCommands();
-    resetCar(false);
-  });
-  carNextBtn.addEventListener('click', generateCarProblem);
+  runBtn.addEventListener('click', run);
 
-  // 設定ダイアログのくるま設定
-  sizeSeg.addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-size]');
-    if (!btn) return;
-    sizeSeg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
-    const v = btn.dataset.size;
-    if (v === 'custom') {
-      customInputs.hidden = false;
-    } else {
-      customInputs.hidden = true;
-      carState.maxGrid = Number(v);
-      generateCarProblem();
-    }
-  });
-  cApplyBtn.addEventListener('click', () => {
-    const M = Math.max(5, Math.min(1000, parseInt(cMax.value, 10) || 200));
-    const gx = Math.max(0, Math.min(M, parseInt(cGx.value, 10) || 0));
-    const gy = Math.max(0, Math.min(M, parseInt(cGy.value, 10) || 0));
-    cMax.value = M; cGx.value = gx; cGy.value = gy;
-    carState.maxGrid = M;
-    carState.start = { x: 0, y: 0 };
-    carState.goal = { x: gx, y: gy };
-    carState.block = null;
-    carState.vals = { right: 0, up: 0 };
-    carState.ghostTrail = [];
-    resetCar(false);
-    renderCarCommands();
-    setCarResult('', '？', `じゆう（さいだい ${M}）：ゴール（みぎ ${gx}、うえ ${gy}）をめざそう。`);
-    settingsDlg.close();
-  });
-  speedSeg.addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-speed]');
-    if (!btn) return;
-    speedSeg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
-    carState.speed = btn.dataset.speed;
-  });
-  swBlock.addEventListener('click', () => {
-    carState.useBlock = !carState.useBlock;
-    swBlock.setAttribute('aria-checked', String(carState.useBlock));
-    swBlock.textContent = carState.useBlock ? 'オン' : 'オフ';
-    generateCarProblem();
-  });
-  swAxis.addEventListener('click', () => {
-    carState.showAxis = !carState.showAxis;
-    swAxis.setAttribute('aria-checked', String(carState.showAxis));
-    swAxis.textContent = carState.showAxis ? 'オン' : 'オフ';
-    drawCarBoard();
-    updateCarReadout();
+  // ---------- 段階 ----------
+  function setStage(n) {
+    st.token++;
+    st.running = false;
+    st.stage = n;
+    stageSeg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.stage) === n)));
+    stageName.textContent = S().name;
+    drawBoard();
+    renderProgram();
+    resetRun();
+    setResult('', '？', S().msg);
+  }
+  stageSeg.addEventListener('click', e => {
+    const b = e.target.closest('button[data-stage]');
+    if (b) setStage(Number(b.dataset.stage));
   });
 
+  // ==================== りょうり（今は表に出さない。?mode=cook で開く） ====================
   // ==================== ② りょうり（手順・失敗の視覚化） ====================
   const cookResult = document.getElementById('cookResult');
   const cookMark = document.getElementById('cookMark');
@@ -1891,10 +1465,24 @@ dialog h2{margin:0 0 16px;font-size:21px}
     cookStageSvg.innerHTML = body;
   }
 
-  // 初期化
-  loadRecipe(0);
-  resizeCarCanvas();
-  generateCarProblem();
+  // ==================== はじめ ====================
+  const viewCar = $('viewCar');
+  const viewCook = $('viewCook');
+  if (params.get('mode') === 'cook') {
+    viewCar.hidden = true;
+    viewCook.hidden = false;
+    stageSeg.classList.add('is-locked');
+    stageName.textContent = 'りょうり';
+    stageName.classList.add('is-shown');
+    loadRecipe(0);
+  } else {
+    const n = Number(params.get('step'));
+    if (params.get('lock') === '1') {
+      stageSeg.classList.add('is-locked');
+      stageName.classList.add('is-shown');
+    }
+    setStage(n >= 1 && n <= 5 ? n : 1);
+  }
 })();
 </script>
 </body>
