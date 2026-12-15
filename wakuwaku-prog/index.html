@@ -234,6 +234,10 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
 
 /* プログラム（3列。番号の順に左→右、上→下） */
 .prog-sec{flex:1;min-height:0}
+/* ③だけ：じぶんの／あ／い（指導書の発問「あといのどちらですか」と同じ形で比べる） */
+.slot-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.slot-seg[hidden]{display:none}
+.slot-seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-width:3px}
 .prog-box{
   flex:1;
   min-height:0;
@@ -472,6 +476,11 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
 
     <div class="sec prog-sec">
       <h2 class="sec-title"><span>2. プログラム（カードを おすと、その あとに 入る）</span><span class="num" id="progNum"></span></h2>
+      <div class="slot-seg" id="slotSeg" data-group="slot" hidden>
+        <button type="button" data-slot="own" aria-pressed="true">じぶんの</button>
+        <button type="button" data-slot="a" aria-pressed="false">あ</button>
+        <button type="button" data-slot="i" aria-pressed="false">い</button>
+      </div>
       <div class="prog-box" id="progBox">
         <p class="loop-tag" id="loopTag"></p>
         <div class="chips" id="chips" data-flow="2"></div>
@@ -649,6 +658,14 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
   // プログラムは ばんごとに持つ（①〜③は同じ ばんなので、②で作ったものを③で短くできる）
   const progs = {};
   Object.keys(BOARDS).forEach(k => { progs[k] = { cmds: [], cursor: 0, loop: false, count: 3 }; });
+  // ③で比べる2つ（教科書の あ・い と同じ問い。中身はこの盤に合わせた自作）
+  // あ：[前・右・前]を3回 → 2回めから向きがずれて集められない
+  // い：[前・右・前・左]を3回 → 左を向くで向きが元にもどり、3つ集められる
+  // 児童が書きかえてよい（「あを なおして 集められるように しよう」に使える）
+  const SLOT_INIT = { a: ['F', 'R', 'F'], i: ['F', 'R', 'F', 'L'] };
+  const resetSlot = k => { progs['A_' + k] = { cmds: SLOT_INIT[k].slice(), cursor: SLOT_INIT[k].length, loop: true, count: 3 }; };
+  resetSlot('a'); resetSlot('i');
+  const SLOT_NAME = { a: 'あ', i: 'い' };
 
   const st = {
     stage: 1,
@@ -656,11 +673,16 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
     got: [],
     trail: [],
     token: 0,
-    running: false
+    running: false,
+    slot: 'own'
   };
   const S = () => STAGES[st.stage];
   const B = () => BOARDS[S().board];
-  const P = () => progs[S().board];
+  const useSlot = () => st.stage === 3 && st.slot !== 'own';
+  const P = () => progs[useSlot() ? 'A_' + st.slot : S().board];
+  const curMsg = () => useSlot()
+    ? `${SLOT_NAME[st.slot]} の プログラムで 3つ 集められるかな。うごかして たしかめよう。`
+    : S().msg;
   const loopOn = () => S().loop && P().loop;
 
   const px = x => MG + x * C + C / 2;
@@ -795,7 +817,7 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
   function edited() {
     resetRun();
     renderProgram();
-    setResult('', '？', S().msg);
+    setResult('', '？', curMsg());
   }
 
   palette.addEventListener('click', e => {
@@ -935,12 +957,14 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
     const nm = ITEM_NAME[b.item];
     if (got < s.need) {
       playNg();
-      setResult('ng', '×', `${nm}が あと ${s.need - got}こ だよ。`);
+      setResult('ng', '×', (useSlot() ? `${SLOT_NAME[st.slot]} では ` : '') + `${nm}が あと ${s.need - got}こ だよ。`);
       return;
     }
     playOk();
     const n = p.cmds.length + (on ? 1 : 0);
-    if (on) {
+    if (useSlot()) {
+      setResult('ok', '○', `${SLOT_NAME[st.slot]} で 3つ 集められたよ。めいれいは ${n}こ` + (on ? `（くり返さないと ${p.cmds.length * p.count}こ）。` : '。'));
+    } else if (on) {
       setResult('ok', '○', `できた。めいれいは ${n}こ（くり返さないと ${p.cmds.length * p.count}こ）。`);
     } else if (s.wantLoop) {
       setResult('ok', '○', `3つ 集められたよ。「くり返す」で みじかく できるかな。`);
@@ -958,11 +982,21 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
     st.stage = n;
     stageSeg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.stage) === n)));
     stageName.textContent = S().name;
+    slotSeg.hidden = n !== 3;
     drawBoard();
     renderProgram();
     resetRun();
-    setResult('', '？', S().msg);
+    setResult('', '？', curMsg());
   }
+  const slotSeg = $('slotSeg');
+  slotSeg.addEventListener('click', e => {
+    const b = e.target.closest('button[data-slot]');
+    if (!b) return;
+    st.slot = b.dataset.slot;
+    slotSeg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    playTap(1);
+    edited();
+  });
   stageSeg.addEventListener('click', e => {
     const b = e.target.closest('button[data-stage]');
     if (b) setStage(Number(b.dataset.stage));
