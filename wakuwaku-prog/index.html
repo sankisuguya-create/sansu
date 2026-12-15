@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>わくわくプログラミング（車をうごかそう）</title>
+<title>わくわくプログラミング（3年）</title>
 <style>
 :root{
   /* 教科書の紙面ふうUDパレット（高コントラスト・2色覚対応） */
@@ -12,14 +12,13 @@
   --ink-link:#0F5EA8;
   --ink-alert:#C0330A;
   --ink-ok:#176B3A;
-  --fill-a:#C9DFF4;      /* 横（みぎ）のアクセント面 */
-  --fill-b:#F8D99A;      /* 縦（うえ）のアクセント面 */
-  --fill-ok:#D6F0DF;     /* ゴール成功面 */
-  --fill-err:#FADCD3;    /* ぶつかり・注意面 */
+  --fill-a:#C9DFF4;
+  --fill-b:#F8D99A;
+  --fill-ok:#D6F0DF;
+  --fill-err:#FADCD3;
   --paper:#FAF8F3;
   --card:#FFFFFF;
   --line:#B9B2A0;
-  --grid:#C9C2B2;
   --font:"BIZ UDPGothic","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP","Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","IPAexGothic","IPAGothic",sans-serif;
 }
 *{box-sizing:border-box}
@@ -41,8 +40,8 @@ button{
   border:2px solid var(--ink-sub);
   background:var(--card);
   border-radius:8px;
-  min-height:44px;
-  padding:6px 14px;
+  min-height:42px;
+  padding:5px 12px;
   touch-action:manipulation;
   font-weight:700;
   transition:background .12s,transform .08s;
@@ -50,25 +49,11 @@ button{
 button:hover:not(:disabled){background:#EFEBE0}
 button:active:not(:disabled){transform:scale(.98)}
 button:disabled{opacity:.4;cursor:not-allowed}
-button.primary{
-  background:var(--ink-link);
-  border-color:var(--ink-link);
-  color:#fff;
-}
+button.primary{background:var(--ink-link);border-color:var(--ink-link);color:#fff}
 button.primary:hover:not(:disabled){background:#0B4B87}
-button.run-btn{
-  background:var(--ink-ok);
-  border-color:var(--ink-ok);
-  color:#fff;
-  font-size:20px;
-  min-height:54px;
-}
+button.run-btn{background:var(--ink-ok);border-color:var(--ink-ok);color:#fff;font-size:19px;min-height:52px}
 button.run-btn:hover:not(:disabled){background:#11532C}
-button[aria-pressed="true"]{
-  background:var(--ink);
-  border-color:var(--ink);
-  color:var(--paper);
-}
+button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 
 /* ヘッダー */
 header{
@@ -76,144 +61,133 @@ header{
   display:flex;
   align-items:center;
   gap:8px;
-  padding:8px 12px;
+  padding:7px 12px;
   background:var(--paper);
-  border-bottom:2px solid var(--ink);
+  border-bottom:2.5px solid var(--ink);
   flex-wrap:wrap;
 }
 header h1{
-  font-size:19px;
+  font-size:18px;
   margin:0 4px 0 0;
   white-space:nowrap;
   display:flex;
   align-items:center;
   gap:6px;
 }
-header .grade-tag{
-  font-size:13px;
+.grade-tag{
+  font-size:12px;
   background:var(--ink);
   color:var(--paper);
   padding:2px 7px;
   border-radius:4px;
   font-weight:700;
 }
-header select{
-  min-height:44px;
-  font-size:16px;
-  font-weight:700;
-  border:2px solid var(--ink-sub);
-  border-radius:8px;
-  padding:0 10px;
-  background:var(--card);
-  max-width:min(360px,54vw);
+.mode-tabs{
+  display:inline-flex;
+  gap:4px;
+  background:#EAE4D7;
+  padding:3px;
+  border-radius:10px;
+  border:2px solid var(--ink);
+}
+.mode-tabs button{
+  min-height:38px;
+  border:none;
+  background:transparent;
+  color:var(--ink);
+  font-size:15px;
+  padding:4px 14px;
+  border-radius:7px;
+}
+.mode-tabs button[aria-selected="true"]{
+  background:var(--ink);
+  color:var(--paper);
 }
 header .sp{flex:1}
-header .tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-header .tools button{font-size:14px;padding:4px 10px;min-height:40px}
+header .tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+header .tools button{min-height:38px;font-size:14px;padding:4px 10px}
 
-/* メインレイアウト */
-main{
+/* モードコンテナ */
+.mode-view{
   flex:1;
   min-height:0;
   display:grid;
-  grid-template-columns:minmax(0,1.25fr) minmax(300px,0.95fr);
+  grid-template-columns:minmax(0,1.25fr) minmax(320px,0.95fr);
   gap:14px;
-  padding:12px 14px;
+  padding:10px 14px;
   overflow:hidden;
 }
+.mode-view[hidden]{display:none}
 
-/* 左：盤面エリア */
-.board-pane{
+/* 共通ペイン */
+.left-pane{
   min-height:0;
   display:flex;
   flex-direction:column;
   gap:8px;
 }
-.mission-bar{
+.right-pane{
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  overflow:auto;
+  padding-right:2px;
+}
+
+.top-bar{
   flex:none;
   display:flex;
   align-items:center;
-  gap:10px;
+  gap:8px;
+  flex-wrap:wrap;
   background:var(--card);
   border:2px solid var(--ink);
   border-radius:10px;
-  padding:8px 12px;
-  min-height:48px;
+  padding:7px 10px;
 }
-.mission-badge{
-  flex:none;
-  background:var(--ink);
-  color:var(--paper);
-  font-size:13px;
+.top-bar select{
+  min-height:40px;
+  font-size:15px;
   font-weight:700;
-  padding:3px 8px;
-  border-radius:5px;
-  white-space:nowrap;
+  border:2px solid var(--ink-sub);
+  border-radius:7px;
+  padding:0 8px;
+  background:var(--paper);
 }
-.mission-text{
-  font-size:16px;
-  font-weight:700;
-  line-height:1.4;
-}
-.board-wrap{
+.top-bar button{min-height:40px;font-size:14px;padding:4px 10px}
+
+.stage-wrap{
   flex:1;
   min-height:0;
   background:var(--card);
   border:2px solid var(--ink);
   border-radius:12px;
-  padding:10px;
+  padding:8px;
   display:flex;
   align-items:center;
   justify-content:center;
   position:relative;
   overflow:hidden;
 }
-#gridSvg{
+#carCanvas{
   width:100%;
   height:100%;
-  max-width:100%;
-  max-height:100%;
   display:block;
-  user-select:none;
+  touch-action:manipulation;
 }
-.board-status{
+.status-strip{
   flex:none;
   display:flex;
-  align-items:center;
   justify-content:space-between;
-  gap:10px;
+  align-items:center;
+  gap:8px;
   font-size:14px;
   color:var(--ink-sub);
   padding:0 4px;
   flex-wrap:wrap;
 }
-.board-status strong{color:var(--ink)}
-
-/* 自由作成ツールバー */
-.edit-bar{
-  flex:none;
-  display:flex;
-  align-items:center;
-  gap:6px;
-  flex-wrap:wrap;
-  background:#F2EDE2;
-  border:2px dashed var(--ink-sub);
-  border-radius:10px;
-  padding:6px 10px;
-}
-.edit-bar[hidden]{display:none}
-.edit-bar .lbl{font-size:14px;font-weight:700;margin-right:4px}
-.edit-bar button{min-height:38px;font-size:14px;padding:4px 10px}
-
-/* 右：プログラム操作パネル */
-.ctrl-pane{
-  min-height:0;
-  display:flex;
-  flex-direction:column;
-  gap:10px;
-  overflow:auto;
-  padding-right:2px;
-}
+.status-strip strong{color:var(--ink)}
 
 /* フィードバック欄 */
 .msg-box{
@@ -221,12 +195,12 @@ main{
   border:2px solid var(--ink-sub);
   background:var(--card);
   border-radius:10px;
-  padding:10px 14px;
-  min-height:66px;
+  padding:10px 12px;
+  min-height:62px;
   display:flex;
   align-items:center;
   gap:10px;
-  font-size:16px;
+  font-size:15px;
   line-height:1.45;
   font-weight:700;
 }
@@ -235,246 +209,244 @@ main{
 .msg-box.info{background:#EEF4FA;border-color:var(--ink-link);color:#0B3F70}
 .msg-icon{font-size:26px;flex:none;line-height:1}
 
-/* 命令ブロックエリア */
-.prog-card{
+/* カード枠 */
+.panel-card{
   flex:none;
   background:var(--card);
   border:2px solid var(--ink);
   border-radius:12px;
-  padding:12px;
+  padding:11px;
   display:flex;
   flex-direction:column;
-  gap:10px;
+  gap:9px;
 }
-.prog-head{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-}
-.prog-head h2{
-  margin:0;
-  font-size:17px;
-  display:flex;
-  align-items:center;
-  gap:6px;
-}
-.swap-btn{
-  font-size:14px;
-  min-height:38px;
-  padding:4px 10px;
-  border-color:var(--ink);
-}
-
-.cmd-list{
-  display:flex;
-  flex-direction:column;
-  gap:8px;
-}
-.cmd-block{
-  border:2.5px solid var(--ink);
-  border-radius:10px;
-  padding:10px 12px;
-  display:flex;
-  flex-direction:column;
-  gap:8px;
-  position:relative;
-  transition:box-shadow .15s,transform .15s;
-}
-.cmd-block.cmd-right{background:var(--fill-a)}
-.cmd-block.cmd-up{background:var(--fill-b)}
-.cmd-block.active{
-  box-shadow:0 0 0 4px var(--ink-alert);
-  transform:translateX(3px);
-}
-.cmd-top{
+.panel-head{
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:8px;
   flex-wrap:wrap;
 }
-.cmd-title{
+.panel-head h2{margin:0;font-size:16px}
+
+/* ===== ① くるまモード固有 ===== */
+.cmd-list{display:flex;flex-direction:column;gap:8px}
+.cmd-block{
+  border:2.5px solid var(--ink);
+  border-radius:10px;
+  padding:9px 11px;
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  transition:box-shadow .12s,transform .12s;
+}
+.cmd-block.cmd-right{background:var(--fill-a)}
+.cmd-block.cmd-up{background:var(--fill-b)}
+.cmd-block.active{box-shadow:0 0 0 4px var(--ink-alert);transform:translateX(3px)}
+.cmd-row{
   display:flex;
   align-items:center;
-  gap:8px;
-  font-size:18px;
+  justify-content:space-between;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.cmd-label{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  font-size:17px;
   font-weight:700;
 }
 .step-num{
   display:inline-flex;
   align-items:center;
   justify-content:center;
-  width:28px;
-  height:28px;
+  width:26px;
+  height:26px;
   border-radius:50%;
   background:var(--ink);
   color:var(--paper);
-  font-size:15px;
+  font-size:14px;
   font-weight:700;
   flex:none;
 }
-.dir-badge{
-  display:inline-flex;
-  align-items:center;
-  gap:4px;
-  font-size:18px;
-}
-.stepper{
-  display:flex;
-  align-items:center;
-  gap:6px;
-}
-.stepper button{
-  width:46px;
-  height:46px;
-  min-height:46px;
-  padding:0;
-  font-size:24px;
-  line-height:1;
+.num-ctrl{display:flex;align-items:center;gap:5px}
+.num-ctrl button{
+  min-width:40px;
+  height:42px;
+  min-height:42px;
+  padding:0 6px;
+  font-size:16px;
   border-color:var(--ink);
   background:var(--card);
 }
-.num-display{
-  width:56px;
-  height:46px;
+.num-input{
+  width:72px;
+  height:42px;
   border:2.5px solid var(--ink);
   border-radius:8px;
   background:#fff;
-  font-size:26px;
+  font-size:22px;
   font-weight:700;
   text-align:center;
-  line-height:42px;
-  color:var(--ink);
-  padding:0;
+  padding:0 4px;
 }
-.num-display::-webkit-inner-spin-button,
-.num-display::-webkit-outer-spin-button{margin:0}
-.unit-txt{font-size:17px;font-weight:700}
-
-/* クイック数字ボタン（0〜8） */
-.quick-nums{
-  display:grid;
-  grid-template-columns:repeat(9,1fr);
+.quick-row{
+  display:flex;
   gap:4px;
+  flex-wrap:wrap;
 }
-.quick-nums button{
-  min-height:34px;
-  padding:0;
-  font-size:15px;
+.quick-row button{
+  flex:1;
+  min-width:34px;
+  min-height:32px;
+  padding:0 4px;
+  font-size:13px;
   border-width:1.5px;
   border-radius:6px;
   background:rgba(255,255,255,.85);
 }
-.quick-nums button.sel{
-  background:var(--ink);
-  color:var(--paper);
-  border-color:var(--ink);
-}
+.quick-row button.sel{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.arrow-between{text-align:center;font-size:15px;font-weight:700;color:var(--ink-sub);margin:-4px 0}
 
-.arrow-between{
-  text-align:center;
-  font-size:18px;
-  font-weight:700;
-  color:var(--ink-sub);
-  line-height:1;
-  margin:-4px 0;
-}
+.action-row{display:grid;grid-template-columns:1.5fr 1fr;gap:8px}
+.sub-row{display:flex;gap:8px;flex-wrap:wrap}
+.sub-row button{flex:1;min-width:100px;font-size:14px}
 
-/* 実行アクション */
-.action-row{
-  display:grid;
-  grid-template-columns:1.5fr 1fr;
-  gap:8px;
-}
-.sub-actions{
+.custom-goal-box{
   display:flex;
-  gap:8px;
+  align-items:center;
+  gap:6px;
   flex-wrap:wrap;
+  background:#F2EDE2;
+  border:1.5px dashed var(--ink-sub);
+  border-radius:8px;
+  padding:6px 10px;
+  font-size:14px;
+  font-weight:700;
 }
-.sub-actions button{
-  flex:1;
-  min-width:110px;
-  font-size:15px;
+.custom-goal-box input{
+  width:64px;
+  height:36px;
+  border:2px solid var(--ink-sub);
+  border-radius:6px;
+  text-align:center;
+  font-size:16px;
+  font-weight:700;
+  background:#fff;
 }
+.custom-goal-box[hidden]{display:none}
 
-/* 履歴（ためした きろく） */
 .history-card{
   flex:1;
-  min-height:74px;
+  min-height:66px;
   background:var(--card);
   border:2px solid var(--line);
   border-radius:10px;
-  padding:8px 12px;
+  padding:8px 10px;
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  overflow:auto;
+}
+.history-head{font-size:13px;font-weight:700;color:var(--ink-sub);display:flex;justify-content:space-between}
+.history-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:13px}
+.history-list li{display:flex;justify-content:space-between;gap:8px;padding:4px 8px;border-radius:6px;background:#F6F3EC}
+.history-list li.ok{background:var(--fill-ok)}
+.history-list li.err{background:var(--fill-err)}
+
+/* ===== ② りょうりモード固有 ===== */
+#cookStageSvg{
+  width:100%;
+  height:100%;
+  max-width:560px;
+  max-height:420px;
+  display:block;
+}
+.cook-pool{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:6px;
+}
+.pool-btn{
+  text-align:left;
+  font-size:14px;
+  line-height:1.35;
+  padding:7px 9px;
+  min-height:48px;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  background:#FFFDF8;
+  border:2px solid var(--ink-sub);
+}
+.pool-btn .ic{font-size:20px;flex:none}
+.pool-btn.used{
+  opacity:.42;
+  background:#ECE8DE;
+  border-style:dashed;
+}
+
+.prog-steps{
   display:flex;
   flex-direction:column;
   gap:6px;
-  overflow:auto;
+  min-height:92px;
 }
-.history-head{
+.prog-step-item{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding:6px 8px;
+  border:2px solid var(--ink);
+  border-radius:9px;
+  background:var(--fill-a);
   font-size:14px;
   font-weight:700;
-  color:var(--ink-sub);
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
+  transition:box-shadow .12s,background .15s;
 }
-.history-list{
-  list-style:none;
-  margin:0;
-  padding:0;
-  display:flex;
-  flex-direction:column;
-  gap:4px;
+.prog-step-item.running{box-shadow:0 0 0 3px var(--ink-link);background:#FFF3C4}
+.prog-step-item.done{background:var(--fill-ok);border-color:var(--ink-ok)}
+.prog-step-item.fail{background:var(--fill-err);border-color:var(--ink-alert);box-shadow:0 0 0 3px var(--ink-alert)}
+.prog-step-item .txt{flex:1;line-height:1.3}
+.prog-step-item .mini-btns{display:flex;gap:3px;flex:none}
+.prog-step-item .mini-btns button{
+  min-width:32px;
+  min-height:32px;
+  padding:0 5px;
   font-size:14px;
+  border-width:1.5px;
 }
-.history-list li{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-  padding:4px 8px;
-  border-radius:6px;
-  background:#F6F3EC;
+.empty-slot{
+  border:2px dashed var(--line);
+  border-radius:9px;
+  padding:14px;
+  text-align:center;
+  color:var(--ink-sub);
+  font-size:14px;
+  font-weight:700;
 }
-.history-list li.ok{background:var(--fill-ok)}
-.history-list li.err{background:var(--fill-err)}
-.history-empty{color:var(--ink-sub);font-size:13px}
 
-/* SVGスタイル */
-.cell-hit{fill:transparent;cursor:default}
-.edit-mode .cell-hit{cursor:pointer}
-.edit-mode .cell-hit:hover{fill:rgba(15,94,168,.12)}
-.grid-line{stroke:var(--grid);stroke-width:1.5}
-.axis-line{stroke:var(--ink);stroke-width:2.5}
-.axis-label{font-family:var(--font);font-size:15px;font-weight:700;fill:var(--ink)}
-.axis-caption{font-family:var(--font);font-size:14px;font-weight:700;fill:var(--ink-sub)}
-.step-dot-label{font-family:var(--font);font-size:12px;font-weight:700;fill:#fff;text-anchor:middle;dominant-baseline:central}
-
-/* レスポンシブ（縦向きタブレット・狭い画面） */
+/* レスポンシブ */
 @media (max-width:860px){
   body{height:auto;min-height:100dvh;overflow:auto}
-  main{
-    grid-template-columns:1fr;
-    overflow:visible;
-    padding:10px;
-  }
-  .board-wrap{min-height:320px;aspect-ratio:1/0.92}
-  .ctrl-pane{overflow:visible}
+  .mode-view{grid-template-columns:1fr;overflow:visible;padding:10px}
+  .stage-wrap{min-height:300px;aspect-ratio:1/0.86}
+  .right-pane{overflow:visible}
+  .cook-pool{grid-template-columns:1fr}
 }
 
-/* モーダル（あそびかた） */
 dialog{
   border:2.5px solid var(--ink);
   border-radius:12px;
   background:var(--paper);
   padding:18px 22px;
-  max-width:min(560px,94vw);
+  max-width:min(580px,94vw);
   box-shadow:0 12px 36px rgba(0,0,0,.25);
 }
 dialog::backdrop{background:rgba(0,0,0,.4)}
-dialog h2{margin:0 0 10px;font-size:20px}
-dialog ol{margin:0 0 14px;padding-left:1.4em;line-height:1.7;font-size:15px}
+dialog h2{margin:0 0 10px;font-size:19px}
+dialog ul{margin:0 0 14px;padding-left:1.3em;line-height:1.7;font-size:14px}
 dialog .dlg-foot{display:flex;justify-content:flex-end}
 </style>
 </head>
@@ -482,89 +454,148 @@ dialog .dlg-foot{display:flex;justify-content:flex-end}
 
 <header>
   <h1><span class="grade-tag">3年</span> わくわくプログラミング</h1>
-  <select id="stageSelect" aria-label="もんだいをえらぶ"></select>
-  <button id="randomBtn" type="button" title="あたらしいランダムもんだいをつくる">🎲 ランダム</button>
+  <div class="mode-tabs" role="tablist" aria-label="あそびをえらぶ">
+    <button id="tabCar" type="button" role="tab" aria-selected="true">🚗 ① くるま（ざひょう）</button>
+    <button id="tabCook" type="button" role="tab" aria-selected="false">🍳 ② りょうり（てじゅん）</button>
+  </div>
   <div class="sp"></div>
   <div class="tools">
-    <button id="toggleAxisBtn" type="button" aria-pressed="true">めもり</button>
-    <button id="toggleGhostBtn" type="button" aria-pressed="true">まえの道</button>
-    <button id="toggleSoundBtn" type="button" aria-pressed="true">音</button>
+    <button id="toggleSoundBtn" type="button" aria-pressed="true">🔊 音</button>
     <button id="helpBtn" type="button">つかいかた</button>
     <button id="fsBtn" type="button">全画面</button>
   </div>
 </header>
 
-<main>
-  <section class="board-pane" aria-label="ます目ボード">
-    <div class="mission-bar">
-      <span class="mission-badge" id="missionBadge">もんだい 1</span>
-      <span class="mission-text" id="missionText">車を ゴール（はた）まで たどりつかせよう！</span>
+<!-- ==================== モード①：くるま（二次元座標・軽量＆大数値対応） ==================== -->
+<main id="viewCar" class="mode-view">
+  <section class="left-pane" aria-label="くるまのざひょうボード">
+    <div class="top-bar">
+      <select id="carSizeSelect" aria-label="ます目の大きさ">
+        <option value="10">10 × 10（基本）</option>
+        <option value="20">20 × 20（すこし大きい）</option>
+        <option value="50">50 × 50（大きい数）</option>
+        <option value="100">100 × 100（すごく大きい数）</option>
+        <option value="custom">じゆう（大きい数もOK）</option>
+      </select>
+      <select id="carSpeedSelect" aria-label="うごくはやさ">
+        <option value="normal">はやさ：ふつう</option>
+        <option value="slow">はやさ：ゆっくり</option>
+        <option value="fast">はやさ：はやい</option>
+      </select>
+      <button id="carRandomBtn" type="button">🎲 あたらしいもんだい</button>
+      <button id="carBlockToggle" type="button" aria-pressed="false">🪨 しょうがいぶつ</button>
+      <button id="carAxisToggle" type="button" aria-pressed="true">めもり</button>
     </div>
 
-    <div class="edit-bar" id="editBar" hidden>
-      <span class="lbl">マスをおして おく：</span>
-      <button type="button" data-tool="start" aria-pressed="true">🚗 スタート</button>
-      <button type="button" data-tool="goal" aria-pressed="false">🏁 ゴール</button>
-      <button type="button" data-tool="block" aria-pressed="false">🪨 しょうがい</button>
-      <button type="button" data-tool="star" aria-pressed="false">⭐ ほし</button>
-      <button type="button" id="clearBlocksBtn">しょうがい全けし</button>
+    <div class="custom-goal-box" id="customGoalBox" hidden>
+      <span>ばんめんの最大：</span>
+      <input id="customMaxInput" type="number" min="5" max="1000" value="200" aria-label="最大ます数">
+      <span>ゴール みぎ：</span>
+      <input id="customGxInput" type="number" min="0" max="1000" value="135" aria-label="ゴールみぎ">
+      <span>うえ：</span>
+      <input id="customGyInput" type="number" min="0" max="1000" value="84" aria-label="ゴールうえ">
+      <button id="applyCustomBtn" type="button" class="primary">きめる</button>
     </div>
 
-    <div class="board-wrap" id="boardWrap">
-      <svg id="gridSvg" viewBox="0 0 560 490" role="img" aria-label="車とゴールのます目"></svg>
+    <div class="stage-wrap">
+      <canvas id="carCanvas" aria-label="くるまとゴールの二次元ざひょう"></canvas>
     </div>
 
-    <div class="board-status">
-      <span id="posInfo">車のいち：みぎ <strong>0</strong>、うえ <strong>0</strong></span>
-      <span id="goalInfo">ゴールのいち：みぎ <strong>3</strong>、うえ <strong>2</strong></span>
+    <div class="status-strip">
+      <span id="carPosInfo">いまの くるま：みぎ <strong>0</strong>、うえ <strong>0</strong></span>
+      <span id="carGoalInfo">ゴールの ばしょ：みぎ <strong>6</strong>、うえ <strong>4</strong></span>
     </div>
   </section>
 
-  <section class="ctrl-pane" aria-label="プログラムをつくる">
-    <div class="msg-box info" id="msgBox" role="status" aria-live="polite">
-      <span class="msg-icon" id="msgIcon">🚗</span>
-      <span id="msgText">「みぎに 何ます」「うえに 何ます」を いれて、「うごかす」を おそう！</span>
+  <section class="right-pane" aria-label="くるまのプログラム">
+    <div class="msg-box info" id="carMsgBox" role="status" aria-live="polite">
+      <span class="msg-icon" id="carMsgIcon">🚗</span>
+      <span id="carMsgText">ゴールに たどりつくように、「みぎに 何ます」「うえに 何ます」を いれて「▶ うごかす」を おそう！</span>
     </div>
 
-    <div class="prog-card">
-      <div class="prog-head">
-        <h2>めいれい（プログラム）</h2>
-        <button id="swapBtn" class="swap-btn" type="button">↕ じゅんばんを いれかえる</button>
+    <div class="panel-card">
+      <div class="panel-head">
+        <h2>めいれい（じぜんに いれる）</h2>
+        <button id="carSwapBtn" type="button">↕ じゅんばんを いれかえる</button>
       </div>
 
-      <div class="cmd-list" id="cmdList"></div>
+      <div class="cmd-list" id="carCmdList"></div>
 
       <div class="action-row">
-        <button id="runBtn" class="run-btn" type="button">▶ うごかす</button>
-        <button id="resetBtn" type="button">↺ もどす</button>
+        <button id="carRunBtn" class="run-btn" type="button">▶ うごかす</button>
+        <button id="carResetBtn" type="button">↺ もどす</button>
       </div>
-      <div class="sub-actions">
-        <button id="zeroBtn" type="button">かずを 0 にする</button>
-        <button id="nextBtn" class="primary" type="button" hidden>つぎの もんだいへ →</button>
+      <div class="sub-row">
+        <button id="carZeroBtn" type="button">かずを 0 にする</button>
+        <button id="carNextBtn" class="primary" type="button" hidden>つぎの もんだいへ →</button>
       </div>
     </div>
 
     <div class="history-card">
       <div class="history-head">
-        <span>ためした きろく</span>
-        <span id="tryCount">0かい</span>
+        <span>ためした きろく（まえの道は 点線で のこるよ）</span>
+        <span id="carTryCount">0かい</span>
       </div>
-      <ul class="history-list" id="historyList">
-        <li class="history-empty">まだ ためしていないよ。</li>
+      <ul class="history-list" id="carHistoryList">
+        <li style="color:var(--ink-sub);background:none">まだ ためしていないよ。</li>
       </ul>
+    </div>
+  </section>
+</main>
+
+<!-- ==================== モード②：りょうり（手順・失敗が視覚的にわかる） ==================== -->
+<main id="viewCook" class="mode-view" hidden>
+  <section class="left-pane" aria-label="りょうりステージ">
+    <div class="top-bar">
+      <select id="recipeSelect" aria-label="つくるりょうりをえらぶ"></select>
+      <button id="cookShuffleBtn" type="button" title="カードのならびをまぜる">🔀 カードをまぜる</button>
+      <button id="cookBugDemoBtn" type="button" title="わざとまちがった手順をいれてなおす練習">🔧 なおしてみよう問題</button>
+    </div>
+
+    <div class="stage-wrap" style="background:#FFFDF7">
+      <svg id="cookStageSvg" viewBox="0 0 520 380" role="img" aria-label="りょうりのようす"></svg>
+    </div>
+
+    <div class="status-strip">
+      <span id="cookGoalLabel">もくひょう：<strong>おいしい おにぎりを つくろう！</strong></span>
+      <span id="cookStepCount">えらんだ てじゅん：<strong>0</strong>こ</span>
+    </div>
+  </section>
+
+  <section class="right-pane" aria-label="りょうりのプログラム">
+    <div class="msg-box info" id="cookMsgBox" role="status" aria-live="polite">
+      <span class="msg-icon" id="cookMsgIcon">👨‍🍳</span>
+      <span id="cookMsgText">したの カードを ただしい じゅんばんに おして ならべたら、「▶ つくってみる！」を おそう！</span>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-head">
+        <h2>① てじゅんカード（おして ついか）</h2>
+      </div>
+      <div class="cook-pool" id="cookPool"></div>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-head">
+        <h2>② じぶんの プログラム（うえから じゅんばんに うごく）</h2>
+        <button id="cookClearBtn" type="button" style="min-height:34px;font-size:13px;padding:3px 9px">ぜんぶ けす</button>
+      </div>
+      <div class="prog-steps" id="cookProgSteps"></div>
+      <div class="action-row">
+        <button id="cookRunBtn" class="run-btn" type="button">▶ つくってみる！</button>
+        <button id="cookResetStageBtn" type="button">↺ さいしょに もどす</button>
+      </div>
     </div>
   </section>
 </main>
 
 <dialog id="helpDlg">
   <h2>つかいかた</h2>
-  <ol>
-    <li><strong>みぎに 何ます</strong>、<strong>うえに 何ます</strong> すすませるか、かずを いれます（＋/− や 0〜8のボタンで かんたんに えらべます）。</li>
-    <li><strong>「▶ うごかす」</strong>を おすと、めいれいの じゅんばんに 車が 1ますずつ うごきます。</li>
-    <li>いけや いわ（しょうがいぶつ）があるときは、<strong>「↕ じゅんばんを いれかえる」</strong>で、さきに すすむ むきを かえてみよう！</li>
-    <li>うまく いかなかったら、<strong>「↺ もどす」</strong>で スタートに もどして、かずや じゅんばんを なおして もういちど ためそう。</li>
-    <li><strong>「じぶんで つくる」</strong>を えらぶと、マスを おして じぶんだけの もんだいも つくれます。</li>
-  </ol>
+  <ul>
+    <li><strong>🚗 ① くるま（ざひょう）</strong>：ゴールのいちを みて、「みぎに 何ます」「うえに 何ます」を じぜんに いれてから「▶ うごかす」を おします。10×10 から 100×100、さらに じゆうな 大きい数でも かるく うごきます。</li>
+    <li><strong>🍳 ② りょうり（てじゅん）</strong>：おにぎり・ホットケーキ・カレーライスを つくる じゅんばんを カードで ならべて「▶ つくってみる！」を おします。1つでも じゅんばんや てじゅんを まちがえると、どうなってしまうかが 絵で わかります！</li>
+    <li>うまく いかなかったら、どこで まちがえたか みて、かずや じゅんばんを なおして もういちど ためそう（デバッグ）。</li>
+  </ul>
   <div class="dlg-foot">
     <button id="closeHelpBtn" class="primary" type="button">わかった</button>
   </div>
@@ -574,162 +605,22 @@ dialog .dlg-foot{display:flex;justify-content:flex-end}
 (() => {
   'use strict';
 
-  // 盤面サイズ（交点・座標：x=0..8, y=0..6 の 9x7 格子点＝8ます×6ます）
-  // ※「間の数」と対応させ、スタートから右に最大8ます、上に最大6ます進める構成
-  const MAX_X = 8;
-  const MAX_Y = 6;
-
-  // ステージ定義（スモールステップ）
-  const STAGES = [
-    {
-      id: 's1',
-      label: '① まずは ためそう（基本）',
-      badge: 'もんだい 1',
-      text: '車を ゴール（はた）まで たどりつかせよう！',
-      start: { x: 0, y: 0 },
-      goal: { x: 3, y: 2 },
-      blocks: [],
-      stars: []
-    },
-    {
-      id: 's2',
-      label: '② もうすこし とおいよ',
-      badge: 'もんだい 2',
-      text: '右と 上に なんます すすむか かぞえて ためそう！',
-      start: { x: 0, y: 0 },
-      goal: { x: 6, y: 4 },
-      blocks: [],
-      stars: []
-    },
-    {
-      id: 's3',
-      label: '③ とちゅうから スタート！',
-      badge: 'もんだい 3',
-      text: 'スタートの いちに きをつけて、「あいだの数」を かぞえよう！',
-      start: { x: 2, y: 1 },
-      goal: { x: 7, y: 5 },
-      blocks: [],
-      stars: []
-    },
-    {
-      id: 's4',
-      label: '④ いわを よけて いこう（じゅんばん）',
-      badge: 'もんだい 4',
-      text: 'いわ（🪨）に ぶつからないように、すすむ じゅんばんを かんがえよう！',
-      start: { x: 0, y: 0 },
-      goal: { x: 4, y: 3 },
-      blocks: [{ x: 2, y: 0 }, { x: 3, y: 0 }, { x: 4, y: 1 }],
-      stars: []
-    },
-    {
-      id: 's5',
-      label: '⑤ いけを よけて いこう（じゅんばん）',
-      badge: 'もんだい 5',
-      text: 'さきに 右？ さきに 上？ じゅんばんを いれかえて ためそう！',
-      start: { x: 1, y: 1 },
-      goal: { x: 6, y: 5 },
-      blocks: [{ x: 1, y: 3 }, { x: 1, y: 4 }, { x: 3, y: 5 }],
-      stars: []
-    },
-    {
-      id: 's6',
-      label: '⑥ ほしを とって ゴールしよう！',
-      badge: 'もんだい 6',
-      text: 'とちゅうの ほし（⭐）を とってから ゴールに いこう！',
-      start: { x: 0, y: 0 },
-      goal: { x: 5, y: 4 },
-      blocks: [{ x: 2, y: 2 }],
-      stars: [{ x: 0, y: 4 }]
-    },
-    {
-      id: 's7',
-      label: '⑦ ほしと いわの チャレンジ',
-      badge: 'もんだい 7',
-      text: 'いわを よけて、ほし（⭐）を とって ゴールしよう！',
-      start: { x: 1, y: 0 },
-      goal: { x: 7, y: 4 },
-      blocks: [{ x: 1, y: 2 }, { x: 4, y: 4 }],
-      stars: [{ x: 7, y: 0 }]
-    },
-    {
-      id: 'custom',
-      label: '✏️ じぶんで もんだいを つくる',
-      badge: 'じゆう作成',
-      text: 'マスを おして スタート・ゴール・しょうがいぶつを おいて ためそう！',
-      start: { x: 0, y: 0 },
-      goal: { x: 5, y: 3 },
-      blocks: [{ x: 3, y: 0 }],
-      stars: []
-    }
-  ];
-
-  // 状態
-  let stageIdx = 0;
-  let currentStage = cloneStage(STAGES[0]);
-  let order = ['right', 'up']; // 実行順：['right','up'] または ['up','right']
-  let vals = { right: 0, up: 0 };
-  let car = { x: 0, y: 0, dir: 'right' }; // dir: 'right' | 'up'
-  let path = [];         // 今回の軌跡 [{x,y,step,dir}]
-  let ghostPath = [];    // 前回の軌跡 [{x,y}]
-  let collectedStars = new Set();
-  let running = false;
-  let animTimer = null;
-  let showAxis = true;
-  let showGhost = true;
+  // ==================== 共通ユーティリティ・効果音 ====================
   let soundOn = true;
-  let editTool = 'start';
-  let history = [];
   let audioCtx = null;
 
-  // DOM要素
-  const stageSelect = document.getElementById('stageSelect');
-  const randomBtn = document.getElementById('randomBtn');
-  const toggleAxisBtn = document.getElementById('toggleAxisBtn');
-  const toggleGhostBtn = document.getElementById('toggleGhostBtn');
   const toggleSoundBtn = document.getElementById('toggleSoundBtn');
   const helpBtn = document.getElementById('helpBtn');
   const fsBtn = document.getElementById('fsBtn');
-  const missionBadge = document.getElementById('missionBadge');
-  const missionText = document.getElementById('missionText');
-  const editBar = document.getElementById('editBar');
-  const clearBlocksBtn = document.getElementById('clearBlocksBtn');
-  const boardWrap = document.getElementById('boardWrap');
-  const gridSvg = document.getElementById('gridSvg');
-  const posInfo = document.getElementById('posInfo');
-  const goalInfo = document.getElementById('goalInfo');
-  const msgBox = document.getElementById('msgBox');
-  const msgIcon = document.getElementById('msgIcon');
-  const msgText = document.getElementById('msgText');
-  const cmdList = document.getElementById('cmdList');
-  const swapBtn = document.getElementById('swapBtn');
-  const runBtn = document.getElementById('runBtn');
-  const resetBtn = document.getElementById('resetBtn');
-  const zeroBtn = document.getElementById('zeroBtn');
-  const nextBtn = document.getElementById('nextBtn');
-  const historyList = document.getElementById('historyList');
-  const tryCount = document.getElementById('tryCount');
   const helpDlg = document.getElementById('helpDlg');
   const closeHelpBtn = document.getElementById('closeHelpBtn');
+  const tabCar = document.getElementById('tabCar');
+  const tabCook = document.getElementById('tabCook');
+  const viewCar = document.getElementById('viewCar');
+  const viewCook = document.getElementById('viewCook');
 
-  // GAS 枠内など全画面が使えない環境では全画面ボタンを隠す
-  if (!document.fullscreenEnabled) {
-    fsBtn.hidden = true;
-  }
+  if (!document.fullscreenEnabled) fsBtn.hidden = true;
 
-  function cloneStage(s) {
-    return {
-      id: s.id,
-      label: s.label,
-      badge: s.badge,
-      text: s.text,
-      start: { ...s.start },
-      goal: { ...s.goal },
-      blocks: s.blocks.map(b => ({ ...b })),
-      stars: s.stars.map(st => ({ ...st }))
-    };
-  }
-
-  // 効果音（Web Audio API・外部ファイル不要）
   function beep(freq, dur, type = 'sine', gainVal = 0.08, delay = 0) {
     if (!soundOn) return;
     try {
@@ -741,690 +632,1458 @@ dialog .dlg-foot{display:flex;justify-content:flex-end}
       if (audioCtx.state === 'suspended') audioCtx.resume();
       const now = audioCtx.currentTime + delay;
       const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
+      const g = audioCtx.createGain();
       osc.type = type;
       osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(gainVal, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      g.gain.setValueAtTime(gainVal, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
       osc.start(now);
       osc.stop(now + dur + 0.02);
     } catch (_) {}
   }
-  function playStepSound(stepIdx) {
-    beep(360 + (stepIdx % 8) * 28, 0.07, 'triangle', 0.07);
+  function playSuccess() {
+    beep(523.25, 0.11, 'triangle', 0.1, 0);
+    beep(659.25, 0.11, 'triangle', 0.1, 0.1);
+    beep(783.99, 0.11, 'triangle', 0.1, 0.2);
+    beep(1046.5, 0.26, 'triangle', 0.11, 0.3);
   }
-  function playStarSound() {
-    beep(880, 0.1, 'sine', 0.09, 0);
-    beep(1174, 0.14, 'sine', 0.09, 0.08);
+  function playFail() {
+    beep(210, 0.14, 'sawtooth', 0.07, 0);
+    beep(155, 0.22, 'sawtooth', 0.07, 0.13);
   }
-  function playGoalSound() {
-    beep(523.25, 0.12, 'triangle', 0.1, 0);
-    beep(659.25, 0.12, 'triangle', 0.1, 0.11);
-    beep(783.99, 0.12, 'triangle', 0.1, 0.22);
-    beep(1046.5, 0.28, 'triangle', 0.11, 0.33);
-  }
-  function playBumpSound() {
-    beep(170, 0.16, 'sawtooth', 0.07, 0);
-    beep(130, 0.2, 'sawtooth', 0.07, 0.12);
+  function playPop(n = 0) {
+    beep(420 + (n % 6) * 45, 0.07, 'triangle', 0.07);
   }
 
-  // 座標→SVGピクセル変換
-  const PAD_L = 62;
-  const PAD_R = 34;
-  const PAD_T = 36;
-  const PAD_B = 56;
-  const CELL = 56; // 1マスのピクセル幅（8*56=448, 6*56=336）
-  const SVG_W = PAD_L + MAX_X * CELL + PAD_R; // 544
-  const SVG_H = PAD_T + MAX_Y * CELL + PAD_B; // 428
-  gridSvg.setAttribute('viewBox', `0 0 ${SVG_W} ${SVG_H}`);
+  toggleSoundBtn.addEventListener('click', () => {
+    soundOn = !soundOn;
+    toggleSoundBtn.setAttribute('aria-pressed', String(soundOn));
+    toggleSoundBtn.textContent = soundOn ? '🔊 音' : '🔇 音なし';
+  });
+  helpBtn.addEventListener('click', () => helpDlg.showModal());
+  closeHelpBtn.addEventListener('click', () => helpDlg.close());
+  fsBtn.addEventListener('click', () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    else document.exitFullscreen?.().catch(() => {});
+  });
 
-  function toPx(x, y) {
-    return {
-      cx: PAD_L + x * CELL,
-      cy: PAD_T + (MAX_Y - y) * CELL
-    };
-  }
-
-  // ステージセレクト初期化
-  function initStageSelect() {
-    stageSelect.innerHTML = '';
-    STAGES.forEach((s, i) => {
-      const opt = document.createElement('option');
-      opt.value = String(i);
-      opt.textContent = s.label;
-      stageSelect.appendChild(opt);
-    });
-  }
-
-  function loadStage(idx, customObj = null) {
-    stopAnim();
-    if (customObj) {
-      currentStage = cloneStage(customObj);
-    } else {
-      stageIdx = idx;
-      stageSelect.value = String(idx);
-      currentStage = cloneStage(STAGES[idx]);
+  function switchTab(mode) {
+    const isCar = mode === 'car';
+    tabCar.setAttribute('aria-selected', String(isCar));
+    tabCook.setAttribute('aria-selected', String(!isCar));
+    viewCar.hidden = !isCar;
+    viewCook.hidden = isCar;
+    if (isCar) {
+      resizeCarCanvas();
+      drawCarBoard();
     }
-    const isCustom = currentStage.id === 'custom';
-    editBar.hidden = !isCustom;
-    gridSvg.classList.toggle('edit-mode', isCustom);
+  }
+  tabCar.addEventListener('click', () => switchTab('car'));
+  tabCook.addEventListener('click', () => switchTab('cook'));
 
-    missionBadge.textContent = currentStage.badge;
-    missionText.textContent = currentStage.text;
+  // ==================== ① くるま（二次元座標・Canvas超軽量版） ====================
+  const carSizeSelect = document.getElementById('carSizeSelect');
+  const carSpeedSelect = document.getElementById('carSpeedSelect');
+  const carRandomBtn = document.getElementById('carRandomBtn');
+  const carBlockToggle = document.getElementById('carBlockToggle');
+  const carAxisToggle = document.getElementById('carAxisToggle');
+  const customGoalBox = document.getElementById('customGoalBox');
+  const customMaxInput = document.getElementById('customMaxInput');
+  const customGxInput = document.getElementById('customGxInput');
+  const customGyInput = document.getElementById('customGyInput');
+  const applyCustomBtn = document.getElementById('applyCustomBtn');
+  const carCanvas = document.getElementById('carCanvas');
+  const ctx = carCanvas.getContext('2d');
+  const carPosInfo = document.getElementById('carPosInfo');
+  const carGoalInfo = document.getElementById('carGoalInfo');
+  const carMsgBox = document.getElementById('carMsgBox');
+  const carMsgIcon = document.getElementById('carMsgIcon');
+  const carMsgText = document.getElementById('carMsgText');
+  const carCmdList = document.getElementById('carCmdList');
+  const carSwapBtn = document.getElementById('carSwapBtn');
+  const carRunBtn = document.getElementById('carRunBtn');
+  const carResetBtn = document.getElementById('carResetBtn');
+  const carZeroBtn = document.getElementById('carZeroBtn');
+  const carNextBtn = document.getElementById('carNextBtn');
+  const carHistoryList = document.getElementById('carHistoryList');
+  const carTryCount = document.getElementById('carTryCount');
 
-    vals = { right: 0, up: 0 };
-    ghostPath = [];
-    history = [];
-    resetCar(false);
-    nextBtn.hidden = true;
-    setMsg('info', '🚗', '「みぎに 何ます」「うえに 何ます」を いれて、「▶ うごかす」を おそう！');
-    renderCommands();
-    renderHistory();
-    renderBoard();
+  const carState = {
+    maxGrid: 10,
+    start: { x: 0, y: 0 },
+    goal: { x: 6, y: 4 },
+    block: null, // {x, y} | null
+    useBlock: false,
+    showAxis: true,
+    order: ['right', 'up'],
+    vals: { right: 0, up: 0 },
+    car: { x: 0, y: 0, dir: 'right' },
+    trail: [{ x: 0, y: 0 }],     // 今回の軌跡（頂点のみ保持＝超軽量！）
+    ghostTrail: [],              // 前回の軌跡
+    running: false,
+    rafId: null,
+    history: []
+  };
+
+  function setCarMsg(type, icon, text) {
+    carMsgBox.className = 'msg-box ' + type;
+    carMsgIcon.textContent = icon;
+    carMsgText.textContent = text;
   }
 
-  // ランダム問題生成（確実に解ける問題を生成）
-  function makeRandomStage() {
-    const sx = Math.floor(Math.random() * 3); // 0..2
-    const sy = Math.floor(Math.random() * 2); // 0..1
-    const dx = 2 + Math.floor(Math.random() * (MAX_X - sx - 1)); // 2..
-    const dy = 2 + Math.floor(Math.random() * (MAX_Y - sy - 1)); // 2..
-    const gx = Math.min(MAX_X, sx + dx);
-    const gy = Math.min(MAX_Y, sy + dy);
+  function resizeCarCanvas() {
+    const rect = carCanvas.parentElement.getBoundingClientRect();
+    if (rect.width < 10 || rect.height < 10) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.floor(rect.width - 16);
+    const h = Math.floor(rect.height - 16);
+    carCanvas.width = Math.max(240, Math.floor(w * dpr));
+    carCanvas.height = Math.max(200, Math.floor(h * dpr));
+    carCanvas.style.width = w + 'px';
+    carCanvas.style.height = h + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', () => {
+    if (!viewCar.hidden) {
+      resizeCarCanvas();
+      drawCarBoard();
+    }
+  });
 
-    const blocks = [];
-    const stars = [];
-    // 60%の確率で片方のルートに障害物を置いて順番を考えさせる
-    const withBlock = Math.random() < 0.65;
-    if (withBlock) {
-      const blockRightFirst = Math.random() < 0.5;
-      if (blockRightFirst) {
-        // 右→上ルート（(sx..gx, sy) または (gx, sy..gy)）のどこかに障害物
-        const bx = sx + 1 + Math.floor(Math.random() * Math.max(1, gx - sx - 1));
-        blocks.push({ x: bx, y: sy });
-      } else {
-        // 上→右ルート（(sx, sy..gy)）のどこかに障害物
-        const by = sy + 1 + Math.floor(Math.random() * Math.max(1, gy - sy - 1));
-        blocks.push({ x: sx, y: by });
+  function getNiceStep(maxVal) {
+    if (maxVal <= 12) return 1;
+    if (maxVal <= 25) return 2;
+    if (maxVal <= 60) return 5;
+    if (maxVal <= 120) return 10;
+    if (maxVal <= 250) return 20;
+    if (maxVal <= 600) return 50;
+    return 100;
+  }
+
+  function drawCarBoard() {
+    const W = parseFloat(carCanvas.style.width) || 480;
+    const H = parseFloat(carCanvas.style.height) || 360;
+    ctx.clearRect(0, 0, W, H);
+
+    const padL = 54, padR = 26, padT = 26, padB = 46;
+    const plotW = Math.max(100, W - padL - padR);
+    const plotH = Math.max(100, H - padT - padB);
+    const side = Math.min(plotW, plotH);
+    const ox = padL + (plotW - side) / 2;
+    const oy = padT + (plotH - side) / 2;
+    const M = carState.maxGrid;
+    const scale = side / M;
+
+    const toX = x => ox + x * scale;
+    const toY = y => oy + (M - y) * scale;
+
+    // 盤面背景
+    ctx.fillStyle = '#FFFDF8';
+    ctx.fillRect(ox, oy, side, side);
+
+    // グリッド線（最大でも目盛り間隔で間引いて超軽量描画）
+    const tick = getNiceStep(M);
+    const subTick = M <= 20 ? 1 : (M <= 50 ? 5 : tick);
+
+    ctx.beginPath();
+    ctx.strokeStyle = '#E0DACB';
+    ctx.lineWidth = 1;
+    for (let i = subTick; i < M; i += subTick) {
+      const px = toX(i);
+      const py = toY(i);
+      ctx.moveTo(px, oy);
+      ctx.lineTo(px, oy + side);
+      ctx.moveTo(ox, py);
+      ctx.lineTo(ox + side, py);
+    }
+    ctx.stroke();
+
+    // 主要グリッド線
+    if (tick > subTick) {
+      ctx.beginPath();
+      ctx.strokeStyle = '#C4BCAA';
+      ctx.lineWidth = 1.4;
+      for (let i = tick; i < M; i += tick) {
+        const px = toX(i);
+        const py = toY(i);
+        ctx.moveTo(px, oy);
+        ctx.lineTo(px, oy + side);
+        ctx.moveTo(ox, py);
+        ctx.lineTo(ox + side, py);
       }
-    } else if (Math.random() < 0.5) {
-      // 障害物なしの代わりに星を角に置く
-      if (Math.random() < 0.5) {
-        stars.push({ x: gx, y: sy });
-      } else {
-        stars.push({ x: sx, y: gy });
+      ctx.stroke();
+    }
+
+    // 外枠と軸
+    ctx.strokeStyle = '#1A1A1A';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(ox, oy, side, side);
+
+    // 目盛り数字
+    if (carState.showAxis) {
+      ctx.fillStyle = '#1A1A1A';
+      ctx.font = '700 13px "BIZ UDPGothic","Yu Gothic UI",sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (let i = 0; i <= M; i += tick) {
+        ctx.fillText(String(i), toX(i), oy + side + 6);
+      }
+      if (M % tick !== 0) ctx.fillText(String(M), toX(M), oy + side + 6);
+
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i <= M; i += tick) {
+        ctx.fillText(String(i), ox - 8, toY(i));
+      }
+      if (M % tick !== 0) ctx.fillText(String(M), ox - 8, toY(M));
+
+      ctx.fillStyle = '#4A5058';
+      ctx.font = '700 12px "BIZ UDPGothic","Yu Gothic UI",sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('みぎに すすむ かず →', ox + side / 2, oy + side + 40);
+
+      ctx.save();
+      ctx.translate(ox - 38, oy + side / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('うえに すすむ かず →', 0, 0);
+      ctx.restore();
+    }
+
+    // 前の道（ゴースト）
+    if (carState.ghostTrail.length > 1) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = 'rgba(110,122,135,0.55)';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      carState.ghostTrail.forEach((p, idx) => {
+        if (idx === 0) ctx.moveTo(toX(p.x), toY(p.y));
+        else ctx.lineTo(toX(p.x), toY(p.y));
+      });
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 今回の軌跡（横＝青実線、縦＝橙破線）
+    if (carState.trail.length > 1) {
+      for (let i = 1; i < carState.trail.length; i++) {
+        const a = carState.trail[i - 1];
+        const b = carState.trail[i];
+        const isHoriz = Math.abs(b.x - a.x) > Math.abs(b.y - a.y);
+        ctx.save();
+        ctx.beginPath();
+        ctx.strokeStyle = isHoriz ? '#0F5EA8' : '#C66A00';
+        ctx.lineWidth = 5.5;
+        ctx.lineCap = 'round';
+        if (!isHoriz) ctx.setLineDash([9, 5]);
+        ctx.moveTo(toX(a.x), toY(a.y));
+        ctx.lineTo(toX(b.x), toY(b.y));
+        ctx.stroke();
+        ctx.restore();
+
+        // 区間の移動量ラベル（大きい数でもひと目でわかる！）
+        const dist = Math.round(Math.abs(b.x - a.x) + Math.abs(b.y - a.y));
+        if (dist > 0) {
+          const mx = (toX(a.x) + toX(b.x)) / 2;
+          const my = (toY(a.y) + toY(b.y)) / 2;
+          const lbl = (isHoriz ? '→' : '↑') + dist;
+          ctx.font = '700 12px "BIZ UDPGothic","Yu Gothic UI",sans-serif';
+          const tw = ctx.measureText(lbl).width + 10;
+          ctx.fillStyle = isHoriz ? '#0F5EA8' : '#C66A00';
+          roundRect(ctx, mx - tw / 2, my - 10, tw, 20, 10);
+          ctx.fill();
+          ctx.fillStyle = '#fff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(lbl, mx, my);
+        }
       }
     }
 
-    const rStage = {
-      id: 'random',
-      label: '🎲 ランダムもんだい',
-      badge: 'ランダム',
-      text: blocks.length
-        ? 'しょうがいぶつ（🪨）を よけて、ゴールまで たどりつかせよう！'
-        : stars.length
-          ? 'ほし（⭐）を とってから、ゴールまで たどりつかせよう！'
-          : '車を ゴール（はた）まで たどりつかせよう！',
-      start: { x: sx, y: sy },
-      goal: { x: gx, y: gy },
-      blocks,
-      stars
-    };
-    loadStage(stageIdx, rStage);
-  }
-
-  function setMsg(type, icon, text) {
-    msgBox.className = 'msg-box ' + type;
-    msgIcon.textContent = icon;
-    msgText.textContent = text;
-  }
-
-  function stopAnim() {
-    if (animTimer) {
-      clearTimeout(animTimer);
-      animTimer = null;
+    // スタート地点
+    {
+      const sx = toX(carState.start.x), sy = toY(carState.start.y);
+      ctx.beginPath();
+      ctx.arc(sx, sy, 12, 0, Math.PI * 2);
+      ctx.fillStyle = '#E8F0F8';
+      ctx.fill();
+      ctx.strokeStyle = '#0F5EA8';
+      ctx.lineWidth = 2;
+      ctx.stroke();
     }
-    running = false;
-    updateControlLocks();
-    highlightCmd(null);
-  }
 
-  function resetCar(saveGhost = true) {
-    stopAnim();
-    if (saveGhost && path.length > 1) {
-      ghostPath = path.map(p => ({ x: p.x, y: p.y }));
+    // 障害物（いわ）
+    if (carState.block) {
+      const bx = toX(carState.block.x), by = toY(carState.block.y);
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.beginPath();
+      ctx.moveTo(-14, 9);
+      ctx.lineTo(-12, -5);
+      ctx.lineTo(-3, -13);
+      ctx.lineTo(9, -10);
+      ctx.lineTo(14, 0);
+      ctx.lineTo(12, 9);
+      ctx.closePath();
+      ctx.fillStyle = '#7D7568';
+      ctx.fill();
+      ctx.strokeStyle = '#1A1A1A';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
     }
-    car = { x: currentStage.start.x, y: currentStage.start.y, dir: order[0] };
-    path = [{ x: car.x, y: car.y, step: 0, dir: car.dir }];
-    collectedStars = new Set();
-    renderBoard();
-    updatePosStatus();
+
+    // ゴール（はた＋ガイド点線）
+    {
+      const gx = toX(carState.goal.x), gy = toY(carState.goal.y);
+      // 座標を読み取りやすい薄いガイド線
+      ctx.save();
+      ctx.setLineDash([3, 4]);
+      ctx.strokeStyle = 'rgba(192,51,10,0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(gx, gy);
+      ctx.lineTo(gx, oy + side);
+      ctx.moveTo(gx, gy);
+      ctx.lineTo(ox, gy);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(gx, gy);
+      ctx.beginPath();
+      ctx.arc(0, 0, 15, 0, Math.PI * 2);
+      ctx.fillStyle = '#FFF3D1';
+      ctx.fill();
+      ctx.strokeStyle = '#C0330A';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-4, 9);
+      ctx.lineTo(-4, -10);
+      ctx.strokeStyle = '#1A1A1A';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-3, -10);
+      ctx.lineTo(10, -5);
+      ctx.lineTo(-3, 0);
+      ctx.closePath();
+      ctx.fillStyle = '#D9381E';
+      ctx.fill();
+      ctx.strokeStyle = '#1A1A1A';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // くるま描画
+    {
+      const cx = toX(carState.car.x), cy = toY(carState.car.y);
+      ctx.save();
+      ctx.translate(cx, cy);
+      if (carState.car.dir === 'up') ctx.rotate(-Math.PI / 2);
+      // タイヤ
+      ctx.fillStyle = '#1A1A1A';
+      ctx.fillRect(-11, -12, 7, 3);
+      ctx.fillRect(4, -12, 7, 3);
+      ctx.fillRect(-11, 9, 7, 3);
+      ctx.fillRect(4, 9, 7, 3);
+      // 車体
+      ctx.fillStyle = '#E34A27';
+      ctx.strokeStyle = '#1A1A1A';
+      ctx.lineWidth = 2;
+      roundRect(ctx, -16, -9, 32, 18, 5);
+      ctx.fill();
+      ctx.stroke();
+      // フロントガラス
+      ctx.fillStyle = '#C9DFF4';
+      ctx.fillRect(3, -6, 7, 12);
+      ctx.strokeRect(3, -6, 7, 12);
+      // リア
+      ctx.fillStyle = '#F8D99A';
+      ctx.fillRect(-10, -5, 8, 10);
+      ctx.restore();
+    }
   }
 
-  function updatePosStatus() {
-    if (showAxis) {
-      posInfo.innerHTML = `車のいち：みぎ <strong>${car.x}</strong>、うえ <strong>${car.y}</strong>`;
-      goalInfo.innerHTML = `ゴールのいち：みぎ <strong>${currentStage.goal.x}</strong>、うえ <strong>${currentStage.goal.y}</strong>`;
+  function roundRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+
+  function updateCarStatus() {
+    const cx = Math.round(carState.car.x);
+    const cy = Math.round(carState.car.y);
+    if (carState.showAxis) {
+      carPosInfo.innerHTML = `いまの くるま：みぎ <strong>${cx}</strong>、うえ <strong>${cy}</strong>`;
+      carGoalInfo.innerHTML = `ゴールの ばしょ：みぎ <strong>${carState.goal.x}</strong>、うえ <strong>${carState.goal.y}</strong>`;
     } else {
-      posInfo.textContent = 'めもり：かくしています（マスを かぞえよう！）';
-      goalInfo.textContent = '';
+      carPosInfo.textContent = 'めもり：かくしています';
+      carGoalInfo.textContent = '';
     }
   }
 
-  function updateControlLocks() {
-    runBtn.disabled = running;
-    swapBtn.disabled = running;
-    zeroBtn.disabled = running;
-    stageSelect.disabled = running;
-    randomBtn.disabled = running;
-    cmdList.querySelectorAll('button, input').forEach(el => {
-      el.disabled = running;
+  function renderCarCommands() {
+    carCmdList.innerHTML = '';
+    const M = carState.maxGrid;
+    const bigStep = M >= 50 ? 10 : (M >= 20 ? 5 : 0);
+
+    carState.order.forEach((dir, idx) => {
+      const isR = dir === 'right';
+      const el = document.createElement('div');
+      el.className = `cmd-block ${isR ? 'cmd-right' : 'cmd-up'}`;
+      el.dataset.dir = dir;
+
+      const quickVals = M <= 10
+        ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        : (M <= 20 ? [0, 2, 5, 8, 10, 12, 15, 18, 20] : [0, Math.round(M * 0.1), Math.round(M * 0.25), Math.round(M * 0.5), Math.round(M * 0.75), M]);
+
+      el.innerHTML = `
+        <div class="cmd-row">
+          <div class="cmd-label">
+            <span class="step-num">${idx + 1}</span>
+            <span>${isR ? '➡ みぎに' : '⬆ うえに'}</span>
+          </div>
+          <div class="num-ctrl">
+            ${bigStep ? `<button type="button" data-dir="${dir}" data-delta="${-bigStep}">−${bigStep}</button>` : ''}
+            <button type="button" data-dir="${dir}" data-delta="-1">−1</button>
+            <input type="number" class="num-input" data-dir="${dir}" min="0" max="${M}" value="${carState.vals[dir]}" inputmode="numeric">
+            <button type="button" data-dir="${dir}" data-delta="1">＋1</button>
+            ${bigStep ? `<button type="button" data-dir="${dir}" data-delta="${bigStep}">＋${bigStep}</button>` : ''}
+            <strong>ます</strong>
+          </div>
+        </div>
+        <div class="quick-row">
+          ${quickVals.map(v => `<button type="button" class="${carState.vals[dir] === v ? 'sel' : ''}" data-dir="${dir}" data-set="${v}">${v}</button>`).join('')}
+        </div>
+      `;
+      carCmdList.appendChild(el);
+      if (idx === 0) {
+        const sep = document.createElement('div');
+        sep.className = 'arrow-between';
+        sep.textContent = '↓ つぎに';
+        carCmdList.appendChild(sep);
+      }
     });
+    updateCarLocks();
   }
 
-  function highlightCmd(dir) {
-    cmdList.querySelectorAll('.cmd-block').forEach(el => {
+  function updateCarLocks() {
+    const dis = carState.running;
+    carRunBtn.disabled = dis;
+    carSwapBtn.disabled = dis;
+    carZeroBtn.disabled = dis;
+    carSizeSelect.disabled = dis;
+    carRandomBtn.disabled = dis;
+    carCmdList.querySelectorAll('button, input').forEach(el => el.disabled = dis);
+  }
+
+  function highlightCarCmd(dir) {
+    carCmdList.querySelectorAll('.cmd-block').forEach(el => {
       el.classList.toggle('active', el.dataset.dir === dir);
     });
   }
 
-  // 命令カード描画
-  function renderCommands() {
-    cmdList.innerHTML = '';
-    order.forEach((dir, idx) => {
-      const isRight = dir === 'right';
-      const maxVal = isRight ? MAX_X : MAX_Y;
-      const block = document.createElement('div');
-      block.className = `cmd-block ${isRight ? 'cmd-right' : 'cmd-up'}`;
-      block.dataset.dir = dir;
-
-      const quickBtns = [];
-      for (let n = 0; n <= maxVal; n++) {
-        quickBtns.push(
-          `<button type="button" class="qnum ${vals[dir] === n ? 'sel' : ''}" data-dir="${dir}" data-n="${n}">${n}</button>`
-        );
-      }
-
-      block.innerHTML = `
-        <div class="cmd-top">
-          <div class="cmd-title">
-            <span class="step-num">${idx + 1}</span>
-            <span class="dir-badge">${isRight ? '➡ みぎに' : '⬆ うえに'}</span>
-          </div>
-          <div class="stepper">
-            <button type="button" class="dec" data-dir="${dir}" aria-label="${isRight ? 'みぎを1へらす' : 'うえを1へらす'}">−</button>
-            <input type="number" class="num-display" data-dir="${dir}" min="0" max="${maxVal}" value="${vals[dir]}" inputmode="numeric" aria-label="${isRight ? 'みぎにすすむます数' : 'うえにすすむます数'}">
-            <button type="button" class="inc" data-dir="${dir}" aria-label="${isRight ? 'みぎを1ふやす' : 'うえを1ふやす'}">＋</button>
-            <span class="unit-txt">ます</span>
-          </div>
-        </div>
-        <div class="quick-nums" style="grid-template-columns:repeat(${maxVal + 1},1fr)">
-          ${quickBtns.join('')}
-        </div>
-      `;
-      cmdList.appendChild(block);
-
-      if (idx === 0) {
-        const arr = document.createElement('div');
-        arr.className = 'arrow-between';
-        arr.textContent = '↓ つぎに';
-        cmdList.appendChild(arr);
-      }
-    });
-    updateControlLocks();
-  }
-
-  function setVal(dir, n) {
-    const maxVal = dir === 'right' ? MAX_X : MAX_Y;
-    const clamped = Math.max(0, Math.min(maxVal, Number.isFinite(n) ? Math.floor(n) : 0));
-    vals[dir] = clamped;
-    renderCommands();
-  }
-
-  // 命令パネルのイベント委譲
-  cmdList.addEventListener('click', (e) => {
-    if (running) return;
+  carCmdList.addEventListener('click', (e) => {
+    if (carState.running) return;
     const btn = e.target.closest('button');
     if (!btn) return;
     const dir = btn.dataset.dir;
     if (!dir) return;
-    if (btn.classList.contains('dec')) setVal(dir, vals[dir] - 1);
-    else if (btn.classList.contains('inc')) setVal(dir, vals[dir] + 1);
-    else if (btn.classList.contains('qnum')) setVal(dir, Number(btn.dataset.n));
-  });
-  cmdList.addEventListener('change', (e) => {
-    const inp = e.target.closest('input.num-display');
-    if (!inp) return;
-    setVal(inp.dataset.dir, parseInt(inp.value, 10) || 0);
-  });
-
-  // 順番入れ替え
-  swapBtn.addEventListener('click', () => {
-    if (running) return;
-    order = [order[1], order[0]];
-    if (path.length <= 1) {
-      car.dir = order[0];
-      renderBoard();
+    if (btn.dataset.delta !== undefined) {
+      setCarVal(dir, carState.vals[dir] + Number(btn.dataset.delta));
+    } else if (btn.dataset.set !== undefined) {
+      setCarVal(dir, Number(btn.dataset.set));
     }
-    renderCommands();
-    beep(520, 0.06, 'sine', 0.05);
+  });
+  carCmdList.addEventListener('change', (e) => {
+    const inp = e.target.closest('input.num-input');
+    if (!inp) return;
+    setCarVal(inp.dataset.dir, parseInt(inp.value, 10) || 0);
   });
 
-  // 履歴描画
-  function renderHistory() {
-    tryCount.textContent = `${history.length}かい`;
-    if (history.length === 0) {
-      historyList.innerHTML = '<li class="history-empty">まだ ためしていないよ。</li>';
+  function setCarVal(dir, v) {
+    carState.vals[dir] = Math.max(0, Math.min(carState.maxGrid, Math.floor(v)));
+    renderCarCommands();
+  }
+
+  function stopCarAnim() {
+    if (carState.rafId) {
+      cancelAnimationFrame(carState.rafId);
+      carState.rafId = null;
+    }
+    carState.running = false;
+    updateCarLocks();
+    highlightCarCmd(null);
+  }
+
+  function resetCar(saveGhost = true) {
+    stopCarAnim();
+    if (saveGhost && carState.trail.length > 1) {
+      carState.ghostTrail = carState.trail.map(p => ({ x: p.x, y: p.y }));
+    }
+    carState.car = { x: carState.start.x, y: carState.start.y, dir: carState.order[0] };
+    carState.trail = [{ x: carState.start.x, y: carState.start.y }];
+    drawCarBoard();
+    updateCarStatus();
+  }
+
+  function generateCarProblem() {
+    stopCarAnim();
+    const M = carState.maxGrid;
+    // 10×10のときはときどき途中スタートも出す。大きいときは(0,0)中心でわかりやすい
+    const sx = M <= 10 && Math.random() < 0.3 ? Math.floor(Math.random() * 3) : 0;
+    const sy = M <= 10 && Math.random() < 0.3 ? Math.floor(Math.random() * 2) : 0;
+    const minD = Math.max(2, Math.floor(M * 0.2));
+    const gx = Math.min(M, sx + minD + Math.floor(Math.random() * Math.max(1, M - sx - minD)));
+    const gy = Math.min(M, sy + minD + Math.floor(Math.random() * Math.max(1, M - sy - minD)));
+    carState.start = { x: sx, y: sy };
+    carState.goal = { x: gx, y: gy };
+    carState.block = null;
+    if (carState.useBlock && gx - sx >= 2 && gy - sy >= 2) {
+      if (Math.random() < 0.5) {
+        carState.block = { x: sx + Math.floor((gx - sx) / 2), y: sy };
+      } else {
+        carState.block = { x: sx, y: sy + Math.floor((gy - sy) / 2) };
+      }
+    }
+    carState.vals = { right: 0, up: 0 };
+    carState.ghostTrail = [];
+    carState.history = [];
+    carNextBtn.hidden = true;
+    resetCar(false);
+    renderCarCommands();
+    renderCarHistory();
+    setCarMsg('info', '🚗', `ゴールの ばしょ（みぎ ${gx}、うえ ${gy}）まで くるまを すすませよう！`);
+  }
+
+  function renderCarHistory() {
+    carTryCount.textContent = `${carState.history.length}かい`;
+    if (!carState.history.length) {
+      carHistoryList.innerHTML = '<li style="color:var(--ink-sub);background:none">まだ ためしていないよ。</li>';
       return;
     }
-    historyList.innerHTML = history.map((h, i) => {
-      const no = history.length - i;
-      const cls = h.status === 'ok' ? 'ok' : h.status === 'err' ? 'err' : '';
-      return `<li class="${cls}"><span>${no}. ${h.cmdText}</span><strong>${h.result}</strong></li>`;
+    carHistoryList.innerHTML = carState.history.map((h, i) => {
+      const no = carState.history.length - i;
+      return `<li class="${h.cls}"><span>${no}. ${h.cmd}</span><strong>${h.res}</strong></li>`;
     }).join('');
   }
 
-  function hasBlock(x, y) {
-    return currentStage.blocks.some(b => b.x === x && b.y === y);
-  }
-  function starIndexAt(x, y) {
-    return currentStage.stars.findIndex(s => s.x === x && s.y === y);
-  }
-
-  // 実行処理
-  function runProgram() {
-    if (running) return;
-    // すでに動いた後なら、前の道を残してスタートに戻してから実行
+  // 超軽量アニメーション実行（requestAnimationFrame・一定時間で滑らか移動）
+  function runCarProgram() {
+    if (carState.running) return;
     resetCar(true);
-    nextBtn.hidden = true;
+    carNextBtn.hidden = true;
 
-    const steps = [];
-    order.forEach(dir => {
-      const cnt = vals[dir];
-      for (let i = 1; i <= cnt; i++) {
-        steps.push({ dir, stepInDir: i });
-      }
-    });
-
-    const cmdText = order.map(d => (d === 'right' ? `みぎ${vals.right}` : `うえ${vals.up}`)).join(' → ');
-
-    if (steps.length === 0) {
-      setMsg('info', '🤔', 'かずが 0 のままだよ。「みぎ」や「うえ」に かずを いれてみよう！');
+    const rVal = carState.vals.right;
+    const uVal = carState.vals.up;
+    const cmdText = carState.order.map(d => d === 'right' ? `みぎ${rVal}` : `うえ${uVal}`).join(' → ');
+    if (rVal === 0 && uVal === 0) {
+      setCarMsg('info', '🤔', 'かずが 0 のままだよ。「みぎ」や「うえ」に かずを いれてみよう！');
       return;
     }
 
-    running = true;
-    updateControlLocks();
-    setMsg('info', '🚗', 'しゅっぱつ！ 1ますずつ うごくよ…');
+    // 2区間のセグメントを計算（障害物・盤面外の衝突点も事前計算＝超軽量）
+    const segs = [];
+    let curX = carState.start.x, curY = carState.start.y;
+    let failReason = null;
 
-    let idx = 0;
-    function tick() {
-      if (!running) return;
-      if (idx >= steps.length) {
-        finishRun(cmdText, null);
-        return;
+    for (const dir of carState.order) {
+      const dist = carState.vals[dir];
+      if (dist <= 0) continue;
+      let tx = dir === 'right' ? curX + dist : curX;
+      let ty = dir === 'up' ? curY + dist : curY;
+
+      // 障害物衝突チェック（線分上に block があるか）
+      if (carState.block) {
+        const b = carState.block;
+        if (dir === 'right' && b.y === curY && b.x > curX && b.x <= tx) {
+          tx = b.x - Math.max(0.25, carState.maxGrid * 0.015);
+          failReason = 'block';
+        } else if (dir === 'up' && b.x === curX && b.y > curY && b.y <= ty) {
+          ty = b.y - Math.max(0.25, carState.maxGrid * 0.015);
+          failReason = 'block';
+        }
       }
-      const st = steps[idx];
-      highlightCmd(st.dir);
-      const nx = car.x + (st.dir === 'right' ? 1 : 0);
-      const ny = car.y + (st.dir === 'up' ? 1 : 0);
-
       // 盤面外チェック
-      if (nx > MAX_X || ny > MAX_Y || nx < 0 || ny < 0) {
-        car.dir = st.dir;
-        renderBoard();
-        playBumpSound();
-        finishRun(cmdText, 'out');
-        return;
-      }
-      // 障害物チェック
-      if (hasBlock(nx, ny)) {
-        car.dir = st.dir;
-        renderBoard();
-        playBumpSound();
-        finishRun(cmdText, 'block');
-        return;
+      if (!failReason) {
+        if (tx > carState.maxGrid) { tx = carState.maxGrid; failReason = 'out'; }
+        if (ty > carState.maxGrid) { ty = carState.maxGrid; failReason = 'out'; }
       }
 
-      car.x = nx;
-      car.y = ny;
-      car.dir = st.dir;
-      path.push({ x: nx, y: ny, step: st.stepInDir, dir: st.dir });
-
-      const sIdx = starIndexAt(nx, ny);
-      if (sIdx >= 0 && !collectedStars.has(sIdx)) {
-        collectedStars.add(sIdx);
-        playStarSound();
-      } else {
-        playStepSound(idx);
-      }
-
-      renderBoard();
-      updatePosStatus();
-      idx++;
-      animTimer = setTimeout(tick, 340);
+      segs.push({ dir, x0: curX, y0: curY, x1: tx, y1: ty });
+      curX = tx;
+      curY = ty;
+      if (failReason) break;
     }
 
-    animTimer = setTimeout(tick, 180);
+    const speedMode = carSpeedSelect.value;
+    const segDur = speedMode === 'fast' ? 280 : (speedMode === 'slow' ? 1200 : 650);
+
+    carState.running = true;
+    updateCarLocks();
+    setCarMsg('info', '🚗', 'しゅっぱつ！ じゅんばんに うごくよ…');
+
+    let segIdx = 0;
+    let segStart = performance.now();
+    playPop(0);
+
+    function frame(now) {
+      if (!carState.running) return;
+      const s = segs[segIdx];
+      highlightCarCmd(s.dir);
+      const t = Math.min(1, (now - segStart) / segDur);
+      const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const x = s.x0 + (s.x1 - s.x0) * ease;
+      const y = s.y0 + (s.y1 - s.y0) * ease;
+      carState.car = { x, y, dir: s.dir };
+      // 軌跡：完了済み頂点＋現在位置
+      const pts = [{ x: carState.start.x, y: carState.start.y }];
+      for (let i = 0; i < segIdx; i++) pts.push({ x: segs[i].x1, y: segs[i].y1 });
+      pts.push({ x, y });
+      carState.trail = pts;
+
+      drawCarBoard();
+      updateCarStatus();
+
+      if (t >= 1) {
+        segIdx++;
+        if (segIdx < segs.length) {
+          segStart = now;
+          playPop(segIdx);
+          carState.rafId = requestAnimationFrame(frame);
+        } else {
+          finishCarRun(cmdText, failReason);
+        }
+      } else {
+        carState.rafId = requestAnimationFrame(frame);
+      }
+    }
+    carState.rafId = requestAnimationFrame(frame);
   }
 
-  function finishRun(cmdText, failReason) {
-    stopAnim();
-    if (failReason === 'out') {
-      setMsg('err', '🚧', 'はしまで いったよ！ かずを すこし へらして もういちど ためしてみよう。');
-      history.unshift({ cmdText, result: 'はしに ぶつかった', status: 'err' });
-      renderHistory();
-      return;
-    }
+  function finishCarRun(cmdText, failReason) {
+    stopCarAnim();
     if (failReason === 'block') {
-      setMsg('err', '🪨', 'しょうがいぶつに ぶつかったよ！「↕ じゅんばんを いれかえる」を ためしてみよう！');
-      history.unshift({ cmdText, result: 'しょうがいに ぶつかった', status: 'err' });
-      renderHistory();
+      playFail();
+      setCarMsg('err', '🪨', 'しょうがいぶつに ぶつかったよ！「↕ じゅんばんを いれかえる」を ためしてみよう！');
+      carState.history.unshift({ cmd: cmdText, res: 'ぶつかった 🪨', cls: 'err' });
+      renderCarHistory();
       return;
     }
-
-    const atGoal = car.x === currentStage.goal.x && car.y === currentStage.goal.y;
-    const allStars = collectedStars.size === currentStage.stars.length;
-
-    if (atGoal && allStars) {
-      playGoalSound();
-      const altHint = currentStage.blocks.length === 0 && currentStage.stars.length === 0
-        ? ' じゅんばんを いれかえても ゴールできるかな？'
-        : '';
-      setMsg('ok', '🎉', `やったね！ ゴールに たどりついたよ！（${cmdText}）${altHint}`);
-      history.unshift({ cmdText, result: 'ゴール！ 🎉', status: 'ok' });
-      if (currentStage.id !== 'custom' && currentStage.id !== 'random' && stageIdx < STAGES.length - 2) {
-        nextBtn.hidden = false;
-      }
-    } else if (atGoal && !allStars) {
-      playBumpSound();
-      setMsg('err', '⭐', 'ゴールに ついたけど、ほし（⭐）を とっていないよ！ じゅんばんを かえてみよう！');
-      history.unshift({ cmdText, result: 'ほしが まだ', status: 'err' });
+    if (failReason === 'out') {
+      playFail();
+      setCarMsg('err', '🚧', 'ばんめんの はしまで いったよ！ かずを すこし へらしてみよう。');
+      carState.history.unshift({ cmd: cmdText, res: 'はしに ぶつかった', cls: 'err' });
+      renderCarHistory();
+      return;
+    }
+    const fx = Math.round(carState.car.x);
+    const fy = Math.round(carState.car.y);
+    if (fx === carState.goal.x && fy === carState.goal.y) {
+      playSuccess();
+      setCarMsg('ok', '🎉', `やったね！ ゴール（みぎ ${fx}、うえ ${fy}）に たどりついたよ！（${cmdText}）`);
+      carState.history.unshift({ cmd: cmdText, res: 'ゴール！ 🎉', cls: 'ok' });
+      carNextBtn.hidden = false;
     } else {
-      const dx = currentStage.goal.x - car.x;
-      const dy = currentStage.goal.y - car.y;
+      const dx = carState.goal.x - fx;
+      const dy = carState.goal.y - fy;
       const hints = [];
       if (dx > 0) hints.push(`みぎに あと ${dx}ます`);
       else if (dx < 0) hints.push(`みぎに ${-dx}ます いきすぎ`);
       if (dy > 0) hints.push(`うえに あと ${dy}ます`);
       else if (dy < 0) hints.push(`うえに ${-dy}ます いきすぎ`);
-      setMsg('info', '🧭', `おしい！ ゴールの ばしょと ちがうよ（${hints.join('、')}）。なおして ためしてみよう！`);
-      history.unshift({ cmdText, result: 'おしい！', status: 'info' });
+      setCarMsg('info', '🧭', `おしい！ ゴールの ばしょと ちがうよ（${hints.join('、')}）。なおして ためそう！`);
+      carState.history.unshift({ cmd: cmdText, res: `おしい (${fx},${fy})`, cls: '' });
     }
-    renderHistory();
+    renderCarHistory();
   }
 
-  // SVG盤面描画
-  function renderBoard() {
-    const parts = [];
-
-    // 盤面のうすい背景
-    parts.push(`<rect x="${PAD_L}" y="${PAD_T}" width="${MAX_X * CELL}" height="${MAX_Y * CELL}" fill="#FFFDF8" stroke="${getCss('--ink')}" stroke-width="2" rx="4"/>`);
-
-    // グリッド線
-    for (let x = 1; x < MAX_X; x++) {
-      const px = PAD_L + x * CELL;
-      parts.push(`<line x1="${px}" y1="${PAD_T}" x2="${px}" y2="${PAD_T + MAX_Y * CELL}" class="grid-line"/>`);
-    }
-    for (let y = 1; y < MAX_Y; y++) {
-      const py = PAD_T + y * CELL;
-      parts.push(`<line x1="${PAD_L}" y1="${py}" x2="${PAD_L + MAX_X * CELL}" y2="${py}" class="grid-line"/>`);
-    }
-
-    // 軸線（太め）
-    parts.push(`<line x1="${PAD_L}" y1="${PAD_T + MAX_Y * CELL}" x2="${PAD_L + MAX_X * CELL}" y2="${PAD_T + MAX_Y * CELL}" class="axis-line"/>`);
-    parts.push(`<line x1="${PAD_L}" y1="${PAD_T}" x2="${PAD_L}" y2="${PAD_T + MAX_Y * CELL}" class="axis-line"/>`);
-
-    // 目盛り
-    if (showAxis) {
-      for (let x = 0; x <= MAX_X; x++) {
-        const { cx, cy } = toPx(x, 0);
-        parts.push(`<text x="${cx}" y="${cy + 24}" text-anchor="middle" class="axis-label">${x}</text>`);
-      }
-      for (let y = 0; y <= MAX_Y; y++) {
-        const { cx, cy } = toPx(0, y);
-        parts.push(`<text x="${cx - 18}" y="${cy + 5}" text-anchor="end" class="axis-label">${y}</text>`);
-      }
-      parts.push(`<text x="${PAD_L + (MAX_X * CELL) / 2}" y="${SVG_H - 8}" text-anchor="middle" class="axis-caption">みぎに すすむ かず →</text>`);
-      parts.push(`<text x="16" y="${PAD_T + (MAX_Y * CELL) / 2}" text-anchor="middle" transform="rotate(-90 16 ${PAD_T + (MAX_Y * CELL) / 2})" class="axis-caption">うえに すすむ かず →</text>`);
-    }
-
-    // 格子点の小さな丸（交点を見やすく）
-    for (let x = 0; x <= MAX_X; x++) {
-      for (let y = 0; y <= MAX_Y; y++) {
-        const { cx, cy } = toPx(x, y);
-        parts.push(`<circle cx="${cx}" cy="${cy}" r="3" fill="#B9B2A0"/>`);
-      }
-    }
-
-    // 前の道（ゴースト軌跡）
-    if (showGhost && ghostPath.length > 1) {
-      const pts = ghostPath.map(p => {
-        const { cx, cy } = toPx(p.x, p.y);
-        return `${cx},${cy}`;
-      }).join(' ');
-      parts.push(`<polyline points="${pts}" fill="none" stroke="#9AA3AE" stroke-width="6" stroke-dasharray="6 6" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/>`);
-      const last = ghostPath[ghostPath.length - 1];
-      const lp = toPx(last.x, last.y);
-      parts.push(`<circle cx="${lp.cx}" cy="${lp.cy}" r="8" fill="none" stroke="#7A8490" stroke-width="2.5" stroke-dasharray="3 3"/>`);
-    }
-
-    // 今回の軌跡（色分け：右＝青、上＝橙茶）
-    if (path.length > 1) {
-      for (let i = 1; i < path.length; i++) {
-        const a = toPx(path[i - 1].x, path[i - 1].y);
-        const b = toPx(path[i].x, path[i].y);
-        const isRight = path[i].dir === 'right';
-        const col = isRight ? '#0F5EA8' : '#C66A00';
-        const dash = isRight ? '' : 'stroke-dasharray="9 5"';
-        parts.push(`<line x1="${a.cx}" y1="${a.cy}" x2="${b.cx}" y2="${b.cy}" stroke="${col}" stroke-width="6" stroke-linecap="round" ${dash}/>`);
-        // ステップ番号のバッジ（1ますごとの「間の数」を実感させる）
-        const mx = (a.cx + b.cx) / 2;
-        const my = (a.cy + b.cy) / 2;
-        parts.push(`<circle cx="${mx}" cy="${my}" r="10" fill="${col}"/>`);
-        parts.push(`<text x="${mx}" y="${my}" class="step-dot-label">${path[i].step}</text>`);
-      }
-    }
-
-    // スタート地点の目印
-    {
-      const sp = toPx(currentStage.start.x, currentStage.start.y);
-      parts.push(`<circle cx="${sp.cx}" cy="${sp.cy}" r="18" fill="#E8F0F8" stroke="#0F5EA8" stroke-width="2" stroke-dasharray="4 3"/>`);
-      parts.push(`<text x="${sp.cx}" y="${sp.cy + 29}" text-anchor="middle" font-size="11" font-weight="700" fill="#0F5EA8">スタート</text>`);
-    }
-
-    // 障害物（いわ）
-    currentStage.blocks.forEach(b => {
-      const { cx, cy } = toPx(b.x, b.y);
-      parts.push(`
-        <g transform="translate(${cx},${cy})">
-          <path d="M-19,12 L-16,-7 L-4,-17 L11,-13 L19,-1 L16,12 Z" fill="#7D7568" stroke="#1A1A1A" stroke-width="2.2" stroke-linejoin="round"/>
-          <path d="M-11,-5 L-2,-12 L7,-8" fill="none" stroke="#B8B0A2" stroke-width="2.2" stroke-linecap="round"/>
-          <line x1="-10" y1="12" x2="12" y2="12" stroke="#1A1A1A" stroke-width="2"/>
-        </g>
-      `);
-    });
-
-    // 星（通過アイテム）
-    currentStage.stars.forEach((st, idx) => {
-      const { cx, cy } = toPx(st.x, st.y);
-      const got = collectedStars.has(idx);
-      const fill = got ? '#E8E3D5' : '#FFD13B';
-      const op = got ? '0.45' : '1';
-      parts.push(`
-        <g transform="translate(${cx},${cy})" opacity="${op}">
-          <polygon points="0,-19 5.5,-6.5 19,-5.5 8.5,3.5 11.8,17 0,9.8 -11.8,17 -8.5,3.5 -19,-5.5 -5.5,-6.5"
-            fill="${fill}" stroke="#1A1A1A" stroke-width="2" stroke-linejoin="round"/>
-        </g>
-      `);
-    });
-
-    // ゴール（はた）
-    {
-      const gp = toPx(currentStage.goal.x, currentStage.goal.y);
-      parts.push(`
-        <g transform="translate(${gp.cx},${gp.cy})">
-          <circle cx="0" cy="0" r="19" fill="#FFF3D1" stroke="#C0330A" stroke-width="2.5"/>
-          <line x1="-6" y1="12" x2="-6" y2="-13" stroke="#1A1A1A" stroke-width="3" stroke-linecap="round"/>
-          <polygon points="-5,-13 13,-7 -5,0" fill="#D9381E" stroke="#1A1A1A" stroke-width="1.8" stroke-linejoin="round"/>
-          <text x="0" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#C0330A">ゴール</text>
-        </g>
-      `);
-    }
-
-    // 車（SVGイラスト・進行方向に合わせて向きを変える）
-    {
-      const cp = toPx(car.x, car.y);
-      const rot = car.dir === 'up' ? -90 : 0;
-      parts.push(`
-        <g transform="translate(${cp.cx},${cp.cy}) rotate(${rot})">
-          <!-- 車体 -->
-          <rect x="-20" y="-12" width="40" height="24" rx="7" fill="#E34A27" stroke="#1A1A1A" stroke-width="2.5"/>
-          <!-- フロントガラス（進行方向＝右側） -->
-          <path d="M4,-9 L12,-7 L12,7 L4,9 Z" fill="#C9DFF4" stroke="#1A1A1A" stroke-width="1.8" stroke-linejoin="round"/>
-          <!-- リアウィンドウ -->
-          <rect x="-13" y="-7" width="11" height="14" rx="2.5" fill="#F8D99A" stroke="#1A1A1A" stroke-width="1.5"/>
-          <!-- ライト（前） -->
-          <circle cx="19" cy="-7" r="2.5" fill="#FFF176" stroke="#1A1A1A" stroke-width="1.2"/>
-          <circle cx="19" cy="7" r="2.5" fill="#FFF176" stroke="#1A1A1A" stroke-width="1.2"/>
-          <!-- タイヤ -->
-          <rect x="-14" y="-15" width="9" height="4" rx="1.5" fill="#1A1A1A"/>
-          <rect x="6" y="-15" width="9" height="4" rx="1.5" fill="#1A1A1A"/>
-          <rect x="-14" y="11" width="9" height="4" rx="1.5" fill="#1A1A1A"/>
-          <rect x="6" y="11" width="9" height="4" rx="1.5" fill="#1A1A1A"/>
-        </g>
-      `);
-    }
-
-    // 自由作成モード用のクリック判定（全格子点）
-    for (let x = 0; x <= MAX_X; x++) {
-      for (let y = 0; y <= MAX_Y; y++) {
-        const { cx, cy } = toPx(x, y);
-        parts.push(`<rect x="${cx - CELL / 2}" y="${cy - CELL / 2}" width="${CELL}" height="${CELL}" class="cell-hit" data-x="${x}" data-y="${y}"/>`);
-      }
-    }
-
-    gridSvg.innerHTML = parts.join('');
-  }
-
-  function getCss(name) {
-    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  }
-
-  // 自由作成モード：盤面クリック
-  gridSvg.addEventListener('click', (e) => {
-    if (running || currentStage.id !== 'custom') return;
-    const hit = e.target.closest('.cell-hit');
-    if (!hit) return;
-    const x = Number(hit.dataset.x);
-    const y = Number(hit.dataset.y);
-
-    const isStart = currentStage.start.x === x && currentStage.start.y === y;
-    const isGoal = currentStage.goal.x === x && currentStage.goal.y === y;
-
-    if (editTool === 'start') {
-      if (isGoal) return;
-      currentStage.start = { x, y };
-      currentStage.blocks = currentStage.blocks.filter(b => !(b.x === x && b.y === y));
-      currentStage.stars = currentStage.stars.filter(s => !(s.x === x && s.y === y));
-    } else if (editTool === 'goal') {
-      if (isStart) return;
-      currentStage.goal = { x, y };
-      currentStage.blocks = currentStage.blocks.filter(b => !(b.x === x && b.y === y));
-      currentStage.stars = currentStage.stars.filter(s => !(s.x === x && s.y === y));
-    } else if (editTool === 'block') {
-      if (isStart || isGoal) return;
-      const idx = currentStage.blocks.findIndex(b => b.x === x && b.y === y);
-      if (idx >= 0) currentStage.blocks.splice(idx, 1);
-      else {
-        currentStage.stars = currentStage.stars.filter(s => !(s.x === x && s.y === y));
-        currentStage.blocks.push({ x, y });
-      }
-    } else if (editTool === 'star') {
-      if (isStart || isGoal) return;
-      const idx = currentStage.stars.findIndex(s => s.x === x && s.y === y);
-      if (idx >= 0) currentStage.stars.splice(idx, 1);
-      else {
-        currentStage.blocks = currentStage.blocks.filter(b => !(b.x === x && b.y === y));
-        currentStage.stars.push({ x, y });
-      }
-    }
-    ghostPath = [];
-    resetCar(false);
-    beep(600, 0.05, 'sine', 0.05);
-  });
-
-  // 編集ツールバー切替
-  editBar.addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-tool]');
-    if (!btn) return;
-    editTool = btn.dataset.tool;
-    editBar.querySelectorAll('button[data-tool]').forEach(b => {
-      b.setAttribute('aria-pressed', String(b === btn));
-    });
-  });
-
-  clearBlocksBtn.addEventListener('click', () => {
-    if (running || currentStage.id !== 'custom') return;
-    currentStage.blocks = [];
-    currentStage.stars = [];
-    resetCar(false);
-  });
-
-  // 各種ボタンイベント
-  stageSelect.addEventListener('change', () => {
-    loadStage(Number(stageSelect.value));
-  });
-  randomBtn.addEventListener('click', () => {
-    makeRandomStage();
-  });
-  runBtn.addEventListener('click', runProgram);
-  resetBtn.addEventListener('click', () => {
-    resetCar(true);
-    setMsg('info', '🚗', 'スタートに もどしたよ。かずや じゅんばんを なおして ためしてみよう！');
-  });
-  zeroBtn.addEventListener('click', () => {
-    if (running) return;
-    vals = { right: 0, up: 0 };
-    renderCommands();
-    resetCar(false);
-  });
-  nextBtn.addEventListener('click', () => {
-    if (stageIdx < STAGES.length - 2) {
-      loadStage(stageIdx + 1);
-    }
-  });
-
-  toggleAxisBtn.addEventListener('click', () => {
-    showAxis = !showAxis;
-    toggleAxisBtn.setAttribute('aria-pressed', String(showAxis));
-    renderBoard();
-    updatePosStatus();
-  });
-  toggleGhostBtn.addEventListener('click', () => {
-    showGhost = !showGhost;
-    toggleGhostBtn.setAttribute('aria-pressed', String(showGhost));
-    renderBoard();
-  });
-  toggleSoundBtn.addEventListener('click', () => {
-    soundOn = !soundOn;
-    toggleSoundBtn.setAttribute('aria-pressed', String(soundOn));
-  });
-  helpBtn.addEventListener('click', () => helpDlg.showModal());
-  closeHelpBtn.addEventListener('click', () => helpDlg.close());
-  fsBtn.addEventListener('click', () => {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen?.().catch(() => {});
+  carSizeSelect.addEventListener('change', () => {
+    const v = carSizeSelect.value;
+    if (v === 'custom') {
+      customGoalBox.hidden = false;
+      applyCustomGoal();
     } else {
-      document.exitFullscreen?.().catch(() => {});
+      customGoalBox.hidden = true;
+      carState.maxGrid = Number(v);
+      generateCarProblem();
+    }
+  });
+  function applyCustomGoal() {
+    const M = Math.max(5, Math.min(1000, parseInt(customMaxInput.value, 10) || 200));
+    const gx = Math.max(0, Math.min(M, parseInt(customGxInput.value, 10) || 0));
+    const gy = Math.max(0, Math.min(M, parseInt(customGyInput.value, 10) || 0));
+    customMaxInput.value = M;
+    customGxInput.value = gx;
+    customGyInput.value = gy;
+    carState.maxGrid = M;
+    carState.start = { x: 0, y: 0 };
+    carState.goal = { x: gx, y: gy };
+    carState.block = null;
+    carState.vals = { right: 0, up: 0 };
+    carState.ghostTrail = [];
+    carState.history = [];
+    resetCar(false);
+    renderCarCommands();
+    renderCarHistory();
+    setCarMsg('info', '🚗', `じゆうモード（最大 ${M}）：ゴール（みぎ ${gx}、うえ ${gy}）を めざそう！`);
+  }
+  applyCustomBtn.addEventListener('click', applyCustomGoal);
+  carRandomBtn.addEventListener('click', generateCarProblem);
+  carBlockToggle.addEventListener('click', () => {
+    carState.useBlock = !carState.useBlock;
+    carBlockToggle.setAttribute('aria-pressed', String(carState.useBlock));
+    generateCarProblem();
+  });
+  carAxisToggle.addEventListener('click', () => {
+    carState.showAxis = !carState.showAxis;
+    carAxisToggle.setAttribute('aria-pressed', String(carState.showAxis));
+    drawCarBoard();
+    updateCarStatus();
+  });
+  carSwapBtn.addEventListener('click', () => {
+    if (carState.running) return;
+    carState.order = [carState.order[1], carState.order[0]];
+    if (carState.trail.length <= 1) {
+      carState.car.dir = carState.order[0];
+      drawCarBoard();
+    }
+    renderCarCommands();
+    playPop(2);
+  });
+  carRunBtn.addEventListener('click', runCarProgram);
+  carResetBtn.addEventListener('click', () => {
+    resetCar(true);
+    setCarMsg('info', '🚗', 'スタートに もどしたよ。かずや じゅんばんを なおして ためしてみよう！');
+  });
+  carZeroBtn.addEventListener('click', () => {
+    if (carState.running) return;
+    carState.vals = { right: 0, up: 0 };
+    renderCarCommands();
+    resetCar(false);
+  });
+  carNextBtn.addEventListener('click', generateCarProblem);
+
+  // ==================== ② りょうり（手順・失敗の視覚化モード） ====================
+  const recipeSelect = document.getElementById('recipeSelect');
+  const cookShuffleBtn = document.getElementById('cookShuffleBtn');
+  const cookBugDemoBtn = document.getElementById('cookBugDemoBtn');
+  const cookStageSvg = document.getElementById('cookStageSvg');
+  const cookGoalLabel = document.getElementById('cookGoalLabel');
+  const cookStepCount = document.getElementById('cookStepCount');
+  const cookMsgBox = document.getElementById('cookMsgBox');
+  const cookMsgIcon = document.getElementById('cookMsgIcon');
+  const cookMsgText = document.getElementById('cookMsgText');
+  const cookPool = document.getElementById('cookPool');
+  const cookProgSteps = document.getElementById('cookProgSteps');
+  const cookClearBtn = document.getElementById('cookClearBtn');
+  const cookRunBtn = document.getElementById('cookRunBtn');
+  const cookResetStageBtn = document.getElementById('cookResetStageBtn');
+
+  // 3レシピ定義（状態機械で1ステップずつ厳密に判定し、失敗した理由と絵を視覚化）
+  const RECIPES = [
+    {
+      id: 'onigiri',
+      name: '🍙 おにぎりを つくろう（4てじゅん）',
+      goalText: 'おいしい おにぎりを つくろう！',
+      bugSample: ['rice', 'wrap_nori', 'shape', 'wash'],
+      cards: [
+        { id: 'wash', icon: '🧼', label: 'てを きれいに あらう' },
+        { id: 'rice', icon: '🍚', label: 'ラップに ごはんを のせる' },
+        { id: 'shape', icon: '🍙', label: 'うめぼしを いれて にぎる' },
+        { id: 'wrap_nori', icon: '⬛', label: 'のりを まいて かんせい！' }
+      ],
+      initEnv: () => ({ washed: false, hasRice: false, shaped: false, nori: false, failVisual: null }),
+      applyStep: (env, stepId) => {
+        if (stepId === 'wash') {
+          if (env.hasRice || env.shaped || env.nori) {
+            return { ok: false, visual: 'late_wash', msg: 'もう さわった あとに てを あらっているよ！ さいしょに てを あらおう！' };
+          }
+          env.washed = true;
+          return { ok: true, msg: 'てが ピカピカに なったよ！' };
+        }
+        if (stepId === 'rice') {
+          if (!env.washed) {
+            return { ok: false, visual: 'dirty_hands', msg: 'あ！ てを あらわずに ごはんを さわっちゃった！ バイキンが ついちゃうよ！' };
+          }
+          env.hasRice = true;
+          return { ok: true, msg: 'ラップの うえに あつあつ ごはんを のせたよ！' };
+        }
+        if (stepId === 'shape') {
+          if (!env.washed) {
+            return { ok: false, visual: 'dirty_hands', msg: 'てを あらっていないよ！ さいしょに てを あらおう！' };
+          }
+          if (!env.hasRice) {
+            return { ok: false, visual: 'only_ume', msg: 'ごはんが ないのに にぎっちゃった！ うめぼしだけ だよ！' };
+          }
+          env.shaped = true;
+          return { ok: true, msg: 'うめぼしを いれて さんかくに ぎゅっぎゅっと にぎったよ！' };
+        }
+        if (stepId === 'wrap_nori') {
+          if (!env.hasRice) {
+            return { ok: false, visual: 'only_nori', msg: 'ごはんが ないのに のりだけ まいちゃった！ ペラペラだよ！' };
+          }
+          if (!env.shaped) {
+            return { ok: false, visual: 'scattered_rice', msg: 'まだ にぎっていないから、のりを まいたら ごはんが バラバラに こぼれたよ！' };
+          }
+          env.nori = true;
+          return { ok: true, msg: 'パリパリの のりを まいたよ！' };
+        }
+        return { ok: false, visual: 'generic', msg: 'うまく できなかったよ。' };
+      },
+      checkComplete: (env) => {
+        if (env.washed && env.hasRice && env.shaped && env.nori) {
+          return { ok: true, msg: '大せいこう！ ほかほか おいしい おにぎりが できたよ！🍙✨' };
+        }
+        if (!env.hasRice) return { ok: false, visual: 'incomplete', msg: 'ごはんが たりないよ！ ぜんぶの てじゅんを いれてみよう。' };
+        if (!env.shaped) return { ok: false, visual: 'incomplete', msg: 'まだ にぎっていないよ！ ごはんの ままだよ。' };
+        if (!env.nori) return { ok: false, visual: 'incomplete', msg: 'のりが まだ まかれていないよ！ あと 1てじゅん！' };
+        return { ok: false, visual: 'incomplete', msg: 'まだ とちゅう だよ！ たりない てじゅんを たしてみよう。' };
+      }
+    },
+    {
+      id: 'pancake',
+      name: '🥞 ホットケーキを やこう（5てじゅん）',
+      goalText: 'ふわふわ ホットケーキを つくろう！',
+      bugSample: ['put_ing', 'heat_pan', 'bake', 'mix', 'serve'],
+      cards: [
+        { id: 'put_ing', icon: '🥚', label: 'ボウルに こな・たまご・ぎゅうにゅうを いれる' },
+        { id: 'mix', icon: '🥣', label: 'よく まぜて きじを つくる' },
+        { id: 'heat_pan', icon: '🔥', label: 'フライパンに ひを つけて あたためる' },
+        { id: 'bake', icon: '🍳', label: 'きじを ながして こんがり やく' },
+        { id: 'serve', icon: '🍯', label: 'おさらに のせて シロップを かける' }
+      ],
+      initEnv: () => ({ hasIng: false, mixed: false, panHot: false, baked: false, served: false }),
+      applyStep: (env, stepId) => {
+        if (stepId === 'put_ing') {
+          env.hasIng = true;
+          return { ok: true, msg: 'ボウルに こな・たまご・ぎゅうにゅうを いれたよ！' };
+        }
+        if (stepId === 'mix') {
+          if (!env.hasIng) {
+            return { ok: false, visual: 'empty_mix', msg: 'ボウルが からっぽ なのに まぜているよ！ さきに ざいりょうを いれよう！' };
+          }
+          env.mixed = true;
+          return { ok: true, msg: 'なめらかな ホットケーキの きじが できたよ！' };
+        }
+        if (stepId === 'heat_pan') {
+          env.panHot = true;
+          return { ok: true, msg: 'フライパンが ぽかぽか あたたまったよ！' };
+        }
+        if (stepId === 'bake') {
+          if (!env.hasIng) {
+            return { ok: false, visual: 'empty_burn', msg: 'きじが ないのに フライパンだけ やいたら、けむりが でちゃった！' };
+          }
+          if (!env.mixed) {
+            return { ok: false, visual: 'lumpy_egg', msg: 'まぜていないから、こなが ダマだらけ＆めだまやきに なっちゃった！' };
+          }
+          if (!env.panHot) {
+            return { ok: false, visual: 'raw_batter', msg: 'ひを つけていないから やけないよ！ ドロドロの なまのまま だよ！' };
+          }
+          env.baked = true;
+          return { ok: true, msg: 'いいにおい！ こんがり ふわふわに やけたよ！' };
+        }
+        if (stepId === 'serve') {
+          if (!env.baked) {
+            return { ok: false, visual: 'syrup_only', msg: 'まだ やけていないのに おさらに だして シロップを かけちゃった！' };
+          }
+          env.served = true;
+          return { ok: true, msg: 'おさらに のせて シロップを とろ〜り かけたよ！' };
+        }
+        return { ok: false, visual: 'generic', msg: 'うまく できなかったよ。' };
+      },
+      checkComplete: (env) => {
+        if (env.baked && env.served) {
+          return { ok: true, msg: '大せいこう！ ふわふわ おいしい ホットケーキが かんせい！🥞✨' };
+        }
+        if (!env.baked) return { ok: false, visual: 'incomplete', msg: 'まだ やけていないよ！ ぜんぶの てじゅんを ならべてみよう。' };
+        return { ok: false, visual: 'incomplete', msg: 'フライパンの ままだよ！ おさらに のせて シロップを かけよう。' };
+      }
+    },
+    {
+      id: 'curry',
+      name: '🍛 カレーライスを つくろう（5てじゅん）',
+      goalText: 'おいしい カレーライスを つくろう！',
+      bugSample: ['fry', 'cut', 'add_roux', 'boil', 'plate'],
+      cards: [
+        { id: 'cut', icon: '🔪', label: 'やさいの かわを むいて きる' },
+        { id: 'fry', icon: '🥘', label: 'おなべで やさいと おにくを いためる' },
+        { id: 'boil', icon: '💧', label: 'みずを いれて やわらかく にこむ' },
+        { id: 'add_roux', icon: '🟫', label: 'カレールウを いれて とろみをつける' },
+        { id: 'plate', icon: '🍛', label: 'ごはんの よこに もりつける' }
+      ],
+      initEnv: () => ({ cut: false, fried: false, boiled: false, roux: false, plated: false }),
+      applyStep: (env, stepId) => {
+        if (stepId === 'cut') {
+          if (env.fried || env.boiled) {
+            return { ok: false, visual: 'whole_veg', msg: 'おなべに いれた あとじゃ きれないよ！ さきに やさいを きろう！' };
+          }
+          env.cut = true;
+          return { ok: true, msg: 'にんじんと じゃがいもを 食べやすく きったよ！' };
+        }
+        if (stepId === 'fry') {
+          if (!env.cut) {
+            return { ok: false, visual: 'whole_veg', msg: 'やさいを きらずに まるごと おなべに いれちゃった！ ゴロゴロすぎるよ！' };
+          }
+          env.fried = true;
+          return { ok: true, msg: 'ジュージュー！ やさいと おにくを いためたよ！' };
+        }
+        if (stepId === 'boil') {
+          if (!env.cut) {
+            return { ok: false, visual: 'whole_veg', msg: 'まるごとの やさいが みずに うかんでいるよ！ さきに きって いためよう！' };
+          }
+          if (!env.fried) {
+            return { ok: false, visual: 'raw_water', msg: 'いためずに みずを いれちゃった！ さきに おなべで いためよう！' };
+          }
+          env.boiled = true;
+          return { ok: true, msg: 'グツグツ にこんで やさいが やわらかく なったよ！' };
+        }
+        if (stepId === 'add_roux') {
+          if (!env.boiled) {
+            return { ok: false, visual: 'burnt_roux', msg: 'みずが ないのに ルウを いれたら、おなべで 真っ黒に こげちゃった！' };
+          }
+          env.roux = true;
+          return { ok: true, msg: 'ルウが とけて とろ〜り カレーに なったよ！' };
+        }
+        if (stepId === 'plate') {
+          if (!env.roux) {
+            return { ok: false, visual: 'not_curry_yet', msg: 'まだ カレーに なっていないのに ごはんに かけちゃった！ びちゃびちゃだよ！' };
+          }
+          env.plated = true;
+          return { ok: true, msg: 'ごはんの よこに きれいに もりつけたよ！' };
+        }
+        return { ok: false, visual: 'generic', msg: 'うまく できなかったよ。' };
+      },
+      checkComplete: (env) => {
+        if (env.plated && env.roux) {
+          return { ok: true, msg: '大せいこう！ とろ〜り おいしい カレーライスが できたよ！🍛✨' };
+        }
+        return { ok: false, visual: 'incomplete', msg: 'まだ かんせい していないよ！ たりない てじゅんを たしてみよう。' };
+      }
+    }
+  ];
+
+  const cookState = {
+    recipeIdx: 0,
+    poolOrder: [],     // シャッフル表示用のカードID配列
+    program: [],       // 児童が並べたカードID配列
+    stepStatuses: [],  // 'idle' | 'running' | 'done' | 'fail'
+    running: false,
+    timer: null,
+    env: null,
+    failVisual: null,
+    completed: false
+  };
+
+  function currentRecipe() { return RECIPES[cookState.recipeIdx]; }
+
+  function initRecipeSelect() {
+    recipeSelect.innerHTML = '';
+    RECIPES.forEach((r, i) => {
+      const opt = document.createElement('option');
+      opt.value = String(i);
+      opt.textContent = r.name;
+      recipeSelect.appendChild(opt);
+    });
+  }
+
+  function shuffleIds(ids) {
+    const a = ids.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    // たまたま最初から正解順になったら少し入れ替える
+    if (a.every((id, idx) => id === ids[idx]) && a.length > 1) {
+      [a[0], a[1]] = [a[1], a[0]];
+    }
+    return a;
+  }
+
+  function loadRecipe(idx) {
+    stopCookRun();
+    cookState.recipeIdx = idx;
+    recipeSelect.value = String(idx);
+    const rec = currentRecipe();
+    cookState.poolOrder = shuffleIds(rec.cards.map(c => c.id));
+    cookState.program = [];
+    cookState.stepStatuses = [];
+    cookState.env = rec.initEnv();
+    cookState.failVisual = null;
+    cookState.completed = false;
+    cookGoalLabel.innerHTML = `もくひょう：<strong>${rec.goalText}</strong>`;
+    setCookMsg('info', '👨‍🍳', '①の カードを ただしい じゅんばんに おして ならべたら、「▶ つくってみる！」を おそう！');
+    renderCookUI();
+    renderCookStage();
+  }
+
+  function setCookMsg(type, icon, text) {
+    cookMsgBox.className = 'msg-box ' + type;
+    cookMsgIcon.textContent = icon;
+    cookMsgText.textContent = text;
+  }
+
+  function stopCookRun() {
+    if (cookState.timer) {
+      clearTimeout(cookState.timer);
+      cookState.timer = null;
+    }
+    cookState.running = false;
+    updateCookLocks();
+  }
+
+  function updateCookLocks() {
+    const dis = cookState.running;
+    cookRunBtn.disabled = dis;
+    cookClearBtn.disabled = dis;
+    recipeSelect.disabled = dis;
+    cookShuffleBtn.disabled = dis;
+    cookBugDemoBtn.disabled = dis;
+  }
+
+  function renderCookUI() {
+    const rec = currentRecipe();
+    const cardMap = Object.fromEntries(rec.cards.map(c => [c.id, c]));
+
+    // ① カードプール
+    cookPool.innerHTML = cookState.poolOrder.map(id => {
+      const c = cardMap[id];
+      const used = cookState.program.includes(id);
+      return `<button type="button" class="pool-btn ${used ? 'used' : ''}" data-add="${id}" ${used || cookState.running ? 'disabled' : ''}>
+        <span class="ic">${c.icon}</span><span>${c.label}</span>
+      </button>`;
+    }).join('');
+
+    // ② プログラム欄
+    cookStepCount.innerHTML = `えらんだ てじゅん：<strong>${cookState.program.length}</strong> / ${rec.cards.length}こ`;
+    if (cookState.program.length === 0) {
+      cookProgSteps.innerHTML = '<div class="empty-slot">うえの カードを おすと、ここに じゅんばんに ならぶよ！</div>';
+    } else {
+      cookProgSteps.innerHTML = cookState.program.map((id, idx) => {
+        const c = cardMap[id];
+        const st = cookState.stepStatuses[idx] || 'idle';
+        return `<div class="prog-step-item ${st}">
+          <span class="step-num">${idx + 1}</span>
+          <span style="font-size:19px">${c.icon}</span>
+          <span class="txt">${c.label}</span>
+          <div class="mini-btns">
+            <button type="button" data-up="${idx}" ${idx === 0 || cookState.running ? 'disabled' : ''} aria-label="うえへ">↑</button>
+            <button type="button" data-dn="${idx}" ${idx === cookState.program.length - 1 || cookState.running ? 'disabled' : ''} aria-label="したへ">↓</button>
+            <button type="button" data-del="${idx}" ${cookState.running ? 'disabled' : ''} aria-label="はずす">✕</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+    updateCookLocks();
+  }
+
+  cookPool.addEventListener('click', (e) => {
+    if (cookState.running) return;
+    const btn = e.target.closest('button[data-add]');
+    if (!btn) return;
+    const id = btn.dataset.add;
+    if (!cookState.program.includes(id)) {
+      cookState.program.push(id);
+      cookState.stepStatuses = cookState.program.map(() => 'idle');
+      playPop(cookState.program.length);
+      renderCookUI();
     }
   });
 
-  // 初期化
-  initStageSelect();
-  loadStage(0);
+  cookProgSteps.addEventListener('click', (e) => {
+    if (cookState.running) return;
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.dataset.up !== undefined) {
+      const i = Number(btn.dataset.up);
+      if (i > 0) {
+        [cookState.program[i - 1], cookState.program[i]] = [cookState.program[i], cookState.program[i - 1]];
+      }
+    } else if (btn.dataset.dn !== undefined) {
+      const i = Number(btn.dataset.dn);
+      if (i < cookState.program.length - 1) {
+        [cookState.program[i + 1], cookState.program[i]] = [cookState.program[i], cookState.program[i + 1]];
+      }
+    } else if (btn.dataset.del !== undefined) {
+      cookState.program.splice(Number(btn.dataset.del), 1);
+    }
+    cookState.stepStatuses = cookState.program.map(() => 'idle');
+    playPop(1);
+    renderCookUI();
+  });
+
+  cookClearBtn.addEventListener('click', () => {
+    if (cookState.running) return;
+    cookState.program = [];
+    cookState.stepStatuses = [];
+    cookState.env = currentRecipe().initEnv();
+    cookState.failVisual = null;
+    cookState.completed = false;
+    setCookMsg('info', '👨‍🍳', 'ぜんぶ けしたよ。もういちど じゅんばんに ならべてみよう！');
+    renderCookUI();
+    renderCookStage();
+  });
+
+  cookResetStageBtn.addEventListener('click', () => {
+    stopCookRun();
+    cookState.stepStatuses = cookState.program.map(() => 'idle');
+    cookState.env = currentRecipe().initEnv();
+    cookState.failVisual = null;
+    cookState.completed = false;
+    setCookMsg('info', '👨‍🍳', 'キッチンを さいしょに もどしたよ。じゅんばんを なおして ためしてみよう！');
+    renderCookUI();
+    renderCookStage();
+  });
+
+  cookShuffleBtn.addEventListener('click', () => {
+    if (cookState.running) return;
+    cookState.poolOrder = shuffleIds(currentRecipe().cards.map(c => c.id));
+    renderCookUI();
+  });
+
+  cookBugDemoBtn.addEventListener('click', () => {
+    if (cookState.running) return;
+    const rec = currentRecipe();
+    cookState.program = rec.bugSample.slice();
+    cookState.stepStatuses = cookState.program.map(() => 'idle');
+    cookState.env = rec.initEnv();
+    cookState.failVisual = null;
+    cookState.completed = false;
+    setCookMsg('info', '🔧', 'わざと まちがった じゅんばんを いれたよ！ まず「▶ つくってみる！」で どこが おかしいか みて、なおしてみよう！');
+    renderCookUI();
+    renderCookStage();
+  });
+
+  recipeSelect.addEventListener('change', () => loadRecipe(Number(recipeSelect.value)));
+
+  // 料理の実行（1ステップずつ視覚的に進行し、失敗した瞬間に止まって絵で示す！）
+  cookRunBtn.addEventListener('click', () => {
+    if (cookState.running) return;
+    const rec = currentRecipe();
+    if (cookState.program.length === 0) {
+      setCookMsg('info', '🤔', 'まだ てじゅんが 0こだよ！ ①の カードを おして ならべてみよう！');
+      return;
+    }
+
+    cookState.env = rec.initEnv();
+    cookState.failVisual = null;
+    cookState.completed = false;
+    cookState.stepStatuses = cookState.program.map(() => 'idle');
+    cookState.running = true;
+    renderCookUI();
+    renderCookStage();
+
+    let idx = 0;
+    function nextStep() {
+      if (!cookState.running) return;
+      if (idx >= cookState.program.length) {
+        // 全ステップ終了 → 完成チェック
+        const chk = rec.checkComplete(cookState.env);
+        cookState.running = false;
+        if (chk.ok) {
+          cookState.completed = true;
+          playSuccess();
+          setCookMsg('ok', '🎉', chk.msg);
+        } else {
+          cookState.failVisual = chk.visual;
+          playFail();
+          setCookMsg('err', '😮', chk.msg);
+        }
+        renderCookUI();
+        renderCookStage();
+        return;
+      }
+
+      const stepId = cookState.program[idx];
+      cookState.stepStatuses[idx] = 'running';
+      renderCookUI();
+
+      cookState.timer = setTimeout(() => {
+        const res = rec.applyStep(cookState.env, stepId);
+        if (res.ok) {
+          cookState.stepStatuses[idx] = 'done';
+          playPop(idx + 1);
+          setCookMsg('info', '🍳', `てじゅん ${idx + 1}：${res.msg}`);
+          renderCookUI();
+          renderCookStage();
+          idx++;
+          cookState.timer = setTimeout(nextStep, 620);
+        } else {
+          cookState.stepStatuses[idx] = 'fail';
+          cookState.failVisual = res.visual;
+          cookState.running = false;
+          playFail();
+          setCookMsg('err', '💥', `てじゅん ${idx + 1} で しっぱい！ ${res.msg}`);
+          renderCookUI();
+          renderCookStage();
+        }
+      }, 420);
+    }
+
+    nextStep();
+  });
+
+  // 料理ステージのSVG描画（成功・途中・失敗のビジュアルをわかりやすく描き分け！）
+  function renderCookStage() {
+    const rec = currentRecipe();
+    const env = cookState.env || rec.initEnv();
+    const fail = cookState.failVisual;
+    const done = cookState.completed;
+
+    // 共通テーブル背景
+    let body = `
+      <rect x="0" y="0" width="520" height="380" fill="#FFFDF7" rx="10"/>
+      <rect x="0" y="255" width="520" height="125" fill="#EDE3CF"/>
+      <line x1="0" y1="255" x2="520" y2="255" stroke="#1A1A1A" stroke-width="2.5"/>
+    `;
+
+    // ===== おにぎり描画 =====
+    if (rec.id === 'onigiri') {
+      // 手の状態（左上バッジ）
+      body += env.washed
+        ? `<g transform="translate(24,20)"><rect width="145" height="36" rx="18" fill="#D6F0DF" stroke="#176B3A" stroke-width="2"/><text x="72" y="23" text-anchor="middle" font-size="14" font-weight="700" fill="#0E4524">✨ て：ピカピカ</text></g>`
+        : `<g transform="translate(24,20)"><rect width="155" height="36" rx="18" fill="#F2EDE2" stroke="#4A5058" stroke-width="2"/><text x="77" y="23" text-anchor="middle" font-size="14" font-weight="700" fill="#4A5058">✋ て：まだあらってない</text></g>`;
+
+      // お皿
+      body += `<ellipse cx="260" cy="272" rx="145" ry="34" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="2.5"/>
+               <ellipse cx="260" cy="272" rx="108" ry="22" fill="#F6F3EC" stroke="#B9B2A0" stroke-width="1.5"/>`;
+
+      if (fail === 'dirty_hands') {
+        body += `
+          <circle cx="260" cy="190" r="68" fill="#FADCD3" stroke="#C0330A" stroke-width="3" stroke-dasharray="6 4"/>
+          <text x="260" y="182" text-anchor="middle" font-size="52">✋🦠</text>
+          <text x="260" y="226" text-anchor="middle" font-size="17" font-weight="700" fill="#8C2205">てに バイキンが！</text>
+        `;
+      } else if (fail === 'only_ume') {
+        body += `
+          <circle cx="260" cy="238" r="24" fill="#D9381E" stroke="#1A1A1A" stroke-width="2.5"/>
+          <path d="M250,232 Q260,224 270,234" fill="none" stroke="#8C1D0D" stroke-width="2.5"/>
+          <text x="260" y="160" text-anchor="middle" font-size="20" font-weight="700" fill="#8C2205">ごはんが なくて うめぼしだけ！</text>
+        `;
+      } else if (fail === 'only_nori') {
+        body += `
+          <rect x="195" y="218" width="130" height="46" rx="4" fill="#1F2A24" stroke="#1A1A1A" stroke-width="2.5" transform="rotate(-6 260 241)"/>
+          <text x="260" y="160" text-anchor="middle" font-size="20" font-weight="700" fill="#8C2205">なかみが ない のりだけ！</text>
+        `;
+      } else if (fail === 'scattered_rice') {
+        // バラバラに散らばったご飯粒＋のり
+        body += `<rect x="200" y="230" width="120" height="36" rx="4" fill="#1F2A24" stroke="#1A1A1A" stroke-width="2"/>`;
+        const dots = [[-85,15],[-60,-10],[-40,22],[-15,-22],[15,-18],[42,20],[70,-8],[90,14],[-75,-28],[58,-25],[0,28]];
+        dots.forEach(([dx, dy]) => {
+          body += `<ellipse cx="${260 + dx}" cy="${245 + dy}" rx="9" ry="5" fill="#FFFFFF" stroke="#4A5058" stroke-width="1.5" transform="rotate(${dx} ${260 + dx} ${245 + dy})"/>`;
+        });
+        body += `<text x="260" y="150" text-anchor="middle" font-size="20" font-weight="700" fill="#8C2205">にぎってないから ごはんが バラバラ！</text>`;
+      } else if (fail === 'late_wash') {
+        body += `<text x="260" y="185" text-anchor="middle" font-size="56">🧼💦</text>
+                 <text x="260" y="232" text-anchor="middle" font-size="18" font-weight="700" fill="#8C2205">さいしょに てを あらおう！</text>`;
+      } else if (env.shaped) {
+        // 三角おにぎり
+        body += `
+          <path d="M260,132 Q325,132 340,248 Q342,272 260,272 Q178,272 180,248 Q195,132 260,132 Z" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="3"/>
+          <circle cx="260" cy="186" r="14" fill="#D9381E" stroke="#1A1A1A" stroke-width="2"/>
+        `;
+        if (env.nori) {
+          body += `<path d="M210,208 L310,208 L316,271 Q260,275 204,271 Z" fill="#1F2A24" stroke="#1A1A1A" stroke-width="2.5"/>`;
+        }
+      } else if (env.hasRice) {
+        // ラップの上のこんもりご飯
+        body += `
+          <ellipse cx="260" cy="252" rx="95" ry="26" fill="rgba(201,223,244,0.45)" stroke="#0F5EA8" stroke-width="2" stroke-dasharray="5 4"/>
+          <path d="M192,250 Q205,195 260,195 Q315,195 328,250 Z" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="2.5"/>
+        `;
+      } else {
+        body += `<text x="260" y="195" text-anchor="middle" font-size="17" font-weight="700" fill="#4A5058">まだ おさらは からっぽ だよ</text>`;
+      }
+    }
+
+    // ===== ホットケーキ描画 =====
+    if (rec.id === 'pancake') {
+      // コンロの火バッジ
+      body += env.panHot
+        ? `<g transform="translate(24,20)"><rect width="150" height="36" rx="18" fill="#FADCD3" stroke="#C0330A" stroke-width="2"/><text x="75" y="23" text-anchor="middle" font-size="14" font-weight="700" fill="#8C2205">🔥 フライパン：あつい</text></g>`
+        : `<g transform="translate(24,20)"><rect width="160" height="36" rx="18" fill="#F2EDE2" stroke="#4A5058" stroke-width="2"/><text x="80" y="23" text-anchor="middle" font-size="14" font-weight="700" fill="#4A5058">❄️ フライパン：つめたい</text></g>`;
+
+      if (fail === 'empty_mix') {
+        body += `
+          <path d="M180,210 Q185,280 260,280 Q335,280 340,210 Z" fill="#C9DFF4" stroke="#1A1A1A" stroke-width="3"/>
+          <text x="260" y="170" text-anchor="middle" font-size="20" font-weight="700" fill="#8C2205">からっぽの ボウルを まぜてるよ！</text>
+        `;
+      } else if (fail === 'empty_burn') {
+        body += `
+          <ellipse cx="260" cy="260" rx="115" ry="28" fill="#3A3F45" stroke="#1A1A1A" stroke-width="3"/>
+          <rect x="365" y="252" width="85" height="16" rx="6" fill="#1A1A1A"/>
+          <text x="260" y="195" text-anchor="middle" font-size="54">💨🔥</text>
+          <text x="260" y="135" text-anchor="middle" font-size="19" font-weight="700" fill="#8C2205">きじが ないのに からやき してる！</text>
+        `;
+      } else if (fail === 'lumpy_egg') {
+        body += `
+          <ellipse cx="260" cy="255" rx="125" ry="34" fill="#3A3F45" stroke="#1A1A1A" stroke-width="3"/>
+          <rect x="375" y="247" width="80" height="16" rx="6" fill="#1A1A1A"/>
+          <ellipse cx="225" cy="250" rx="34" ry="18" fill="#FFFFFF" stroke="#4A5058" stroke-width="2"/>
+          <circle cx="225" cy="248" r="11" fill="#FFB300" stroke="#1A1A1A" stroke-width="1.5"/>
+          <circle cx="290" cy="246" r="14" fill="#FAF8F3" stroke="#B9B2A0" stroke-width="2"/>
+          <circle cx="310" cy="258" r="10" fill="#FAF8F3" stroke="#B9B2A0" stroke-width="2"/>
+          <text x="260" y="155" text-anchor="middle" font-size="19" font-weight="700" fill="#8C2205">まぜてないから こながダマ＆めだまやき！</text>
+        `;
+      } else if (fail === 'raw_batter') {
+        body += `
+          <ellipse cx="260" cy="255" rx="125" ry="34" fill="#3A3F45" stroke="#1A1A1A" stroke-width="3"/>
+          <path d="M185,252 Q215,232 260,238 Q310,232 330,256 Q295,274 235,270 Z" fill="#FFF3C4" stroke="#B9B2A0" stroke-width="2"/>
+          <text x="260" y="155" text-anchor="middle" font-size="20" font-weight="700" fill="#8C2205">ひが ついてないから ドロドロの なま！</text>
+        `;
+      } else if (fail === 'syrup_only') {
+        body += `
+          <ellipse cx="260" cy="268" rx="140" ry="32" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="2.5"/>
+          <ellipse cx="260" cy="266" rx="68" ry="16" fill="#C66A00" opacity="0.85"/>
+          <text x="260" y="165" text-anchor="middle" font-size="20" font-weight="700" fill="#8C2205">ホットケーキが ないのに シロップだけ！</text>
+        `;
+      } else if (env.served) {
+        // 完成ホットケーキ（2段＋バター＋シロップ）
+        body += `
+          <ellipse cx="260" cy="276" rx="145" ry="32" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="2.5"/>
+          <ellipse cx="260" cy="252" rx="95" ry="26" fill="#E3A349" stroke="#1A1A1A" stroke-width="2.5"/>
+          <ellipse cx="260" cy="222" rx="92" ry="25" fill="#D4882A" stroke="#1A1A1A" stroke-width="2.5"/>
+          <path d="M210,215 Q235,204 260,210 Q285,204 310,216 Q295,238 282,226 Q266,246 250,224 Q232,240 218,225 Z" fill="#A64B00" opacity="0.85"/>
+          <rect x="242" y="198" width="36" height="16" rx="3" fill="#FFF176" stroke="#1A1A1A" stroke-width="2"/>
+        `;
+      } else if (env.baked) {
+        body += `
+          <ellipse cx="260" cy="260" rx="125" ry="32" fill="#3A3F45" stroke="#1A1A1A" stroke-width="3"/>
+          <rect x="375" y="252" width="80" height="16" rx="6" fill="#1A1A1A"/>
+          <ellipse cx="260" cy="246" rx="88" ry="24" fill="#D4882A" stroke="#1A1A1A" stroke-width="2.5"/>
+        `;
+      } else if (env.mixed) {
+        body += `
+          <path d="M175,200 Q180,282 260,282 Q340,282 345,200 Z" fill="#C9DFF4" stroke="#1A1A1A" stroke-width="3"/>
+          <ellipse cx="260" cy="204" rx="82" ry="18" fill="#F8D99A" stroke="#1A1A1A" stroke-width="2"/>
+          <text x="260" y="158" text-anchor="middle" font-size="17" font-weight="700" fill="#176B3A">なめらかな きじが できたよ！</text>
+        `;
+      } else if (env.hasIng) {
+        body += `
+          <path d="M175,200 Q180,282 260,282 Q340,282 345,200 Z" fill="#C9DFF4" stroke="#1A1A1A" stroke-width="3"/>
+          <ellipse cx="260" cy="204" rx="82" ry="18" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="2"/>
+          <circle cx="240" cy="202" r="10" fill="#FFB300"/>
+          <text x="260" y="158" text-anchor="middle" font-size="17" font-weight="700" fill="#4A5058">ざいりょうを いれたよ（まだ まぜてない）</text>
+        `;
+      } else {
+        body += `<text x="260" y="195" text-anchor="middle" font-size="17" font-weight="700" fill="#4A5058">じゅんび OK！ てじゅんを ならべてみよう</text>`;
+      }
+    }
+
+    // ===== カレーライス描画 =====
+    if (rec.id === 'curry') {
+      if (fail === 'whole_veg') {
+        body += `
+          <rect x="165" y="185" width="190" height="92" rx="14" fill="#7D8794" stroke="#1A1A1A" stroke-width="3"/>
+          <ellipse cx="220" cy="182" rx="34" ry="18" fill="#E67E22" stroke="#1A1A1A" stroke-width="2"/>
+          <ellipse cx="290" cy="180" rx="28" ry="20" fill="#C8A26A" stroke="#1A1A1A" stroke-width="2"/>
+          <text x="260" y="130" text-anchor="middle" font-size="19" font-weight="700" fill="#8C2205">やさいが まるごと ゴロン！ きってないよ！</text>
+        `;
+      } else if (fail === 'raw_water') {
+        body += `
+          <rect x="165" y="185" width="190" height="92" rx="14" fill="#7D8794" stroke="#1A1A1A" stroke-width="3"/>
+          <ellipse cx="260" cy="190" rx="90" ry="16" fill="#C9DFF4" stroke="#0F5EA8" stroke-width="2"/>
+          <text x="260" y="135" text-anchor="middle" font-size="19" font-weight="700" fill="#8C2205">さきに いためよう！ なまのまま みずが…</text>
+        `;
+      } else if (fail === 'burnt_roux') {
+        body += `
+          <rect x="165" y="185" width="190" height="92" rx="14" fill="#3A3F45" stroke="#1A1A1A" stroke-width="3"/>
+          <ellipse cx="260" cy="190" rx="88" ry="16" fill="#231915"/>
+          <text x="260" y="155" text-anchor="middle" font-size="48">💨⚫</text>
+          <text x="260" y="105" text-anchor="middle" font-size="19" font-weight="700" fill="#8C2205">みずが ないから ルウが 真っ黒に こげた！</text>
+        `;
+      } else if (fail === 'not_curry_yet') {
+        body += `
+          <ellipse cx="260" cy="268" rx="145" ry="34" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="2.5"/>
+          <path d="M260,242 Q325,240 345,268 Q305,286 255,280 Z" fill="#FAF8F3" stroke="#B9B2A0" stroke-width="2"/>
+          <ellipse cx="210" cy="266" rx="58" ry="18" fill="#C9DFF4" stroke="#0F5EA8" stroke-width="1.5"/>
+          <text x="260" y="155" text-anchor="middle" font-size="19" font-weight="700" fill="#8C2205">まだ カレーに なってないのに ごはんに！</text>
+        `;
+      } else if (env.plated) {
+        // 完成カレーライス
+        body += `
+          <ellipse cx="260" cy="268" rx="150" ry="36" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="2.5"/>
+          <path d="M262,226 Q332,226 352,268 Q310,288 256,282 Z" fill="#FFFFFF" stroke="#4A5058" stroke-width="2"/>
+          <path d="M142,268 Q155,236 258,242 Q268,278 254,284 Q175,292 142,268 Z" fill="#8B4513" stroke="#1A1A1A" stroke-width="2"/>
+          <circle cx="195" cy="262" r="9" fill="#E67E22"/>
+          <circle cx="228" cy="268" r="10" fill="#F8D99A"/>
+          <circle cx="176" cy="270" r="7" fill="#5D2E0C"/>
+        `;
+      } else if (env.roux) {
+        body += `
+          <rect x="165" y="185" width="190" height="92" rx="14" fill="#7D8794" stroke="#1A1A1A" stroke-width="3"/>
+          <ellipse cx="260" cy="190" rx="90" ry="18" fill="#8B4513" stroke="#1A1A1A" stroke-width="2"/>
+          <text x="260" y="145" text-anchor="middle" font-size="18" font-weight="700" fill="#8B4513">とろ〜り カレーが できたよ！ あとは もりつけ！</text>
+        `;
+      } else if (env.boiled) {
+        body += `
+          <rect x="165" y="185" width="190" height="92" rx="14" fill="#7D8794" stroke="#1A1A1A" stroke-width="3"/>
+          <ellipse cx="260" cy="190" rx="90" ry="18" fill="#C9DFF4" stroke="#0F5EA8" stroke-width="2"/>
+          <circle cx="225" cy="190" r="8" fill="#E67E22"/>
+          <circle cx="285" cy="192" r="9" fill="#F8D99A"/>
+          <text x="260" y="145" text-anchor="middle" font-size="17" font-weight="700" fill="#0F5EA8">グツグツ にこんで やわらかく なったよ！</text>
+        `;
+      } else if (env.fried) {
+        body += `
+          <rect x="165" y="185" width="190" height="92" rx="14" fill="#7D8794" stroke="#1A1A1A" stroke-width="3"/>
+          <circle cx="225" cy="186" r="10" fill="#E67E22" stroke="#1A1A1A" stroke-width="1.5"/>
+          <circle cx="260" cy="188" r="11" fill="#F8D99A" stroke="#1A1A1A" stroke-width="1.5"/>
+          <circle cx="295" cy="186" r="10" fill="#A0522D" stroke="#1A1A1A" stroke-width="1.5"/>
+          <text x="260" y="145" text-anchor="middle" font-size="17" font-weight="700" fill="#4A5058">ジュージュー いためたよ！</text>
+        `;
+      } else if (env.cut) {
+        body += `
+          <rect x="145" y="232" width="230" height="44" rx="6" fill="#E6C99E" stroke="#1A1A1A" stroke-width="2.5"/>
+          <rect x="175" y="242" width="22" height="22" rx="4" fill="#E67E22" stroke="#1A1A1A" stroke-width="2"/>
+          <rect x="210" y="244" width="22" height="20" rx="4" fill="#E67E22" stroke="#1A1A1A" stroke-width="2"/>
+          <rect x="255" y="242" width="26" height="22" rx="5" fill="#F8D99A" stroke="#1A1A1A" stroke-width="2"/>
+          <rect x="295" y="242" width="26" height="22" rx="5" fill="#F8D99A" stroke="#1A1A1A" stroke-width="2"/>
+          <text x="260" y="175" text-anchor="middle" font-size="17" font-weight="700" fill="#176B3A">やさいを きれいに きったよ！</text>
+        `;
+      } else {
+        body += `<text x="260" y="195" text-anchor="middle" font-size="17" font-weight="700" fill="#4A5058">じゅんび OK！ てじゅんを ならべてみよう</text>`;
+      }
+    }
+
+    // 成功バッジ
+    if (done) {
+      body += `
+        <g transform="translate(355,18)">
+          <rect width="142" height="40" rx="20" fill="#176B3A"/>
+          <text x="71" y="26" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFFFF">🎉 かんせい！</text>
+        </g>
+      `;
+    } else if (fail) {
+      body += `
+        <g transform="translate(355,18)">
+          <rect width="142" height="40" rx="20" fill="#C0330A"/>
+          <text x="71" y="26" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFFFF">💥 しっぱい…</text>
+        </g>
+      `;
+    }
+
+    cookStageSvg.innerHTML = body;
+  }
+
+  // ==================== 初期化 ====================
+  initRecipeSelect();
+  loadRecipe(0);
+  resizeCarCanvas();
+  generateCarProblem();
 })();
 </script>
 </body>
