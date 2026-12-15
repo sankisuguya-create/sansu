@@ -314,6 +314,36 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
 .action-row .btn-main{grid-column:span 2}
 .action-row .btn-del{min-height:64px}
 
+/* ===== スマホ（教師が手元で試す・見せる用。児童の CZ1104 は 1366 幅なのでここに入らない） =====
+   盤と結果は上に止め、操作は めいれい→プログラム→うごかす の順に下へ流す。
+   どこまで下へ送っても、押した結果（盤）が画面に残る。
+   「うごかす」を下に止めると、送る間ずっとプログラムのカードに重なるので止めない。 */
+@media (max-width:899px){
+  body{height:auto;min-height:100dvh;overflow:visible}
+  header{padding:8px 12px}
+  header h1{display:none}
+  .stage-seg{gap:8px}
+  .stage-seg button{padding:0 4px;font-size:16px;white-space:normal;line-height:1.2}
+  .stage-seg .lg{display:none}
+  .stage-name{font-size:18px}
+  .mode-view{display:block;padding:0 12px;overflow:visible}
+  .stage-pane{position:sticky;top:0;z-index:2;background:var(--paper);padding:8px 0;gap:8px}
+  .result-bar{min-height:56px;padding:4px 8px;gap:8px;font-size:16px}
+  .result-bar .mark{width:36px;height:36px;font-size:18px}
+  .item-count{font-size:16px;padding-left:8px;gap:4px}
+  .item-count svg{width:24px;height:24px}
+  .canvas-wrap{flex:none;height:min(36dvh,calc(100vw - 24px));padding:4px}
+  .op-pane{gap:16px;padding-top:8px}
+  .cmd{flex-direction:column;gap:0;font-size:15px;min-height:64px;padding:4px}
+  .loop-row button{font-size:14px;padding:0 4px;white-space:nowrap}
+  .result-bar{font-size:15px}
+  .action-row .btn-del{font-size:16px;padding:0 4px;white-space:nowrap}
+  .prog-sec{flex:none}
+  .prog-box{flex:none;overflow:visible;min-height:208px;padding:8px}
+  .chips{grid-template-columns:repeat(2,1fr)}
+  .chip{font-size:15px}
+  .action-row{padding:8px 0 calc(16px + env(safe-area-inset-bottom))}
+}
 @media (prefers-reduced-motion:reduce){
   *{transition-duration:0s!important;animation-duration:0s!important}
 }
@@ -433,11 +463,11 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
 <header>
   <h1>わくわくプログラミング</h1>
   <div class="stage-seg" id="stageSeg" data-group="stage">
-    <button type="button" data-stage="1" aria-pressed="true">① 1つ 集める</button>
-    <button type="button" data-stage="2" aria-pressed="false">② 3つ 集める</button>
-    <button type="button" data-stage="3" aria-pressed="false">③ くり返す</button>
-    <button type="button" data-stage="4" aria-pressed="false">④ はた</button>
-    <button type="button" data-stage="5" aria-pressed="false">⑤ ほし</button>
+    <button type="button" data-stage="1" aria-pressed="true">①<span class="lg"> </span>1つ<span class="lg"> 集める</span></button>
+    <button type="button" data-stage="2" aria-pressed="false">②<span class="lg"> </span>3つ<span class="lg"> 集める</span></button>
+    <button type="button" data-stage="3" aria-pressed="false">③<span class="lg"> </span>くり返す</button>
+    <button type="button" data-stage="4" aria-pressed="false">④<span class="lg"> </span>はた</button>
+    <button type="button" data-stage="5" aria-pressed="false">⑤<span class="lg"> </span>ほし</button>
   </div>
   <span class="stage-name" id="stageName"></span>
 </header>
@@ -706,11 +736,14 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
     const b = B();
     const W = b.w * C + MG * 2, H = b.h * C + MG * 2;
     board.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    let s = `<rect x="${MG}" y="${MG}" width="${b.w * C}" height="${b.h * C}" fill="#FFFDF8"/>`;
-    s += '<g stroke="#E0DACB" stroke-width="1.5">';
-    for (let i = 1; i < b.w; i++) s += `<line x1="${MG + i * C}" y1="${MG}" x2="${MG + i * C}" y2="${MG + b.h * C}"/>`;
-    for (let i = 1; i < b.h; i++) s += `<line x1="${MG}" y1="${MG + i * C}" x2="${MG + b.w * C}" y2="${MG + i * C}"/>`;
-    s += '</g>';
+    // 道は「ます」のタイルで描く（線の交点ではなく、ますからますへ進むことを見た目で示す。
+    //  方眼の線だけだと座標のめもりに見え、交点の上を進むのか ますの中を進むのか が読めない）
+    let s = `<rect x="${MG}" y="${MG}" width="${b.w * C}" height="${b.h * C}" fill="#FFFFFF"/>`;
+    const isWall = (x, y) => b.walls.some(([wx, wy]) => wx === x && wy === y);
+    for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) {
+      if (isWall(x, y)) continue;
+      s += `<rect x="${px(x) - C / 2 + 3}" y="${py(y) - C / 2 + 3}" width="${C - 6}" height="${C - 6}" rx="8" fill="#ECE8DF" stroke="#CFC8B8" stroke-width="1.5"/>`;
+    }
     // スタートのます
     s += `<rect x="${px(b.start.x) - C / 2 + 3}" y="${py(b.start.y) - C / 2 + 3}" width="${C - 6}" height="${C - 6}" rx="6" fill="#D7E8F8" stroke="#0F5EA8" stroke-width="2" stroke-dasharray="6 4"/>`;
     // たてもの
