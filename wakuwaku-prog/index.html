@@ -342,10 +342,14 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
 .drag-ghost .del-mark svg{width:28px;height:28px}
 .drag-ghost.no-drop{opacity:.5}
 .stack.is-drag .has-cursor:not(.drop-after){box-shadow:none}
+/* 動いている間は、入れる場所の青い線を消す（目立たせている命令と まぎれないように） */
+.stack.is-running .has-cursor{box-shadow:none}
 .drop-after{box-shadow:inset 0 -8px 0 var(--cat-1)}
 /* 入れる場所＝押した物の すぐ下。下の辺に青い太い線（影で描き、大きさを変えない） */
 .has-cursor{box-shadow:inset 0 -8px 0 var(--cat-1)}
-.is-run{outline:4px solid var(--cat-1);outline-offset:-4px;position:relative;z-index:1}
+.is-run{outline:4px solid var(--cat-1);outline-offset:-4px;position:relative;z-index:1;transform:scale(1.03);box-shadow:0 6px 16px rgba(15,94,168,.35);transition:transform .15s,box-shadow .15s}
+/* うごかすの長押し＝はやおくり。長押しで出る メニューを出さない */
+#runBtn{touch-action:none;-webkit-touch-callout:none}
 .is-bad{outline:4px solid var(--ink-alert);outline-offset:-4px;position:relative;z-index:1}
 
 .step-badge{
@@ -749,6 +753,7 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
     token: 0,
     running: false,
     slot: 'own',
+    fast: false,
     b: null                     // いまの ばん（BOARDS に 段階の はたを のせたもの）
   };
   const S = () => STAGES[st.stage];
@@ -1195,26 +1200,42 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
   }, true);
 
   // ---------- 実行 ----------
+  // 速さ：ふつうは ゆっくり（命令が目立つ → 車が動く を1つずつ）。うごかすを長押ししている間だけ はやおくり。
+  // 進み具合を毎フレーム speed() 倍で足すので、動いている途中で押しても はなしても なめらかに変わる
+  const FAST = 5;
+  const T = { look: 550, move: 700, turn: 600, gap: 250, bump: 200 };
+  const speed = () => (st.fast ? FAST : 1);
   function tween(dur, fn, token) {
     return new Promise(resolve => {
       if (reduceMotion() || dur <= 0) { fn(1); setTimeout(resolve, 120); return; }
-      const t0 = performance.now();
+      let t = 0, last = performance.now();
       function f(now) {
         if (token !== st.token) { resolve(); return; }
-        const t = Math.min(1, (now - t0) / dur);
+        t = Math.min(1, t + (now - last) / dur * speed());
+        last = now;
         fn(t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
         if (t < 1) requestAnimationFrame(f); else resolve();
       }
       requestAnimationFrame(f);
     });
   }
-  const wait = ms => new Promise(r => setTimeout(r, reduceMotion() ? 60 : ms));
+  const wait = ms => new Promise(r => {
+    if (reduceMotion()) { setTimeout(r, 60); return; }
+    let t = 0, last = performance.now();
+    (function f(now) {
+      t += (now - last) * speed();
+      last = now;
+      if (t >= ms) r(); else requestAnimationFrame(f);
+    })(last);
+  });
 
   function clearMarks() {
+    stackEl.classList.remove('is-running');
     stackEl.querySelectorAll('.is-run, .is-bad').forEach(el => el.classList.remove('is-run', 'is-bad'));
     stackEl.querySelectorAll('.iter').forEach(el => { el.textContent = ''; });
   }
   function markNode(key, cls) {
+    stackEl.classList.add('is-running');
     stackEl.querySelectorAll('.is-run').forEach(el => el.classList.remove('is-run'));
     const el = stackEl.querySelector(`[data-key="${key}"]`);
     if (!el) return;
@@ -1234,7 +1255,7 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
     p.items.forEach((it, i) => {
       if (!isLoop(it)) { out.push({ c: it, key: `t${i}`, num: num[`t${i}`], loop: -1 }); return; }
       for (let r = 1; r <= it.n; r++) it.body.forEach((c, j) => {
-        out.push({ c, key: `t${i}b${j}`, num: num[`t${i}b${j}`], loop: i, iter: r });
+        out.push({ c, key: `t${i}b${j}`, num: num[`t${i}b${j}`], loop: i, iter: r, first: j === 0 });
       });
     });
     return out;
@@ -1255,11 +1276,18 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
 
     for (const s of list) {
       if (token !== st.token) return;
-      markNode(s.key, 'is-run');
-      if (s.loop >= 0) {
+      // くり返すの1回ごとの はじめに、上の横棒を目立たせて「いま N回め」を出す
+      if (s.loop >= 0 && s.first) {
+        markNode(`t${s.loop}h`, 'is-run');
         const it = $('iter' + s.loop);
         if (it) it.textContent = `いま ${s.iter}回め`;
+        await wait(T.look);
+        if (token !== st.token) return;
       }
+      // 命令が目立つ → 少し待つ → 車が その命令の動きをする
+      markNode(s.key, 'is-run');
+      await wait(T.look);
+      if (token !== st.token) return;
       if (s.c === 'F') {
         const d = ((Math.round(st.car.a / 90) % 4) + 4) % 4;
         const x0 = st.car.x, y0 = st.car.y;
@@ -1267,8 +1295,8 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
         const out = tx < 0 || ty < 0 || tx >= b.w || ty >= b.h;
         const wall = !out && b.walls.some(([wx, wy]) => wx === tx && wy === ty);
         if (out || wall) {
-          await tween(140, k => { st.car.x = x0 + DX[d] * 0.3 * k; st.car.y = y0 + DY[d] * 0.3 * k; placeCar(); }, token);
-          await tween(140, k => { st.car.x = x0 + DX[d] * 0.3 * (1 - k); st.car.y = y0 + DY[d] * 0.3 * (1 - k); placeCar(); }, token);
+          await tween(T.bump, k => { st.car.x = x0 + DX[d] * 0.3 * k; st.car.y = y0 + DY[d] * 0.3 * k; placeCar(); }, token);
+          await tween(T.bump, k => { st.car.x = x0 + DX[d] * 0.3 * (1 - k); st.car.y = y0 + DY[d] * 0.3 * (1 - k); placeCar(); }, token);
           if (token !== st.token) return;
           st.car.x = x0; st.car.y = y0; placeCar();
           drawCrash(out ? x0 + DX[d] * 0.5 : tx, out ? y0 + DY[d] * 0.5 : ty);
@@ -1279,7 +1307,7 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
           return;
         }
         st.trail.push({ x: x0, y: y0 });
-        await tween(260, k => {
+        await tween(T.move, k => {
           st.car.x = x0 + DX[d] * k; st.car.y = y0 + DY[d] * k;
           st.trail[st.trail.length - 1] = { x: st.car.x, y: st.car.y };
           placeCar(); drawTrail();
@@ -1295,11 +1323,11 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
         renderCount();
       } else {
         const a0 = st.car.a, da = s.c === 'R' ? 90 : -90;
-        await tween(220, k => { st.car.a = a0 + da * k; placeCar(); }, token);
+        await tween(T.turn, k => { st.car.a = a0 + da * k; placeCar(); }, token);
         if (token !== st.token) return;
         st.car.a = a0 + da; placeCar();
       }
-      await wait(120);
+      await wait(T.gap);
     }
     if (token !== st.token) return;
     st.running = false;
@@ -1322,7 +1350,36 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
     setResult('ok', '○', `めいれい ${n}こ${best}`);
   }
 
-  runBtn.addEventListener('click', run);
+  // うごかす：タップで ゆっくり。長押し（0.35秒）で その場から はやおくり、はなすと ゆっくりに もどる。
+  // 止まっている時に長押しすると、はやおくりで動き始める。長押しの あとの click では 動かし直さない
+  let holdTimer = 0, held = false, holdId = null;
+  function setFast(on) {
+    st.fast = on;
+    runBtn.classList.toggle('is-fast', on);
+    runBtn.textContent = on ? '▶▶ うごかす' : '▶ うごかす';
+  }
+  runBtn.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    held = false;
+    holdId = e.pointerId;
+    clearTimeout(holdTimer);
+    holdTimer = setTimeout(() => {
+      held = true;
+      setFast(true);
+      if (!st.running) run();
+    }, 350);
+  });
+  const releaseRun = e => {
+    if (e.pointerId !== holdId) return;
+    holdId = null;
+    clearTimeout(holdTimer);
+    if (st.fast) setFast(false);
+    setTimeout(() => { held = false; }, 0);
+  };
+  window.addEventListener('pointerup', releaseRun);
+  window.addEventListener('pointercancel', releaseRun);
+  runBtn.addEventListener('contextmenu', e => e.preventDefault());
+  runBtn.addEventListener('click', () => { if (!held) run(); });
 
   // ---------- 段階 ----------
   function setStage(n) {
