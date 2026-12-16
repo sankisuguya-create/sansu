@@ -19,23 +19,28 @@
   --target:56px;
   --unit:8px;
 
-  /* color-coding 既定トークン */
-  --ink:#1A1A1A;
-  --ink-sub:#616870;
+  /* 色：design リポジトリの見本（ui-patterns）と同じ 明るい灰の地・白い面・細い線。識別の色は color-coding の検証済みトークン */
+  --ink:#1F2937;
+  --ink-sub:#5B6472;
   --ink-alert:#C0330A;
   --cat-1:#0F5EA8;     /* 青：主操作・道のあと・せいかい */
   --cat-2:#C86A00;     /* 橙：アイテム（線・面用） */
-  --cat-3:#6E4310;     /* 茶：くり返すの枠 */
+  --cat-3:#C86A00;     /* 橙：くり返すの枠（Scratch の「制御」と同じ系統。白い字は 19px 太字以上） */
+  --loop:#C86A00;
+  --loop-dark:#A85800; /* くり返すの押した時・白地の上の字（5.2:1） */
   --cat-4:#7A7F86;     /* 灰：たてもの */
   --fill-a:#D7E8F8;    /* 青系淡：右を向く */
   --fill-b:#FBE3B4;    /* 黄系淡：左を向く */
   --solid-on:#0F5EA8;
   --solid-alert:#C0330A;
 
-  --paper:#FAF8F3;
+  --paper:#EEF1F4;
   --card:#FFFFFF;
-  --line:#C9C2B2;
-  --press:#C4DCF4;
+  --line:#D5DBE3;
+  --line-strong:#B9C3CF;
+  --press:#D3E3F6;
+  --shadow-1:0 1px 2px rgba(16,24,40,.08);
+  --shadow-2:0 2px 8px rgba(16,24,40,.08);
   --font:"BIZ UDPGothic","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP","Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
 }
 *{box-sizing:border-box}
@@ -56,9 +61,10 @@ button,select,input{font:inherit;color:inherit}
 /* 受付（operation-feel.md）：押した瞬間の沈みと塗り（<=100ms, transform中心） */
 button{
   cursor:pointer;
-  border:2px solid var(--ink);
+  border:1px solid var(--line-strong);
   background:var(--card);
-  border-radius:10px;
+  border-radius:12px;
+  box-shadow:var(--shadow-1);
   min-width:var(--target);
   min-height:var(--target);
   padding:0 16px;
@@ -78,7 +84,8 @@ button.btn-main{
   color:#FFFFFF;
   font-size:22px;
 }
-button.btn-main:active:not(:disabled){background:#083B6B}
+button.btn-main{box-shadow:0 2px 8px rgba(15,94,168,.28)}
+button.btn-main:active:not(:disabled){background:#0B4C8A}
 
 /* ヘッダー：題名＋段階（授業の流れの順に左→右） */
 header{
@@ -87,9 +94,10 @@ header{
   align-items:center;
   gap:16px;
   padding:8px 16px;
-  border-bottom:2px solid var(--ink);
+  background:var(--card);
+  border-bottom:1px solid var(--line);
 }
-header h1{margin:0;font-size:20px;white-space:nowrap}
+header h1{margin:0;font-size:18px;white-space:nowrap}
 .stage-seg{
   flex:1;
   display:grid;
@@ -97,8 +105,9 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
   gap:8px;
   max-width:960px;
 }
-.stage-seg button{padding:0 8px;font-size:17px;white-space:nowrap}
-.stage-seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-width:3px}
+.stage-seg button{padding:0 8px;font-size:17px;white-space:nowrap;color:var(--ink-sub)}
+.stage-seg button[aria-pressed="true"],
+.slot-seg button[aria-pressed="true"]{background:var(--fill-a);color:var(--cat-1);border:2px solid var(--cat-1);box-shadow:none}
 .stage-seg.is-locked{display:none}
 .stage-name{font-size:20px;font-weight:700;display:none}
 .stage-name.is-shown{display:block}
@@ -121,9 +130,10 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
 .result-bar{
   flex:none;
   min-height:64px;
-  border:2px solid var(--ink);
-  border-radius:12px;
+  border:1px solid var(--line);
+  border-radius:14px;
   background:var(--card);
+  box-shadow:var(--shadow-1);
   padding:8px 16px;
   display:flex;
   align-items:center;
@@ -143,13 +153,12 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
   font-size:22px;
   background:var(--fill-a);
   color:var(--cat-1);
-  border:2px solid var(--cat-1);
 }
 .result-bar .msg{flex:1}
 .result-bar .mark:empty{visibility:hidden}
-.result-bar.ok{background:var(--fill-a);border-color:var(--cat-1);border-width:3px}
+.result-bar.ok{background:var(--fill-a);border:2px solid var(--cat-1)}
 .result-bar.ok .mark{background:var(--solid-on);color:#FFFFFF;border-color:var(--solid-on)}
-.result-bar.ng{border-color:var(--ink-alert);border-width:3px;color:var(--ink-alert)}
+.result-bar.ng{border:2px solid var(--ink-alert);color:var(--ink-alert)}
 .result-bar.ng .mark{background:var(--solid-alert);color:#FFFFFF;border-color:var(--solid-alert)}
 .item-count{
   flex:none;
@@ -157,7 +166,7 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
   align-items:center;
   gap:8px;
   padding-left:12px;
-  border-left:2px solid var(--line);
+  border-left:1px solid var(--line);
   color:var(--ink);
   font-size:20px;
   white-space:nowrap;
@@ -168,8 +177,9 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
   flex:1;
   min-height:0;
   background:var(--card);
-  border:2px solid var(--ink);
-  border-radius:12px;
+  border:1px solid var(--line);
+  border-radius:16px;
+  box-shadow:var(--shadow-1);
   padding:12px;
   display:flex;
   align-items:center;
@@ -194,8 +204,8 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
 }
 .cmd svg{width:24px;height:24px;flex:none}
 .c-fwd{background:var(--card)}
-.c-right{background:var(--fill-a)}
-.c-left{background:var(--fill-b)}
+.c-right{background:var(--fill-a);border-color:#9FC3E6}
+.c-left{background:var(--fill-b);border-color:#E3BE78}
 /* くり返す：ボタンそのものを左右反対の「コ」の形にする（上の横棒・左の たて棒・下の横棒。右は開く） */
 .cmd.c-loop{
   display:flex;
@@ -205,23 +215,25 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
   padding:0;
   border:none;
   background:transparent;
+  box-shadow:none;
   color:#FFFFFF;
+  font-size:19px;
 }
 .cmd.c-loop:active:not(:disabled){background:transparent}
 .cmd.c-loop:active:not(:disabled) .cb-top,
 .cmd.c-loop:active:not(:disabled) .cb-mid,
-.cmd.c-loop:active:not(:disabled) .cb-bot{background:#4E2F0B;border-color:#4E2F0B}
+.cmd.c-loop:active:not(:disabled) .cb-bot{background:var(--loop-dark);border-color:var(--loop-dark)}
 .cb-top{
   display:flex;
   align-items:center;
   gap:8px;
   min-height:56px;
   padding:0 12px;
-  background:var(--cat-3);
-  border-radius:10px 10px 10px 0;
+  background:var(--loop);
+  border-radius:12px 12px 12px 0;
 }
-.cb-mid{height:24px;width:24px;background:var(--cat-3)}
-.cb-bot{height:24px;background:var(--cat-3);border-radius:0 10px 10px 10px}
+.cb-mid{height:24px;width:24px;background:var(--loop)}
+.cb-bot{height:24px;background:var(--loop);border-radius:0 12px 12px 12px}
 .cmd.is-off{visibility:hidden}
 
 /* プログラム：上から下へ積む。命令どうしは すき間なく つなげる（押しても入れる場所が動くだけで、押しまちがえの損が小さい） */
@@ -229,17 +241,17 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
 /* ②だけ：じぶんの／あ／い（指導書の発問「あといのどちらですか」と同じ形で比べる） */
 .slot-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .slot-seg[hidden]{display:none}
-.slot-seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-width:3px}
 .prog-box{
   flex:1;
   min-height:0;
   overflow:auto;
-  border:2px dashed var(--line);
-  border-radius:12px;
+  border:1px solid var(--line);
+  border-radius:16px;
   padding:12px;
   background:var(--card);
+  box-shadow:var(--shadow-1);
 }
-.stack{display:flex;flex-direction:column}
+.stack{display:flex;flex-direction:column;gap:4px}
 /* くり返すは形が違う部品なので、寸法の比較から外す（配置は変えない） */
 .pal-shape{display:contents}
 .node{
@@ -249,43 +261,42 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
   width:100%;
   min-height:56px;
   padding:0 12px;
-  margin-top:-2px;
-  border-radius:8px;
+  border-radius:12px;
   font-size:18px;
   text-align:left;
   white-space:nowrap;
 }
-.stack > .node:first-child{margin-top:0}
-/* margin-top:-2px は余白ではなく、となりの命令と枠線を重ねて1本に見せるため（S の注意は残す） */
 .node svg{width:22px;height:22px;flex:none}
-.node.c-start{background:var(--paper);border-style:dashed;color:var(--ink-sub)}
+.node.c-start{background:#F6F8FA;border-style:dashed;color:var(--ink-sub);box-shadow:none}
 .badge{
   display:inline-flex;
   align-items:center;
   justify-content:center;
-  width:28px;
-  height:28px;
+  width:26px;
+  height:26px;
   border-radius:50%;
-  background:var(--ink);
-  color:var(--paper);
-  font-size:15px;
+  background:#E8ECF1;
+  color:var(--ink-sub);
+  font-size:14px;
+  font-weight:700;
   flex:none;
 }
 /* くり返す：左右反対の「コ」。上の横棒（回数）・左の たて棒・下の横棒（↓中へ／↑外へ）。右は開いていて、間に命令が入る */
-.loop{margin-top:-2px;border-left:20px solid var(--cat-3);border-radius:10px 0 0 10px}
+.loop{border-left:16px solid var(--loop);border-radius:12px 0 0 12px}
 .loop-bar{
   display:flex;
   align-items:center;
   gap:8px;
   min-height:56px;
-  margin-left:-20px;
+  margin-left:-16px;
   padding:0 8px;
-  background:var(--cat-3);
+  background:var(--loop);
   color:#FFFFFF;
+  font-size:19px;
   font-weight:700;
 }
-.loop-top{border-radius:10px 10px 10px 0}
-.loop-bot{border-radius:0 10px 10px 10px}
+.loop-top{border-radius:12px 12px 12px 0}
+.loop-bot{border-radius:0 12px 12px 12px}
 .loop-bar .lp-tap{
   flex:1;
   align-self:stretch;
@@ -295,19 +306,23 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
   padding:0 8px;
   background:transparent;
   border-color:transparent;
+  box-shadow:none;
   color:#FFFFFF;
+  font-size:19px;
   text-align:left;
   white-space:nowrap;
 }
 .loop-bar .lp-tap:active:not(:disabled){background:rgba(255,255,255,.2)}
 .loop-bar .lp-tap svg{width:22px;height:22px;flex:none}
-.loop-bar .lp-btn{background:var(--card);color:var(--ink);padding:0 8px;white-space:nowrap}
+.loop-bar .lp-btn{background:var(--card);color:var(--ink);border-color:transparent;padding:0 8px;white-space:nowrap}
+.loop-bar .lp-btn:disabled{opacity:.45}
 .loop-bar .cnt{min-width:56px;text-align:center;font-size:20px;white-space:nowrap}
-.loop-bar .iter{font-size:16px;white-space:nowrap}
+/* 動いている間は「くり返す」の字を「いま N回め」に入れかえる（幅が足りず − に重なるため。くり返すの形と印は残る） */
+.loop-top:has(.iter:not(:empty)) .lp-label{display:none}
+.loop-bar .iter{font-size:16px;white-space:nowrap;background:var(--card);color:var(--loop-dark);border-radius:999px;padding:2px 12px}
 .loop-bar .iter:empty{display:none}
-.loop-bar .badge{background:#FFFFFF;color:var(--cat-3)}
-.loop-body{display:flex;flex-direction:column;padding:4px 0}
-.loop-body > .node:first-child{margin-top:0}
+.loop-bar .badge{background:#FFFFFF;color:var(--loop-dark)}
+.loop-body{display:flex;flex-direction:column;gap:4px;padding:4px 0 4px 4px}
 .loop-empty{
   min-height:56px;
   display:flex;
@@ -344,13 +359,28 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
 .stack.is-drag .has-cursor:not(.drop-after){box-shadow:none}
 /* 動いている間は、入れる場所の青い線を消す（目立たせている命令と まぎれないように） */
 .stack.is-running .has-cursor{box-shadow:none}
-.drop-after{box-shadow:inset 0 -8px 0 var(--cat-1)}
+.drop-after{box-shadow:inset 0 -6px 0 var(--cat-1)}
 /* 入れる場所＝押した物の すぐ下。下の辺に青い太い線（影で描き、大きさを変えない） */
-.has-cursor{box-shadow:inset 0 -8px 0 var(--cat-1)}
-.is-run{outline:4px solid var(--cat-1);outline-offset:-4px;position:relative;z-index:1;transform:scale(1.03);box-shadow:0 6px 16px rgba(15,94,168,.35);transition:transform .15s,box-shadow .15s}
+.has-cursor{box-shadow:inset 0 -6px 0 var(--cat-1)}
+.is-run{outline:3px solid var(--cat-1);outline-offset:-3px;position:relative;z-index:1;transform:scale(1.03);box-shadow:0 6px 16px rgba(15,94,168,.28);transition:transform .15s,box-shadow .15s}
 /* うごかすの長押し＝はやおくり。長押しで出る メニューを出さない */
 #runBtn{touch-action:none;-webkit-touch-callout:none}
-.is-bad{outline:4px solid var(--ink-alert);outline-offset:-4px;position:relative;z-index:1}
+.is-bad{outline:3px solid var(--ink-alert);outline-offset:-3px;position:relative;z-index:1}
+/* 赤い枠は くり返すの橙と明るさの差だけで分かれるので、× の印を重ねる（color-coding：形の併用） */
+.node.is-bad::after{
+  content:"×";
+  margin-left:auto;
+  width:32px;
+  height:32px;
+  border-radius:50%;
+  background:var(--ink-alert);
+  color:#FFFFFF;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:20px;
+  flex:none;
+}
 
 .step-badge{
   display:inline-flex;
@@ -395,7 +425,8 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
   header{padding:8px 12px}
   header h1{display:none}
   .stage-seg{gap:8px}
-  .stage-seg button{padding:0 4px;font-size:16px;white-space:normal;line-height:1.2}
+  /* 4つの段を幅に入れる。改行は「①」の後ろの空白だけで起こす（語の途中で切らない） */
+  .stage-seg button{padding:0 4px;font-size:15px;white-space:normal;word-break:keep-all;line-height:1.25}
   .stage-seg .lg{display:none}
   .stage-name{font-size:18px}
   .mode-view,.mode-view.car-view{display:flex;flex-direction:column;padding:0 12px;gap:16px;overflow:visible}
@@ -506,8 +537,8 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
 .prog-card{
   min-height:56px;
   padding:8px 12px;
-  border:2px solid var(--ink);
-  border-radius:10px;
+  border:1px solid var(--line-strong);
+  border-radius:12px;
   background:var(--fill-a);
   display:flex;
   align-items:center;
@@ -684,7 +715,7 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
 
   const ITEM_SVG = {
     coin: '<circle r="17" fill="#FBE3B4" stroke="#C86A00" stroke-width="3"/><circle r="10" fill="none" stroke="#C86A00" stroke-width="2"/>',
-    flag: '<ellipse cx="-6" cy="18" rx="10" ry="3.5" fill="#7A7F86"/><line x1="-6" y1="18" x2="-6" y2="-19" stroke="#1A1A1A" stroke-width="3.5" stroke-linecap="round"/><path d="M-5,-19 L17,-10 L-5,-1 Z" fill="#0F5EA8" stroke="#1A1A1A" stroke-width="1.8" stroke-linejoin="round"/>',
+    flag: '<ellipse cx="-6" cy="18" rx="10" ry="3.5" fill="#C5CDD7"/><line x1="-6" y1="18" x2="-6" y2="-19" stroke="#374151" stroke-width="3.5" stroke-linecap="round"/><path d="M-5,-19 L17,-10 L-5,-1 Z" fill="#0F5EA8" stroke="#0A3F73" stroke-width="1.5" stroke-linejoin="round"/>',
     star: '<path d="M0,-20 L5.9,-8.1 L19,-6.2 L9.5,3.1 L11.8,16.2 L0,10 L-11.8,16.2 L-9.5,3.1 L-19,-6.2 L-5.9,-8.1 Z" fill="#FBE3B4" stroke="#C86A00" stroke-width="3" stroke-linejoin="round"/>'
   };
 
@@ -795,24 +826,24 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
     board.setAttribute('viewBox', `0 0 ${W} ${H}`);
     // 道は「ます」のタイルで描く（線の交点ではなく、ますからますへ進むことを見た目で示す。
     //  方眼の線だけだと座標のめもりに見え、交点の上を進むのか ますの中を進むのか が読めない）
-    let s = `<rect x="${MG}" y="${MG}" width="${b.w * C}" height="${b.h * C}" fill="#FFFFFF"/>`;
+    let s = `<rect x="${MG}" y="${MG}" width="${b.w * C}" height="${b.h * C}" rx="6" fill="#FFFFFF"/>`;
     const isWall = (x, y) => b.walls.some(([wx, wy]) => wx === x && wy === y);
     for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) {
       if (isWall(x, y)) continue;
-      s += `<rect x="${px(x) - C / 2 + 3}" y="${py(y) - C / 2 + 3}" width="${C - 6}" height="${C - 6}" rx="8" fill="#ECE8DF" stroke="#CFC8B8" stroke-width="1.5"/>`;
+      s += `<rect x="${px(x) - C / 2 + 3}" y="${py(y) - C / 2 + 3}" width="${C - 6}" height="${C - 6}" rx="10" fill="#EEF1F4"/>`;
     }
     // スタートのます
-    s += `<rect x="${px(b.start.x) - C / 2 + 3}" y="${py(b.start.y) - C / 2 + 3}" width="${C - 6}" height="${C - 6}" rx="6" fill="#D7E8F8" stroke="#0F5EA8" stroke-width="2" stroke-dasharray="6 4"/>`;
+    s += `<rect x="${px(b.start.x) - C / 2 + 3}" y="${py(b.start.y) - C / 2 + 3}" width="${C - 6}" height="${C - 6}" rx="10" fill="#D7E8F8" stroke="#0F5EA8" stroke-width="2" stroke-dasharray="6 4"/>`;
     // たてもの
     b.walls.forEach(([x, y]) => {
       const l = px(x) - C / 2 + 4, t = py(y) - C / 2 + 4, w = C - 8;
-      s += `<g><rect x="${l}" y="${t}" width="${w}" height="${w}" rx="4" fill="#7A7F86" stroke="#1A1A1A" stroke-width="2"/>`;
+      s += `<g><rect x="${l}" y="${t}" width="${w}" height="${w}" rx="10" fill="#7C8796"/>`;
       [[12, 12], [32, 12], [12, 32], [32, 32]].forEach(([dx, dy]) => {
-        s += `<rect x="${l + dx}" y="${t + dy}" width="12" height="12" fill="#D7E8F8"/>`;
+        s += `<rect x="${l + dx}" y="${t + dy}" width="12" height="12" rx="2" fill="#E6EDF5"/>`;
       });
       s += '</g>';
     });
-    s += `<rect x="${MG}" y="${MG}" width="${b.w * C}" height="${b.h * C}" fill="none" stroke="#1A1A1A" stroke-width="3"/>`;
+    s += `<rect x="${MG}" y="${MG}" width="${b.w * C}" height="${b.h * C}" fill="none" stroke="#B9C3CF" stroke-width="2"/>`;
     board.innerHTML = s;
 
     trailEl = document.createElementNS(NS, 'polyline');
@@ -838,12 +869,12 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
 
     carG = document.createElementNS(NS, 'g');
     carG.innerHTML = `
-      <rect x="-21" y="-19" width="7" height="13" rx="2" fill="#1A1A1A"/>
-      <rect x="14" y="-19" width="7" height="13" rx="2" fill="#1A1A1A"/>
-      <rect x="-21" y="7" width="7" height="13" rx="2" fill="#1A1A1A"/>
-      <rect x="14" y="7" width="7" height="13" rx="2" fill="#1A1A1A"/>
-      <rect x="-16" y="-25" width="32" height="49" rx="9" fill="#0F5EA8" stroke="#1A1A1A" stroke-width="2.5"/>
-      <rect x="-11" y="-18" width="22" height="9" rx="3" fill="#D7E8F8" stroke="#1A1A1A" stroke-width="1.5"/>
+      <rect x="-21" y="-19" width="7" height="13" rx="3" fill="#1F2937"/>
+      <rect x="14" y="-19" width="7" height="13" rx="3" fill="#1F2937"/>
+      <rect x="-21" y="7" width="7" height="13" rx="3" fill="#1F2937"/>
+      <rect x="14" y="7" width="7" height="13" rx="3" fill="#1F2937"/>
+      <rect x="-16" y="-25" width="32" height="49" rx="10" fill="#0F5EA8" stroke="#0A3F73" stroke-width="2"/>
+      <rect x="-11" y="-18" width="22" height="9" rx="3" fill="#D7E8F8"/>
       <path d="M0,-3 L9,12 H-9 Z" fill="#FFFFFF"/>`;
     board.appendChild(carG);
   }
