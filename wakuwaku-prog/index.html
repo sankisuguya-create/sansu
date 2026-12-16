@@ -19,28 +19,28 @@
   --target:56px;
   --unit:8px;
 
-  /* 色：design リポジトリの見本（ui-patterns）と同じ 明るい灰の地・白い面・細い線。識別の色は color-coding の検証済みトークン */
-  --ink:#1F2937;
-  --ink-sub:#5B6472;
+  /* 色：あたたかい紙の地・黒い字・茶のくり返す（color-coding 既定トークン）。線は細く、影は弱く */
+  --ink:#1A1A1A;
+  --ink-sub:#616870;
   --ink-alert:#C0330A;
   --cat-1:#0F5EA8;     /* 青：主操作・道のあと・せいかい */
   --cat-2:#C86A00;     /* 橙：アイテム（線・面用） */
-  --cat-3:#C86A00;     /* 橙：くり返すの枠（Scratch の「制御」と同じ系統。白い字は 19px 太字以上） */
-  --loop:#C86A00;
-  --loop-dark:#A85800; /* くり返すの押した時・白地の上の字（5.2:1） */
+  --cat-3:#6E4310;     /* 茶：くり返すの枠（白い字 8.5:1） */
+  --loop:#6E4310;
+  --loop-dark:#4E2F0B; /* くり返すの押した時・白地の上の字 */
   --cat-4:#7A7F86;     /* 灰：たてもの */
   --fill-a:#D7E8F8;    /* 青系淡：右を向く */
   --fill-b:#FBE3B4;    /* 黄系淡：左を向く */
   --solid-on:#0F5EA8;
   --solid-alert:#C0330A;
 
-  --paper:#EEF1F4;
+  --paper:#FAF8F3;
   --card:#FFFFFF;
-  --line:#D5DBE3;
-  --line-strong:#B9C3CF;
-  --press:#D3E3F6;
-  --shadow-1:0 1px 2px rgba(16,24,40,.08);
-  --shadow-2:0 2px 8px rgba(16,24,40,.08);
+  --line:#DDD6C8;
+  --line-strong:#B9B09E;
+  --press:#C4DCF4;
+  --shadow-1:0 1px 2px rgba(60,48,24,.10);
+  --shadow-2:0 2px 8px rgba(60,48,24,.10);
   --font:"BIZ UDPGothic","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP","Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
 }
 *{box-sizing:border-box}
@@ -94,8 +94,7 @@ header{
   align-items:center;
   gap:16px;
   padding:8px 16px;
-  background:var(--card);
-  border-bottom:1px solid var(--line);
+  border-bottom:1px solid var(--ink);
 }
 header h1{margin:0;font-size:18px;white-space:nowrap}
 .stage-seg{
@@ -105,9 +104,9 @@ header h1{margin:0;font-size:18px;white-space:nowrap}
   gap:8px;
   max-width:960px;
 }
-.stage-seg button{padding:0 8px;font-size:17px;white-space:nowrap;color:var(--ink-sub)}
+.stage-seg button{padding:0 8px;font-size:17px;white-space:nowrap}
 .stage-seg button[aria-pressed="true"],
-.slot-seg button[aria-pressed="true"]{background:var(--fill-a);color:var(--cat-1);border:2px solid var(--cat-1);box-shadow:none}
+.slot-seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border:2px solid var(--ink);box-shadow:none}
 .stage-seg.is-locked{display:none}
 .stage-name{font-size:20px;font-weight:700;display:none}
 .stage-name.is-shown{display:block}
@@ -217,7 +216,6 @@ header h1{margin:0;font-size:18px;white-space:nowrap}
   background:transparent;
   box-shadow:none;
   color:#FFFFFF;
-  font-size:19px;
 }
 .cmd.c-loop:active:not(:disabled){background:transparent}
 .cmd.c-loop:active:not(:disabled) .cb-top,
@@ -267,7 +265,7 @@ header h1{margin:0;font-size:18px;white-space:nowrap}
   white-space:nowrap;
 }
 .node svg{width:22px;height:22px;flex:none}
-.node.c-start{background:#F6F8FA;border-style:dashed;color:var(--ink-sub);box-shadow:none}
+.node.c-start{background:var(--paper);border-style:dashed;color:var(--ink-sub);box-shadow:none}
 .badge{
   display:inline-flex;
   align-items:center;
@@ -275,8 +273,8 @@ header h1{margin:0;font-size:18px;white-space:nowrap}
   width:26px;
   height:26px;
   border-radius:50%;
-  background:#E8ECF1;
-  color:var(--ink-sub);
+  background:var(--ink);
+  color:var(--paper);
   font-size:14px;
   font-weight:700;
   flex:none;
@@ -292,7 +290,6 @@ header h1{margin:0;font-size:18px;white-space:nowrap}
   padding:0 8px;
   background:var(--loop);
   color:#FFFFFF;
-  font-size:19px;
   font-weight:700;
 }
 .loop-top{border-radius:12px 12px 12px 0}
@@ -308,7 +305,6 @@ header h1{margin:0;font-size:18px;white-space:nowrap}
   border-color:transparent;
   box-shadow:none;
   color:#FFFFFF;
-  font-size:19px;
   text-align:left;
   white-space:nowrap;
 }
@@ -366,7 +362,7 @@ header h1{margin:0;font-size:18px;white-space:nowrap}
 /* うごかすの長押し＝はやおくり。長押しで出る メニューを出さない */
 #runBtn{touch-action:none;-webkit-touch-callout:none}
 .is-bad{outline:3px solid var(--ink-alert);outline-offset:-3px;position:relative;z-index:1}
-/* 赤い枠は くり返すの橙と明るさの差だけで分かれるので、× の印を重ねる（color-coding：形の併用） */
+/* ぶつかった命令は赤い枠に × の印を重ねる（色だけに頼らない。color-coding：形の併用） */
 .node.is-bad::after{
   content:"×";
   margin-left:auto;
@@ -715,7 +711,7 @@ header h1{margin:0;font-size:18px;white-space:nowrap}
 
   const ITEM_SVG = {
     coin: '<circle r="17" fill="#FBE3B4" stroke="#C86A00" stroke-width="3"/><circle r="10" fill="none" stroke="#C86A00" stroke-width="2"/>',
-    flag: '<ellipse cx="-6" cy="18" rx="10" ry="3.5" fill="#C5CDD7"/><line x1="-6" y1="18" x2="-6" y2="-19" stroke="#374151" stroke-width="3.5" stroke-linecap="round"/><path d="M-5,-19 L17,-10 L-5,-1 Z" fill="#0F5EA8" stroke="#0A3F73" stroke-width="1.5" stroke-linejoin="round"/>',
+    flag: '<ellipse cx="-6" cy="18" rx="10" ry="3.5" fill="#7A7F86"/><line x1="-6" y1="18" x2="-6" y2="-19" stroke="#1A1A1A" stroke-width="3.5" stroke-linecap="round"/><path d="M-5,-19 L17,-10 L-5,-1 Z" fill="#0F5EA8" stroke="#1A1A1A" stroke-width="1.8" stroke-linejoin="round"/>',
     star: '<path d="M0,-20 L5.9,-8.1 L19,-6.2 L9.5,3.1 L11.8,16.2 L0,10 L-11.8,16.2 L-9.5,3.1 L-19,-6.2 L-5.9,-8.1 Z" fill="#FBE3B4" stroke="#C86A00" stroke-width="3" stroke-linejoin="round"/>'
   };
 
@@ -830,20 +826,20 @@ header h1{margin:0;font-size:18px;white-space:nowrap}
     const isWall = (x, y) => b.walls.some(([wx, wy]) => wx === x && wy === y);
     for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) {
       if (isWall(x, y)) continue;
-      s += `<rect x="${px(x) - C / 2 + 3}" y="${py(y) - C / 2 + 3}" width="${C - 6}" height="${C - 6}" rx="10" fill="#EEF1F4"/>`;
+      s += `<rect x="${px(x) - C / 2 + 3}" y="${py(y) - C / 2 + 3}" width="${C - 6}" height="${C - 6}" rx="10" fill="#ECE8DF" stroke="#CFC8B8" stroke-width="1.5"/>`;
     }
     // スタートのます
     s += `<rect x="${px(b.start.x) - C / 2 + 3}" y="${py(b.start.y) - C / 2 + 3}" width="${C - 6}" height="${C - 6}" rx="10" fill="#D7E8F8" stroke="#0F5EA8" stroke-width="2" stroke-dasharray="6 4"/>`;
     // たてもの
     b.walls.forEach(([x, y]) => {
       const l = px(x) - C / 2 + 4, t = py(y) - C / 2 + 4, w = C - 8;
-      s += `<g><rect x="${l}" y="${t}" width="${w}" height="${w}" rx="10" fill="#7C8796"/>`;
+      s += `<g><rect x="${l}" y="${t}" width="${w}" height="${w}" rx="8" fill="#7A7F86" stroke="#1A1A1A" stroke-width="1.5"/>`;
       [[12, 12], [32, 12], [12, 32], [32, 32]].forEach(([dx, dy]) => {
-        s += `<rect x="${l + dx}" y="${t + dy}" width="12" height="12" rx="2" fill="#E6EDF5"/>`;
+        s += `<rect x="${l + dx}" y="${t + dy}" width="12" height="12" rx="2" fill="#D7E8F8"/>`;
       });
       s += '</g>';
     });
-    s += `<rect x="${MG}" y="${MG}" width="${b.w * C}" height="${b.h * C}" fill="none" stroke="#B9C3CF" stroke-width="2"/>`;
+    s += `<rect x="${MG}" y="${MG}" width="${b.w * C}" height="${b.h * C}" fill="none" stroke="#1A1A1A" stroke-width="2"/>`;
     board.innerHTML = s;
 
     trailEl = document.createElementNS(NS, 'polyline');
@@ -869,12 +865,12 @@ header h1{margin:0;font-size:18px;white-space:nowrap}
 
     carG = document.createElementNS(NS, 'g');
     carG.innerHTML = `
-      <rect x="-21" y="-19" width="7" height="13" rx="3" fill="#1F2937"/>
-      <rect x="14" y="-19" width="7" height="13" rx="3" fill="#1F2937"/>
-      <rect x="-21" y="7" width="7" height="13" rx="3" fill="#1F2937"/>
-      <rect x="14" y="7" width="7" height="13" rx="3" fill="#1F2937"/>
-      <rect x="-16" y="-25" width="32" height="49" rx="10" fill="#0F5EA8" stroke="#0A3F73" stroke-width="2"/>
-      <rect x="-11" y="-18" width="22" height="9" rx="3" fill="#D7E8F8"/>
+      <rect x="-21" y="-19" width="7" height="13" rx="3" fill="#1A1A1A"/>
+      <rect x="14" y="-19" width="7" height="13" rx="3" fill="#1A1A1A"/>
+      <rect x="-21" y="7" width="7" height="13" rx="3" fill="#1A1A1A"/>
+      <rect x="14" y="7" width="7" height="13" rx="3" fill="#1A1A1A"/>
+      <rect x="-16" y="-25" width="32" height="49" rx="10" fill="#0F5EA8" stroke="#1A1A1A" stroke-width="2"/>
+      <rect x="-11" y="-18" width="22" height="9" rx="3" fill="#D7E8F8" stroke="#1A1A1A" stroke-width="1.5"/>
       <path d="M0,-3 L9,12 H-9 Z" fill="#FFFFFF"/>`;
     board.appendChild(carG);
   }
