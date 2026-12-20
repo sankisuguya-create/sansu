@@ -591,7 +591,7 @@ body.wk-wait main{visibility:hidden}
 
 <!-- ==================== くるま（前に1進む・右を向く・左を向く・くり返す） ==================== -->
 <main id="viewCar" class="mode-view car-view">
-  <section class="pal" aria-label="めいれい">
+  <section class="pal" aria-label="てじゅん">
     <div class="cmd-col" id="palette" data-group="cmd">
       <button type="button" class="cmd c-fwd" data-cmd="F" data-flow="1"></button>
       <button type="button" class="cmd c-right" data-cmd="R"></button>
@@ -1385,7 +1385,7 @@ body.wk-wait main{visibility:hidden}
     finish();
   }
 
-  // 点数は付けない。命令の数だけを出し、いちばん少ない数で できた時だけ ことばを そえる
+  // 点数は付けない。手順（命令）の数だけを出し、いちばん少ない数で できた時だけ ことばを そえる
   function finish() {
     const p = P(), s = S(), b = B();
     const got = st.got.filter(Boolean).length;
@@ -1397,7 +1397,7 @@ body.wk-wait main{visibility:hidden}
     playOk();
     const n = nodeCount(p);
     const best = !useSlot() && n <= s.min ? BEST_HTML : '';
-    setResult('ok', '○', `めいれい ${n}こ${best}`);
+    setResult('ok', '○', `<ruby>手順<rt>てじゅん</rt></ruby> ${n}こ${best}`);
   }
 
   // うごかす：タップで ゆっくり。長押し（0.35秒）で その場から はやおくり、はなすと ゆっくりに もどる。
