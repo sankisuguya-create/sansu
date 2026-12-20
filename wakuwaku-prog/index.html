@@ -461,8 +461,43 @@ body.wk-wait main{visibility:hidden}
   .loop-bar .lp-label{display:none}
   .loop-bar .lp-tap{padding:0 4px}
   .action-row .btn-del{font-size:16px;padding:0 4px;white-space:nowrap}
+  .clear-btn{width:112px;font-size:15px}
+  .win{padding:12px}
+  .win-done{font-size:28px}
   .action-row{padding:0 0 calc(16px + env(safe-area-inset-bottom))}
 }
+/* 手順の いちばん上：スタート と すべて けす（消した後は同じ所が もどす。次に手順を変えるまで） */
+.start-row{display:flex;gap:8px;align-items:stretch}
+.start-row .c-start{flex:1;min-width:0}
+.clear-btn{flex:none;width:136px;font-size:16px;padding:0 8px;white-space:nowrap}
+
+/* 達成の窓：はたを全部とった後の1回だけ（learning-motivation.md M4）。
+   手順の欄が まん中へ動き → 手順を1つずつ大きく光らせて数え → 「手順Nこで達成！」。窓の外を押すと とじる。
+   動かすのは transform と opacity だけで、1つの動きは0.5秒以内（ui-layout M。キラキラは時間をずらして出す）。動きを減らす設定では動かさず、数え終わった形を出す（M8） */
+.win-back{position:fixed;inset:0;z-index:60;background:rgba(26,26,26,.38);opacity:0;transition:opacity .3s}
+.win-back.is-on{opacity:1}
+.win{position:fixed;z-index:61;display:flex;flex-direction:column;gap:8px;padding:16px;
+  background:var(--card);border:1px solid var(--line-strong);border-radius:16px;box-shadow:0 16px 48px rgba(0,0,0,.3);
+  transform-origin:0 0;overflow:hidden}
+.win.is-done{animation:win-wobble .5s ease-in-out;transform-origin:50% 50%}
+.win-head{min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
+.win-cnt{font-size:24px;font-weight:700}
+.win-cnt rt,.win-done rt{font-size:11px}
+.win-n{display:inline-block;min-width:1.4em;font-size:52px;line-height:1;color:var(--cat-1);text-align:center}
+.win-n.pop{animation:n-pop .28s ease-out}
+.win-done{font-size:34px;font-weight:700;color:var(--cat-1);animation:txt-pop .45s ease-out}
+.win .best{font-size:18px}
+.win-list{flex:1;min-height:0;overflow:auto;padding:8px}
+.win-list .clear-btn,.win-list .loop-after{display:none}
+.cnt-on{position:relative;z-index:2;transform:scale(1.07);box-shadow:0 0 0 4px #F5B800,0 0 24px 6px rgba(245,184,0,.75)!important;transition:transform .12s}
+.cnt-done{box-shadow:0 0 0 3px #F5B800!important}
+.spark{position:fixed;z-index:62;pointer-events:none;color:#F5B800;text-shadow:0 0 6px rgba(245,184,0,.9);
+  line-height:1;opacity:0;animation:spark .5s ease-out forwards}
+@keyframes win-wobble{0%{transform:rotate(0)}20%{transform:rotate(-2deg)}40%{transform:rotate(2deg)}60%{transform:rotate(-1.2deg)}80%{transform:rotate(.8deg)}100%{transform:rotate(0)}}
+@keyframes n-pop{0%{transform:scale(1.7)}100%{transform:scale(1)}}
+@keyframes txt-pop{0%{transform:scale(.6) rotate(-4deg)}45%{transform:scale(1.15) rotate(3deg)}75%{transform:scale(.96) rotate(-1deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes spark{0%{opacity:0;transform:scale(.2) rotate(0)}35%{opacity:1;transform:scale(1.2) rotate(80deg)}100%{opacity:0;transform:translateY(-14px) scale(.4) rotate(180deg)}}
+
 @media (prefers-reduced-motion:reduce){
   *{transition-duration:0s!important;animation-duration:0s!important}
 }
@@ -759,7 +794,7 @@ body.wk-wait main{visibility:hidden}
     4: { name: '④ ちょうせん', board: 'C', item: 'flag', items: [[2, 2], [4, 4], [6, 6]], need: 3, loop: true, min: 5 }
   };
   const MAX_NODES = 24;
-  const BEST_HTML = '<span class="best">1<ruby>番<rt>ばん</rt></ruby><ruby>少<rt>すく</rt></ruby>ない<ruby>指<rt>し</rt></ruby><ruby>示<rt>じ</rt></ruby>で<ruby>達成<rt>たっせい</rt></ruby>！</span>';
+  const BEST_HTML = '<span class="best">1<ruby>番<rt>ばん</rt></ruby><ruby>少<rt>すく</rt></ruby>ない<ruby>手順<rt>てじゅん</rt></ruby>で<ruby>達成<rt>たっせい</rt></ruby>！</span>';
   // 一般的なループの印（Material Icons「repeat」と同じ形。Apache License 2.0）
   ICON.LOOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z" fill="currentColor"/></svg>';
   LABEL.LOOP = 'くり返す';
@@ -949,7 +984,9 @@ body.wk-wait main{visibility:hidden}
     const cmdNode = (c, key, loop, pos) =>
       `<button type="button" class="node ${CLS[c]}${hc(key)}" data-key="${key}" data-act="cur" data-loop="${loop}" data-pos="${pos}">` +
       `<span class="badge">${num[key]}</span>${ICON[c]}<span>${LABEL[c]}</span></button>`;
-    let h = `<button type="button" class="node c-start${hc('S')}" data-key="S" data-act="cur" data-loop="-1" data-pos="0">スタート</button>`;
+    const undoOn = !!undo && undo.p === p;
+    let h = `<div class="start-row"><button type="button" class="node c-start${hc('S')}" data-tier="main" data-key="S" data-act="cur" data-loop="-1" data-pos="0">スタート</button>` +
+      `<button type="button" class="clear-btn" data-act="clear" data-tier="std" ${undoOn || p.items.length ? '' : 'disabled'}>${undoOn ? '↶ もどす' : 'すべて けす'}</button></div>`;
     p.items.forEach((it, i) => {
       if (!isLoop(it)) { h += cmdNode(it, `t${i}`, -1, i + 1); return; }
       h += `<div class="loop" data-i="${i}">` +
@@ -973,7 +1010,10 @@ body.wk-wait main{visibility:hidden}
   }
 
   // ---------- 入力（実行中でも受け付ける。受けたら実行をやめて はじめにもどす） ----------
-  function edited() {
+  // すべて けす の後の「もどす」は、次に手順を変えるまで（keepUndo の時だけ残す）
+  let undo = null;
+  function edited(keepUndo) {
+    if (!keepUndo) undo = null;
     resetRun();
     renderProgram();
     setResult('', '', '');
@@ -1007,6 +1047,7 @@ body.wk-wait main{visibility:hidden}
     const btn = e.target.closest('button[data-act]');
     if (!btn || btn.disabled) return;
     const p = P(), act = btn.dataset.act;
+    if (act === 'clear') { clearAll(); return; }
     if (act === 'cur') {
       p.cur = { loop: Number(btn.dataset.loop), pos: Number(btn.dataset.pos) };
     } else {
@@ -1017,6 +1058,25 @@ body.wk-wait main{visibility:hidden}
     playTap(1);
     edited();
   });
+
+  // すべて けす ⇄ もどす（児童の画面に もどせない操作を置かない：child-teacher-split.md §3）
+  function clearAll() {
+    const p = P();
+    if (undo && undo.p === p) {
+      p.items = undo.items;
+      p.cur = undo.cur;
+      undo = null;
+      playTap(1);
+      edited();
+      return;
+    }
+    if (!p.items.length) return;
+    undo = { p, items: p.items, cur: p.cur };
+    p.items = [];
+    p.cur = { loop: -1, pos: 0 };
+    playTap(0);
+    edited(true);
+  }
 
   // 青い線の すぐ上の1つを けす。くり返すを けす時は、中の命令を外に残して「コ」だけを はずす
   delBtn.addEventListener('click', () => {
@@ -1398,7 +1458,121 @@ body.wk-wait main{visibility:hidden}
     const n = nodeCount(p);
     const best = !useSlot() && n <= s.min ? BEST_HTML : '';
     setResult('ok', '○', `<ruby>手順<rt>てじゅん</rt></ruby> ${n}こ${best}`);
+    openWin(n, best);
   }
+
+  // ---------- 達成の窓 ----------
+  let win = null;
+  const TEJUN = '<ruby>手順<rt>てじゅん</rt></ruby>';
+  function flipFrom(f, r) {
+    return `translate(${r.left - f.left}px,${r.top - f.top}px) scale(${r.width / f.width},${r.height / f.height})`;
+  }
+  function openWin(n, best) {
+    closeWin(true);
+    const still = reduceMotion();
+    const back = document.createElement('div');
+    back.className = 'win-back';
+    const box = document.createElement('div');
+    box.className = 'win';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-label', 'たっせい');
+    box.innerHTML = `<div class="win-head"><span class="win-cnt">${TEJUN} <b class="win-n">0</b> こ</span></div><div class="win-list stack" inert></div>`;
+    const list = box.querySelector('.win-list');
+    list.innerHTML = stackEl.innerHTML;
+    list.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
+    list.querySelectorAll('.has-cursor, .is-run, .is-bad, .drop-after').forEach(x => x.classList.remove('has-cursor', 'is-run', 'is-bad', 'drop-after'));
+    list.querySelectorAll('.iter').forEach(x => { x.textContent = ''; });
+    // 大きさと位置：手順の欄と同じ幅（画面に入る分まで）で、まん中に置く
+    const r = progBox.getBoundingClientRect();
+    box.style.visibility = 'hidden';
+    box.style.width = Math.min(Math.max(r.width, 320), innerWidth - 32) + 'px';
+    box.style.maxHeight = (innerHeight - 48) + 'px';
+    document.body.append(back, box);
+    const f0 = box.getBoundingClientRect();
+    box.style.left = Math.round((innerWidth - f0.width) / 2) + 'px';
+    box.style.top = Math.round((innerHeight - f0.height) / 2) + 'px';
+    const f = box.getBoundingClientRect();
+    box.style.visibility = '';
+    progBox.style.visibility = 'hidden';
+    const w = { back, box, f, timer: 0 };
+    win = w;
+    back.addEventListener('click', () => closeWin());
+    const hosts = [...list.querySelectorAll('.badge')].map(b => b.closest('.node, .loop-top')).filter(Boolean);
+    const nEl = box.querySelector('.win-n');
+    const done = () => {
+      if (win !== w) return;
+      box.querySelector('.win-head').innerHTML =
+        `<span class="win-done">${TEJUN}${n}こで<ruby>達成<rt>たっせい</rt></ruby>！</span>${best}`;
+      if (still) return;
+      box.style.transition = '';
+      box.classList.add('is-done');
+      sparkles(box);
+    };
+    if (still) {
+      back.classList.add('is-on');
+      hosts.forEach(h => h.classList.add('cnt-done'));
+      done();
+      return;
+    }
+    // 手順の欄の場所から まん中へ（0.4秒）
+    box.style.transform = flipFrom(f, r);
+    box.getBoundingClientRect();
+    box.style.transition = 'transform .4s cubic-bezier(.2,.8,.2,1)';
+    box.style.transform = 'none';
+    back.classList.add('is-on');
+    // 1つずつ 大きく光らせて数える（全部で2.4秒前後。1つあたり 0.16〜0.38秒）
+    const per = Math.max(160, Math.min(380, 2400 / Math.max(1, hosts.length)));
+    let i = 0;
+    const step = () => {
+      if (win !== w) return;
+      if (i > 0) { hosts[i - 1].classList.remove('cnt-on'); hosts[i - 1].classList.add('cnt-done'); }
+      if (i >= hosts.length) { w.timer = setTimeout(done, 200); return; }
+      const h = hosts[i++];
+      h.classList.add('cnt-on');
+      const lr = list.getBoundingClientRect(), hr = h.getBoundingClientRect();
+      if (hr.bottom > lr.bottom) list.scrollTop += hr.bottom - lr.bottom + 12;
+      else if (hr.top < lr.top) list.scrollTop -= lr.top - hr.top + 12;
+      nEl.textContent = i;
+      nEl.classList.remove('pop');
+      void nEl.offsetWidth;
+      nEl.classList.add('pop');
+      w.timer = setTimeout(step, per);
+    };
+    w.timer = setTimeout(step, 450);
+  }
+  function sparkles(box) {
+    const r = box.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    for (let k = 0; k < 14; k++) {
+      const a = (k / 14) * Math.PI * 2;
+      const sp = document.createElement('span');
+      sp.className = 'spark';
+      sp.textContent = '✦';
+      const x = cx + Math.cos(a) * (r.width / 2 + 8 + Math.random() * 28);
+      const y = cy + Math.sin(a) * (r.height / 2 + 8 + Math.random() * 20);
+      sp.style.left = Math.min(Math.max(x, 8), innerWidth - 40) + 'px';
+      sp.style.top = Math.min(Math.max(y, 8), innerHeight - 40) + 'px';
+      sp.style.fontSize = (18 + Math.floor(Math.random() * 18)) + 'px';
+      sp.style.animationDelay = Math.floor(Math.random() * 350) + 'ms';
+      document.body.appendChild(sp);
+      setTimeout(() => sp.remove(), 1000);
+    }
+  }
+  function closeWin(now) {
+    if (!win) return;
+    const w = win;
+    win = null;
+    clearTimeout(w.timer);
+    const gone = () => { w.back.remove(); w.box.remove(); progBox.style.visibility = ''; };
+    if (now || reduceMotion()) { gone(); return; }
+    // まん中から 手順の欄へ もどる（0.25秒）
+    w.box.classList.remove('is-done');
+    w.box.style.transition = 'transform .25s ease-in, opacity .25s';
+    w.box.style.transform = flipFrom(w.f, progBox.getBoundingClientRect());
+    w.box.style.opacity = '0';
+    w.back.classList.remove('is-on');
+    setTimeout(gone, 260);
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeWin(); });
 
   // うごかす：タップで ゆっくり。長押し（0.35秒）で その場から はやおくり、はなすと ゆっくりに もどる。
   // 止まっている時に長押しすると、はやおくりで動き始める。長押しの あとの click では 動かし直さない
@@ -1433,6 +1607,7 @@ body.wk-wait main{visibility:hidden}
 
   // ---------- 段階 ----------
   function setStage(n) {
+    closeWin(true);
     st.token++;
     st.running = false;
     st.stage = n;
