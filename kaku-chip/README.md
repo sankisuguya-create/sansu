@@ -7,7 +7,9 @@
 - どの角も、まず「直角」のみぞに当てて「大きい・小さい」を言う（4年の分度器で、内側と外側の目盛りを読みちがえても、見当で気づけるようにする土台）
 - まわり台は「はじめ」の線から並べる（4年の分度器で、0の線から数える動作の前ぶれ）
 
-アプリの [角くらべ](../kaku/) と組にして使う（アプリは「辺の長さがちがう問題」をたくさん解く練習）。
+アプリは算数タイムアタックの「三角形」（arithmetic-timeattack リポジトリ `apps/grade3/sankaku`）と組にして使う。
+角くらべ・いちばん のモードが「辺の長さがちがう問題」をたくさん解く練習で、まちがえると2つの角を重ねた図が出る。
+`preview.html` をブラウザで開くと、部品・みぞに入れた様子・まわり台を回して見られる（同じフォルダの stl/ を読むので、ローカルの http サーバーか GitHub Pages で開く）。
 
 ## 部品と数（2人で1組）
 
@@ -35,10 +37,10 @@
 ## 書き出し方（寸法を変えた時）
 
 ```bash
-openscad -D 'part="chip_short"' -o stl/chip_short.stl kaku-chip.scad
-openscad -D 'part="chip_long"'  -o stl/chip_long.stl  kaku-chip.scad
-openscad -D 'part="board"'      -o stl/board.stl      kaku-chip.scad
-openscad -D 'part="tray"'       -o stl/tray.stl       kaku-chip.scad
+openscad --export-format binstl -D 'part="chip_short"' -o stl/chip_short.stl kaku-chip.scad
+openscad --export-format binstl -D 'part="chip_long"'  -o stl/chip_long.stl  kaku-chip.scad
+openscad --export-format binstl -D 'part="board"'      -o stl/board.stl      kaku-chip.scad
+openscad --export-format binstl -D 'part="tray"'       -o stl/tray.stl       kaku-chip.scad
 # 確かめ用：part="preview"（全部品を並べる）、part="tray_demo"（まわり台に12枚を並べる。印刷しない）
 ```
 
@@ -75,4 +77,4 @@ openscad -D 'part="tray"'       -o stl/tray.stl       kaku-chip.scad
 - 長短の比 約2.3：長さの差がひと目で分かり、それでも同じみぞに入ることが際立つ
 - チップの先は半径3.5mmで丸く切り落とし、みぞの奥には逃げ穴を開けた。先が折れず、とがった三角定規の角も奥まで入る。先を落としても、2本の辺が同じ角度なら辺どうしがぴったり重なる
 - 板は4mm、チップは3mm：机に置いたまま、チップも三角定規も板と同じ面ですべらせて入れられる
-- 分度器は3Dプリントで作らない。半径50mmで1°の目盛りの間は約0.87mmで、ノズル0.4mmでは目盛りとして読めない。4年の分度器の読みちがいへの手当ては、アプリ（次の版の「はかる」）で行う
+- 分度器は3Dプリントで作らない。半径50mmで1°の目盛りの間は約0.87mmで、ノズル0.4mmでは目盛りとして読めない。4年の分度器の読みちがいへの手当ては、アプリ（算数タイムアタックの4年の単元。未作成）で行う

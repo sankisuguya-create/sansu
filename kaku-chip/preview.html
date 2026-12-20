@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>角チップの立体プレビュー</title>
+<meta name="claude:search" content="3Dプリントで作る算数の教具（角チップ・角のみぞ板・まわり台）を、ブラウザで回して見る立体プレビュー。部品の一覧、みぞにチップを入れた様子、まわり台に12枚並べた様子を切り替えて見られる。">
+<!-- 読み手＝教師（印刷前の確認用）。STL は同じフォルダの stl/ から読む（GitHub Pages など http で開く。file:// では読めない） -->
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#F4F5F7,#14171C);
+  --ink:light-dark(#1A1A1A,#ECEEF2);
+  --sub:light-dark(#5A616B,#A9B0BA);
+  --line:light-dark(#D3D7DE,#343A44);
+  --card:light-dark(#FFFFFF,#1D2128);
+  --accent:#0F5EA8;
+  --font:"BIZ UDPGothic","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP","Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:14px 20px 10px}
+h1{margin:0;font-size:22px;line-height:1.2}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button{height:44px;width:9em;border:0;background:none;font:inherit;color:inherit;cursor:pointer;padding:0 8px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-checked=true]{background:var(--accent);color:#fff}
+.seg button:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+#cap{margin:0;padding:0 20px 10px;color:var(--sub);font-size:15px;min-height:3.2em}
+#cap b{color:var(--ink)}
+#view{flex:1;position:relative;margin:0 12px 12px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+#view canvas{display:block;width:100%;height:100%;touch-action:none}
+#msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--sub);pointer-events:none}
+.hint{position:absolute;right:12px;bottom:10px;font-size:13px;color:var(--sub);pointer-events:none}
+.ldots{display:inline-block;width:1.6em;text-align:left}
+.ldots::after{content:'';animation:ldots 1.2s steps(1,end) infinite}
+@keyframes ldots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+@media (prefers-reduced-motion:reduce){.ldots::after{animation:none;content:'...'}}
+@media (max-width:600px){.seg button{width:auto}header{padding:12px}#cap{padding:0 12px 8px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>角チップの立体プレビュー</h1>
+  <div class="seg" role="radiogroup" aria-label="表示">
+    <button role="radio" aria-checked="false" data-v="parts">部品</button>
+    <button role="radio" aria-checked="true" data-v="notch">みぞに入れる</button>
+    <button role="radio" aria-checked="false" data-v="tray">まわり台</button>
+  </div>
+</header>
+<p id="cap"></p>
+<div id="view">
+  <div id="msg">STL を読み込み中<span class="ldots" aria-hidden="true"></span></div>
+  <div class="hint">ドラッグで回転・ホイールかピンチで拡大</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/STLLoader.js"></script>
+<script>
+{
+  // ---- 寸法（kaku-chip.scad と同じ値。変えたら両方直す） ----
+  const BOARD_H = 76, NOTCH_D = 18, CHIP_T = 3, TRAY_FLOOR = 1.6;
+  const TOP = [['あ', 30, NOTCH_D], ['い', 45, NOTCH_D], ['う', 60, NOTCH_D], ['え', 90, NOTCH_D]];
+  const BOTTOM = [['お', 35, NOTCH_D], ['か', 120, 11]];
+  const xs = (list, gap) => {
+    const ws = list.map(n => 2 * n[2] * Math.tan(n[1] / 2 * Math.PI / 180));
+    const tot = ws.reduce((a, b) => a + b, 0) + gap * (list.length - 1);
+    let acc = 0;
+    return ws.map((w, i) => { const x = -tot / 2 + acc + gap * i + w / 2; acc += w; return x; });
+  };
+  const TX = xs(TOP, 12), BX = xs(BOTTOM, 30);
+  const APEX_TOP = BOARD_H / 2 - NOTCH_D, APEX_BOTTOM = -BOARD_H / 2 + NOTCH_D;
+
+  const COL = { board: 0x9AA3B0, tray: 0x9AA3B0, long: 0x2F6DB5, short: 0xE08A1E };
+  const CAPTIONS = {
+    parts: '<b>1組（2人）の部品</b>：角のみぞ板・まわり台・長いチップ（青）6枚・短いチップ（橙）6枚。チップは中心角30°、半径50mmと22mm。',
+    notch: '<b>あ</b>：長いチップの上に短いチップを重ねても、同じみぞにぴったり入る。<b>う</b>：短いチップ2枚。<b>え（直角）</b>：長いチップ3枚。<b>お</b>：チップ1枚では すき間ができ、2枚では入らない。',
+    tray: '<b>まわり台</b>：「はじめ」の線から並べ、長いチップ6枚と短いチップ6枚の12枚で一回り。広さが違っても枚数は同じ。'
+  };
+
+  const view = document.getElementById('view');
+  const msg = document.getElementById('msg');
+  const cap = document.getElementById('cap');
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  view.prepend(renderer.domElement);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(35, 1, 1, 3000);
+  camera.up.set(0, 0, 1);   // OpenSCAD と同じく z が上
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x6b717c, 0.7));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.75);
+  sun.position.set(-120, -160, 260);
+  scene.add(sun);
+
+  const root = new THREE.Group();
+  scene.add(root);
+
+  const geo = {};
+  const mat = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, metalness: 0.0 });
+  const MATS = { board: mat(COL.board), tray: mat(COL.tray), long: mat(COL.long), short: mat(COL.short) };
+
+  function mesh(name, matKey, x, y, z, rotDeg) {
+    const m = new THREE.Mesh(geo[name], MATS[matKey]);
+    m.position.set(x, y, z);
+    m.rotation.z = (rotDeg || 0) * Math.PI / 180;
+    root.add(m);
+    return m;
+  }
+  const chip = (kind, x, y, z, rot) => mesh(kind === 'long' ? 'chip_long' : 'chip_short', kind, x, y, z, rot);
+
+  const SCENES = {
+    parts() {
+      mesh('board', 'board', 0, 40, 0);
+      mesh('tray', 'tray', -30, -75, 0);
+      for (let i = 0; i < 6; i++) chip('long', 40 + (i % 3) * 22, -40 - Math.floor(i / 3) * 58, 0, 75);
+      for (let i = 0; i < 6; i++) chip('short', 42 + i * 13, -150, 0, 75);
+      return { target: [0, -20, 0], dist: 380 };
+    },
+    notch() {
+      mesh('board', 'board', 0, 0, 0);
+      // あ（30°）：みぞは上向きで、辺は 90°±15°。長いチップの上に短いチップを重ねる
+      chip('long', TX[0], APEX_TOP, 0, 75);
+      chip('short', TX[0], APEX_TOP, CHIP_T, 75);
+      // う（60°）：短いチップ2枚
+      chip('short', TX[2], APEX_TOP, 0, 60);
+      chip('short', TX[2], APEX_TOP, 0, 90);
+      // え（90°）：長いチップ3枚
+      chip('long', TX[3], APEX_TOP, 0, 45);
+      chip('long', TX[3], APEX_TOP, 0, 75);
+      chip('long', TX[3], APEX_TOP, 0, 105);
+      // お（35°）：下向きのみぞ。短いチップ1枚を片側の辺に寄せる（反対側にすき間）
+      chip('short', BX[0], APEX_BOTTOM, 0, 252.5);
+      return { target: [0, 10, 0], dist: 300 };
+    },
+    tray() {
+      mesh('tray', 'tray', 0, 0, 0);
+      for (let i = 0; i < 12; i++) chip(i < 6 ? 'long' : 'short', 0, 0, TRAY_FLOOR, i * 30);
+      return { target: [0, 0, 0], dist: 260 };
+    }
+  };
+
+  function show(v) {
+    root.clear();
+    const s = SCENES[v]();
+    controls.target.set(...s.target);
+    // 斜め上から見下ろす
+    camera.position.set(s.target[0] - s.dist * 0.18, s.target[1] - s.dist * 0.62, s.dist * 0.76);
+    controls.update();
+    cap.innerHTML = CAPTIONS[v];
+    for (const b of document.querySelectorAll('.seg button')) b.setAttribute('aria-checked', String(b.dataset.v === v));
+    try { localStorage.setItem('kaku-chip-view', v); } catch (e) {}
+  }
+
+  function resize() {
+    const w = view.clientWidth, h = view.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / Math.max(h, 1);
+    camera.updateProjectionMatrix();
+  }
+  const ro = new ResizeObserver(resize);
+  ro.observe(view);
+
+  function loop() { controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop); }
+
+  const loader = new THREE.STLLoader();
+  const NAMES = ['chip_short', 'chip_long', 'board', 'tray'];
+  Promise.all(NAMES.map(n => new Promise((res, rej) => loader.load('stl/' + n + '.stl', g => { g.computeVertexNormals(); geo[n] = g; res(); }, undefined, rej))))
+    .then(() => {
+      msg.remove();
+      let v = 'notch';
+      try { v = localStorage.getItem('kaku-chip-view') || v; } catch (e) {}
+      if (!SCENES[v]) v = 'notch';
+      resize(); show(v); loop();
+    })
+    .catch(() => { msg.textContent = 'STL を読み込めませんでした。stl/ フォルダと同じ場所に置き、http で開いてください。'; });
+
+  for (const b of document.querySelectorAll('.seg button')) b.addEventListener('click', () => show(b.dataset.v));
+}
+</script>
+</body>
+</html>
