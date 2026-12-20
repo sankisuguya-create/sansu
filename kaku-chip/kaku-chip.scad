@@ -3,7 +3,7 @@
 //       児童が自分の手で確かめる。長いチップと短いチップが同じみぞにぴったり入る、
 //       長さの違うチップでも12枚で一回りする、の2つが中心の体験。
 // 書き出し：openscad -D 'part="board"' -o stl/board.stl kaku-chip.scad
-//   part = "chip_short" | "chip_long" | "board" | "tray" | "preview"
+//   part = "chip_short" | "chip_long" | "chip_right_short" | "chip_right_long" | "board" | "tray" | "preview"
 // 寸法の単位は mm。印刷機は Bambu Lab P1S（ノズル0.4mm）を想定。
 
 part = "preview";
@@ -16,6 +16,10 @@ chip_t     = 3;     // 厚さ
 tip_r      = 3.5;   // 先を丸く切り落とす半径（先が折れない・指に刺さらない）
 foot       = 0.3;   // 1層目を内側に寄せる量（印刷の1層目のはみ出しで角がずれないように）
 corner_r   = 0.8;   // 外側の角の丸み
+// 直角チップ：中心角90°（30°チップ3枚分）。長短1枚ずつ。色は同じ長さの30°チップと同じにする
+right_angle= 90;
+mark_w     = 1.0;   // 直角のしるし（2年で習う「直角の記号」）の線の太さ
+mark_d     = 0.6;   // しるしの深さ
 
 /* [角のみぞ板] */
 board_w    = 150;
@@ -47,10 +51,21 @@ module sector2d(r, a, r0) {
     circle(r=r0);
   }
 }
-module chip2d(r) { offset(r=corner_r) offset(delta=-corner_r) sector2d(r, chip_angle, tip_r); }
-module chip(r) {
-  linear_extrude(0.4) offset(delta=-foot) chip2d(r);
-  translate([0,0,0.4]) linear_extrude(chip_t-0.4) chip2d(r);
+module chip2d(r, a=chip_angle) { offset(r=corner_r) offset(delta=-corner_r) sector2d(r, a, tip_r); }
+module chip(r, a=chip_angle) {
+  linear_extrude(0.4) offset(delta=-foot) chip2d(r, a);
+  translate([0,0,0.4]) linear_extrude(chip_t-0.4) chip2d(r, a);
+}
+// 直角チップ。上の面に直角の記号（頂点の内側の小さな正方形の2辺）を彫る
+module right_chip(r) {
+  m = r > 30 ? 10 : 7.5;   // 記号の正方形の一辺
+  difference() {
+    chip(r, right_angle);
+    translate([0,0,chip_t-mark_d]) linear_extrude(mark_d+0.1) {
+      translate([m-mark_w/2, 1.6]) square([mark_w, m-1.6+mark_w/2]);
+      translate([1.6, m-mark_w/2]) square([m-1.6+mark_w/2, mark_w]);
+    }
+  }
 }
 
 // ---------- 角のみぞ板 ----------
@@ -120,17 +135,25 @@ module tray() {
 // ---------- 出力 ----------
 if (part=="chip_short") chip(r_short);
 else if (part=="chip_long") chip(r_long);
+else if (part=="chip_right_short") right_chip(r_short);
+else if (part=="chip_right_long") right_chip(r_long);
 else if (part=="board") board();
 else if (part=="tray") tray();
 else if (part=="tray_demo") {
-  // 確かめ用：長い6枚と短い6枚で一回り（印刷しない）
+  // 確かめ用：長い直角・長い30°3枚・短い直角・短い30°3枚で一回り（印刷しない）
   tray();
-  for (i=[0:11]) rotate(i*chip_angle) translate([0,0,tray_floor])
-    color(i<6 ? "SteelBlue" : "Orange") chip(i<6 ? r_long : r_short);
+  translate([0,0,tray_floor]) {
+    color("SteelBlue") right_chip(r_long);
+    for (i=[3:5])  rotate(i*chip_angle) color("SteelBlue") chip(r_long);
+    rotate(180) color("Orange") right_chip(r_short);
+    for (i=[9:11]) rotate(i*chip_angle) color("Orange") chip(r_short);
+  }
 }
 else {
   board();
   translate([0, -board_h/2 - 70, 0]) tray();
   translate([-board_w/2+10, board_h/2+8, 0]) chip(r_short);
   translate([-board_w/2+40, board_h/2+8, 0]) chip(r_long);
+  translate([-board_w/2+100, board_h/2+8, 0]) right_chip(r_short);
+  translate([-board_w/2+130, board_h/2+8, 0]) right_chip(r_long);
 }

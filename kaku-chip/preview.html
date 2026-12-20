@@ -76,9 +76,9 @@ h1{margin:0;font-size:22px;line-height:1.2}
 
   const COL = { board: 0x9AA3B0, tray: 0x9AA3B0, long: 0x2F6DB5, short: 0xE08A1E };
   const CAPTIONS = {
-    parts: '<b>1組（2人）の部品</b>：角のみぞ板・まわり台・長いチップ（青）6枚・短いチップ（橙）6枚。チップは中心角30°、半径50mmと22mm。',
-    notch: '<b>あ</b>：長いチップの上に短いチップを重ねても、同じみぞにぴったり入る。<b>う</b>：短いチップ2枚。<b>え（直角）</b>：長いチップ3枚。<b>お</b>：チップ1枚では すき間ができ、2枚では入らない。',
-    tray: '<b>まわり台</b>：「はじめ」の線から並べ、長いチップ6枚と短いチップ6枚の12枚で一回り。広さが違っても枚数は同じ。'
+    parts: '<b>1組（2人）の部品</b>：角のみぞ板・まわり台・長いチップ（青）6枚・短いチップ（橙）6枚・直角チップ 長短1枚ずつ。チップは中心角30°と90°、半径50mmと22mm。直角チップには直角の記号を彫る。',
+    notch: '<b>あ</b>：長いチップの上に短いチップを重ねても、同じみぞにぴったり入る。<b>う</b>：短いチップ2枚。<b>え（直角）</b>：長い直角チップの上に、短いチップ3枚がぴったり重なる。<b>お</b>：チップ1枚では すき間ができ、2枚では入らない。<b>か</b>：短い直角チップと短いチップ1枚（直角より大きい）。',
+    tray: '<b>まわり台</b>：「はじめ」の線から並べる。長い直角チップ・長いチップ3枚・短い直角チップ・短いチップ3枚で一回り。直角4つ分で一回り、30°チップなら12枚分。'
   };
 
   const view = document.getElementById('view');
@@ -104,6 +104,7 @@ h1{margin:0;font-size:22px;line-height:1.2}
   const geo = {};
   const mat = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, metalness: 0.0 });
   const MATS = { board: mat(COL.board), tray: mat(COL.tray), long: mat(COL.long), short: mat(COL.short) };
+  const APEX_KA = -BOARD_H / 2 + BOTTOM[1][2];   // か は浅いみぞ
 
   function mesh(name, matKey, x, y, z, rotDeg) {
     const m = new THREE.Mesh(geo[name], MATS[matKey]);
@@ -113,14 +114,18 @@ h1{margin:0;font-size:22px;line-height:1.2}
     return m;
   }
   const chip = (kind, x, y, z, rot) => mesh(kind === 'long' ? 'chip_long' : 'chip_short', kind, x, y, z, rot);
+  // 直角チップ（中心角90°）。色は同じ長さの30°チップと同じ
+  const right = (kind, x, y, z, rot) => mesh(kind === 'long' ? 'chip_right_long' : 'chip_right_short', kind, x, y, z, rot);
 
   const SCENES = {
     parts() {
       mesh('board', 'board', 0, 40, 0);
       mesh('tray', 'tray', -30, -75, 0);
-      for (let i = 0; i < 6; i++) chip('long', 40 + (i % 3) * 22, -40 - Math.floor(i / 3) * 58, 0, 75);
+      for (let i = 0; i < 6; i++) chip('long', 62 + (i % 3) * 22, -48 - Math.floor(i / 3) * 58, 0, 75);
       for (let i = 0; i < 6; i++) chip('short', 42 + i * 13, -150, 0, 75);
-      return { target: [0, -20, 0], dist: 380 };
+      right('long', 140, -118, 0, 0);
+      right('short', 150, -158, 0, 0);
+      return { target: [25, -35, 0], dist: 430 };
     },
     notch() {
       mesh('board', 'board', 0, 0, 0);
@@ -130,17 +135,24 @@ h1{margin:0;font-size:22px;line-height:1.2}
       // う（60°）：短いチップ2枚
       chip('short', TX[2], APEX_TOP, 0, 60);
       chip('short', TX[2], APEX_TOP, 0, 90);
-      // え（90°）：長いチップ3枚
-      chip('long', TX[3], APEX_TOP, 0, 45);
-      chip('long', TX[3], APEX_TOP, 0, 75);
-      chip('long', TX[3], APEX_TOP, 0, 105);
+      // え（90°）：長い直角チップの上に、短いチップ3枚を重ねる（直角＝30°チップ3枚分）
+      right('long', TX[3], APEX_TOP, 0, 45);
+      chip('short', TX[3], APEX_TOP, CHIP_T, 45);
+      chip('short', TX[3], APEX_TOP, CHIP_T, 75);
+      chip('short', TX[3], APEX_TOP, CHIP_T, 105);
+      // か（120°）：下向きのみぞ。短い直角チップと短いチップ1枚
+      right('short', BX[1], APEX_KA, 0, 210);
+      chip('short', BX[1], APEX_KA, 0, 300);
       // お（35°）：下向きのみぞ。短いチップ1枚を片側の辺に寄せる（反対側にすき間）
       chip('short', BX[0], APEX_BOTTOM, 0, 252.5);
       return { target: [0, 10, 0], dist: 300 };
     },
     tray() {
       mesh('tray', 'tray', 0, 0, 0);
-      for (let i = 0; i < 12; i++) chip(i < 6 ? 'long' : 'short', 0, 0, TRAY_FLOOR, i * 30);
+      right('long', 0, 0, TRAY_FLOOR, 0);
+      for (let i = 3; i < 6; i++) chip('long', 0, 0, TRAY_FLOOR, i * 30);
+      right('short', 0, 0, TRAY_FLOOR, 180);
+      for (let i = 9; i < 12; i++) chip('short', 0, 0, TRAY_FLOOR, i * 30);
       return { target: [0, 0, 0], dist: 260 };
     }
   };
@@ -169,7 +181,7 @@ h1{margin:0;font-size:22px;line-height:1.2}
   function loop() { controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop); }
 
   const loader = new THREE.STLLoader();
-  const NAMES = ['chip_short', 'chip_long', 'board', 'tray'];
+  const NAMES = ['chip_short', 'chip_long', 'chip_right_short', 'chip_right_long', 'board', 'tray'];
   Promise.all(NAMES.map(n => new Promise((res, rej) => loader.load('stl/' + n + '.stl', g => { g.computeVertexNormals(); geo[n] = g; res(); }, undefined, rej))))
     .then(() => {
       msg.remove();
