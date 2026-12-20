@@ -10,7 +10,8 @@
      色トークンは - リポジトリ skills/color-coding/SKILL.md の既定値（赤×緑不使用・塗り2色＋白）。
      教師が URL で決めるもの（児童の画面には出さない）：
        ?step=1〜4  はじめの段階　?lock=1  段階を切りかえさせない　?sound=1  音を出す
-       ?mode=cook  りょうり（今は表に出していない） -->
+       ?mode=cook  りょうり（今は表に出していない）
+     GAS（wakuwaku-prog/gas）の中で開くと、マップと②の あ／い は教師の画面（?v=t）で選び、上の切りかえは出さない。 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>わくわくプログラミング（3年）</title>
 <meta name="claude:search" content="小学3年算数のプログラミング教材。「前に1進む」「右を向く」「左を向く」のカードと「くり返す」で車を動かし、ます目の盤のコインやはた・ほしを3つ集める。カードを並べて実行すると車が1つずつ動き、たてものにぶつかると止まる。">
@@ -109,6 +110,7 @@ header{
 .stage-seg.is-locked{display:none}
 .stage-name{font-size:20px;font-weight:700;display:none}
 .stage-name.is-shown{display:block}
+body.wk-wait main{visibility:hidden}
 
 /* メイン（りょうり）：左＝見る場所、右＝操作する場所。くるまは下の car-view で3列にする */
 .mode-view{
@@ -672,6 +674,10 @@ header{
   'use strict';
 
   const params = new URLSearchParams(location.search);
+  // GAS（wakuwaku-prog/gas）の中で開いた時だけ、マップは教師の画面で選ぶ。GAS の外では今までどおり。
+  const WK_CHILD_API = 1;
+  const gsRun = window.google && window.google.script && window.google.script.run;
+  const REMOTE = !!gsRun && params.get('mode') !== 'cook';
   const reduceMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = id => document.getElementById(id);
 
@@ -741,7 +747,7 @@ header{
     B: { w: 7, h: 7, start: { x: 0, y: 0, d: 0 },
          walls: [[1, 1], [2, 2], [3, 4], [4, 5], [5, 2], [6, 2], [5, 0], [0, 5], [0, 6], [6, 6]] },
     C: { w: 7, h: 7, start: { x: 0, y: 0, d: 0 },
-         walls: [[2, 0], [3, 1], [4, 2], [5, 3], [6, 4], [6, 0], [6, 1], [0, 3], [0, 4], [1, 5], [2, 6], [0, 6]] }
+         walls: [[2, 0], [3, 1], [4, 2], [5, 3], [6, 4], [6, 0], [6, 1], [0, 3], [0, 4], [1, 5], [2, 6], [0, 6], [4, 3]] }
   };
 
   // min：その段階で使える命令での いちばん少ない命令数（くり返すは 1こ と数える）。
@@ -1431,13 +1437,16 @@ header{
     st.running = false;
     st.stage = n;
     stageSeg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.stage) === n)));
-    stageName.textContent = S().name;
+    showStageName();
     st.b = { ...BOARDS[S().board], item: S().item, items: S().items };
-    slotSeg.hidden = n !== 2;
+    slotSeg.hidden = n !== 2 || REMOTE;
     drawBoard();
     renderProgram();
     resetRun();
     setResult('', '', '');
+  }
+  function showStageName() {
+    stageName.textContent = S().name + (REMOTE && useSlot() ? '　' + SLOT_NAME[st.slot] : '');
   }
   stageSeg.addEventListener('click', e => {
     const b = e.target.closest('button[data-stage]');
@@ -1954,11 +1963,66 @@ header{
     loadRecipe(0);
   } else {
     const n = Number(params.get('step'));
-    if (params.get('lock') === '1') {
+    if (params.get('lock') === '1' || REMOTE) {
       stageSeg.classList.add('is-locked');
       stageName.classList.add('is-shown');
     }
     setStage(n >= 1 && n <= 4 ? n : 1);
+    if (REMOTE) followTeacher();
+  }
+
+  // ---------- 教師の画面に合わせる（GAS の中だけ） ----------
+  // 6〜9秒ごとに いまのマップを聞く（35人が同じ時刻に そろわないよう ずらす）。タブに戻った時は すぐ聞く。
+  // 車が動いている間・ドラッグの間は、終わってから切りかえる。組んだプログラムは マップごとに残る。
+  function followTeacher() {
+    let ver = null, pending = null, busy = false, timer = 0, last = 0, applyTimer = 0;
+    document.body.classList.add('wk-wait');
+    stageName.innerHTML = 'よみこみ中<span class="ldots" aria-hidden="true"></span>';
+    const waitLimit = setTimeout(() => unwait(), 4000);
+    function unwait() {
+      clearTimeout(waitLimit);
+      if (!document.body.classList.contains('wk-wait')) return;
+      document.body.classList.remove('wk-wait');
+      showStageName();
+    }
+    function ask() {
+      clearTimeout(timer);
+      if (busy) return;
+      if (document.hidden) { later(); return; }
+      busy = true;
+      last = Date.now();
+      gsRun.withSuccessHandler(raw => { busy = false; got(raw); later(); })
+           .withFailureHandler(() => { busy = false; later(); })
+           .wkState();
+    }
+    function later() { clearTimeout(timer); timer = setTimeout(ask, 6000 + Math.random() * 3000); }
+    function got(raw) {
+      let s;
+      try { s = JSON.parse(raw); } catch (err) { return; }
+      if (!s || ![1, 2, 3, 4].includes(s.stage)) return;
+      if (s.v === ver && !pending) { unwait(); return; }
+      pending = s;
+      apply();
+    }
+    function apply() {
+      clearTimeout(applyTimer);
+      if (!pending) return;
+      if (st.running || drag) { applyTimer = setTimeout(apply, 500); return; }
+      const s = pending;
+      pending = null;
+      ver = s.v;
+      const slot = ['own', 'a', 'i'].includes(s.slot) ? s.slot : 'own';
+      const slotChanged = slot !== st.slot;
+      st.slot = slot;
+      slotSeg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.slot === slot)));
+      if (s.stage !== st.stage) setStage(s.stage);
+      else if (slotChanged && st.stage === 2) { edited(); showStageName(); }
+      unwait();
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && Date.now() - last > 2000) ask();
+    });
+    ask();
   }
 })();
 </script>

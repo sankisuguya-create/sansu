@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="ui-layout" content="target=48; unit=8; reader=teacher">
+<!-- 寸法の導出（- リポジトリ skills/ui-layout/SKILL.md）：
+     利用者＝教師・入力＝指とマウス・端末＝CZ1104（11.6型 1366x768、約5.3 CSS px/mm）と Dynabook。
+     条件の悪い CZ1104 で決める。授業中に児童に割り込まれながら押すので、基準 48px（約9mm）。
+     マップの4つは授業中にいちばん押す操作なので主の段 64px（比 1.33）。余白の単位 8px（本文15pxの約半分）。
+     色は design リポジトリ ui-patterns/child-teacher.html の教師の画面と同じ。
+     検査の注意（△）を残す理由：A の揃え線は、既定で閉じた「児童に配る URL」「動作の確認」の中の行の分。
+     S の左右の余白は、最大幅 960px の中央寄せで生じる端数。 -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>わくわくプログラミング（教師）</title>
+<style>
+:root{
+  --target:48px;
+  --unit:8px;
+  --ink:#1f2937;--sub:#5b6472;--line:#d5dbe3;--bg:#eef1f4;--pri:#0b5cad;--pri-l:#e6f0fa;--press:#d3e3f6;--dan:#b3261e;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 "BIZ UDPGothic","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP","Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:960px;margin:0 auto;padding:24px 16px;display:grid;gap:16px}
+h1{font-size:18px;margin:0}
+.panel{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px;display:grid;gap:8px}
+.panel h2{font-size:13px;color:var(--sub);margin:0;font-weight:400}
+button{font:inherit;color:inherit;cursor:pointer;min-height:var(--target);min-width:var(--target);
+  border:1px solid var(--line);border-radius:6px;background:#fff;padding:0 16px;touch-action:manipulation;
+  transition:transform .1s,background-color .1s}
+button:active:not(:disabled){transform:scale(.97);background:var(--press)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--pri);color:#fff;border-color:var(--pri);font-weight:700}
+
+.stages{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stages button{height:64px;font-size:18px;font-weight:700;padding:0 8px;white-space:nowrap}
+.slot-row{display:grid;grid-template-columns:auto repeat(3,128px);gap:8px;align-items:center;justify-content:start}
+.slot-row[data-off="1"]{visibility:hidden}
+.slot-row .lbl{color:var(--sub);font-size:14px;padding-right:8px}
+.slot-row button{height:48px}
+.status{min-height:24px;font-size:14px;color:var(--sub);margin:0}
+.status.is-err{color:var(--dan)}
+.warn{background:#fdecea;border:1px solid var(--dan);color:var(--dan);border-radius:8px;padding:8px 16px;margin:0}
+
+details{background:#fff;border:1px solid var(--line);border-radius:8px}
+summary{min-height:48px;display:flex;align-items:center;padding:0 16px;cursor:pointer;font-size:14px;color:var(--sub)}
+.dbody{padding:0 16px 16px;display:grid;gap:8px}
+.url-row{display:grid;grid-template-columns:1fr 144px 144px;gap:8px;align-items:center}
+.url-row code{font-size:13px;overflow-wrap:anywhere;background:var(--bg);border-radius:6px;padding:4px 8px}
+.url-row a{display:flex;align-items:center;justify-content:center;height:48px;border:1px solid var(--line);border-radius:6px;color:inherit;text-decoration:none}
+.url-row a:active{background:var(--press)}
+.test-row{display:grid;grid-template-columns:auto 96px 128px;gap:8px;align-items:center;justify-content:start}
+.test-row input{height:48px;font:inherit;border:1px solid var(--line);border-radius:6px;padding:0 8px;width:96px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-top:1px solid var(--line);padding:4px 8px;text-align:left;height:40px}
+th{color:var(--sub);font-weight:400}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.small{font-size:13px;color:var(--sub);margin:0}
+.ldots{display:inline-block;width:1.6em;text-align:left}
+.ldots::after{content:'';animation:ldots 1.2s steps(1,end) infinite}
+@keyframes ldots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+@media (prefers-reduced-motion:reduce){.ldots::after{animation:none;content:'...'}*{transition-duration:0s!important}}
+@media (max-width:640px){
+  .stages{grid-template-columns:repeat(2,1fr)}
+  .slot-row{grid-template-columns:repeat(3,1fr)}
+  .slot-row .lbl{grid-column:1/-1}
+  .url-row{grid-template-columns:1fr 1fr}
+  .url-row code{grid-column:1/-1}
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>わくわくプログラミング（3年）　授業の操作</h1>
+  <p class="warn" id="warn" hidden></p>
+
+  <section class="panel" aria-labelledby="hStage">
+    <h2 id="hStage">児童の画面に出すマップ</h2>
+    <div class="stages" id="stages" data-group="stage">
+      <button type="button" data-stage="1" data-flow="1" aria-pressed="false">① れんしゅう</button>
+      <button type="button" data-stage="2" aria-pressed="false">② くり返す</button>
+      <button type="button" data-stage="3" aria-pressed="false">③ 本番</button>
+      <button type="button" data-stage="4" aria-pressed="false">④ ちょうせん</button>
+    </div>
+    <div class="slot-row" id="slotRow" data-off="1" data-group="slot">
+      <span class="lbl">②で表示するプログラム</span>
+      <button type="button" data-slot="own" data-flow="2" aria-pressed="true">各自</button>
+      <button type="button" data-slot="a" aria-pressed="false">例 あ</button>
+      <button type="button" data-slot="i" aria-pressed="false">例 い</button>
+    </div>
+    <p class="status" id="status" role="status" aria-live="polite">読み込み中<span class="ldots" aria-hidden="true"></span></p>
+  </section>
+
+  <details id="dUrl">
+    <summary>児童に配る URL</summary>
+    <div class="dbody">
+      <div class="url-row">
+        <code id="url">—</code>
+        <button type="button" id="copy">コピー</button>
+        <a id="open" href="#" target="_blank" rel="noopener">児童の画面を開く</a>
+      </div>
+      <p class="small">Classroom にこの URL を投稿する。教師の画面の URL（末尾 ?v=t）は配らない。</p>
+    </div>
+  </details>
+
+  <details id="dCheck">
+    <summary>動作の確認</summary>
+    <div class="dbody">
+      <div class="test-row">
+        <label for="n">同時に問い合わせる数</label>
+        <input id="n" type="number" min="1" max="60" value="35" inputmode="numeric">
+        <button type="button" id="test">試験する</button>
+      </div>
+      <p class="status" id="testOut"></p>
+      <table>
+        <thead><tr><th>処理（直近6時間）</th><th>回数</th><th>平均</th><th>最大</th></tr></thead>
+        <tbody id="perf"><tr><td colspan="4">—</td></tr></tbody>
+      </table>
+      <div><button type="button" id="reload">表を更新</button></div>
+      <p class="small" id="ver"></p>
+    </div>
+  </details>
+</main>
+
+<script>
+(() => {
+  'use strict';
+  const WANT_API = 1;
+  const run = window.google && window.google.script && window.google.script.run;
+  const $ = id => document.getElementById(id);
+  const stagesEl = $('stages'), slotRow = $('slotRow'), statusEl = $('status');
+  const NAMES = { 1: '① れんしゅう', 2: '② くり返す', 3: '③ 本番', 4: '④ ちょうせん' };
+  const SLOT_NAMES = { own: '各自', a: '例 あ', i: '例 い' };
+
+  let saved = null;    // サーバーに保存済みの状態
+  let want = null;     // 画面で選んでいる状態
+  let sending = false;
+
+  const call = (name, ...args) => new Promise((ok, ng) => {
+    if (!run) { ng(new Error('GAS の外で開いています')); return; }
+    run.withSuccessHandler(ok).withFailureHandler(ng)[name](...args);
+  });
+  const hms = t => new Date(t).toLocaleTimeString('ja-JP', { hour12: false });
+  const sec = ms => (ms / 1000).toFixed(1) + '秒';
+
+  function paint() {
+    const s = want || saved;
+    if (!s) return;
+    stagesEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.stage) === s.stage)));
+    slotRow.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.slot === s.slot)));
+    slotRow.dataset.off = s.stage === 2 ? '0' : '1';
+  }
+  function setStatus(html, err) {
+    statusEl.innerHTML = html;
+    statusEl.classList.toggle('is-err', !!err);
+  }
+  function showSaved() {
+    if (!saved) return;
+    const what = NAMES[saved.stage] + (saved.stage === 2 ? '（' + SLOT_NAMES[saved.slot] + '）' : '');
+    setStatus(saved.v
+      ? `${what}を保存しました（${hms(saved.v)}）。児童の画面には約10秒で出ます。`
+      : `${what}（初期値）。児童の画面には約10秒で出ます。`);
+  }
+
+  // 押した直後に画面を変え、保存は後から。続けて押した時は、最後に押したものだけを送る。
+  async function send() {
+    if (sending || !want) return;
+    sending = true;
+    const s = want;
+    setStatus('保存中<span class="ldots" aria-hidden="true"></span>');
+    try {
+      saved = JSON.parse(await call('wkSet', s.stage, s.slot));
+      if (want && want.stage === s.stage && want.slot === s.slot) want = null;
+      showSaved();
+    } catch (err) {
+      want = null;
+      setStatus('保存できませんでした。もう一度押してください（' + (err && err.message || err) + '）', true);
+    }
+    sending = false;
+    paint();
+    if (want) send();
+  }
+  function choose(patch) {
+    const base = want || saved || { stage: 1, slot: 'own' };
+    want = Object.assign({}, base, patch);
+    if (saved && !sending && want.stage === saved.stage && want.slot === saved.slot) { want = null; paint(); showSaved(); return; }
+    paint();
+    send();
+  }
+  stagesEl.addEventListener('click', e => {
+    const b = e.target.closest('button[data-stage]');
+    if (b) choose({ stage: Number(b.dataset.stage) });
+  });
+  slotRow.addEventListener('click', e => {
+    const b = e.target.closest('button[data-slot]');
+    if (b) choose({ slot: b.dataset.slot });
+  });
+
+  function showPerf(perf) {
+    const rows = [['state', '児童の問い合わせ'], ['set', 'マップの変更']]
+      .filter(([k]) => perf && perf[k])
+      .map(([k, label]) => { const [n, sum, max] = perf[k]; return `<tr><td>${label}</td><td class="n">${n}</td><td class="n">${sec(sum / n)}</td><td class="n">${sec(max)}</td></tr>`; });
+    $('perf').innerHTML = rows.join('') || '<tr><td colspan="4">記録なし</td></tr>';
+  }
+
+  async function load() {
+    try {
+      const info = await call('wkInfo');
+      saved = JSON.parse(info.state);
+      paint();
+      showSaved();
+      $('url').textContent = info.url;
+      $('open').href = info.url;
+      showPerf(info.perf);
+      $('ver').textContent = `版：サーバー ${info.api}／児童の画面 ${info.childApi}／教師の画面 ${WANT_API}`;
+      if (info.api !== WANT_API || info.childApi !== WANT_API) {
+        const w = $('warn');
+        w.textContent = `ファイルの版が一致しません（サーバー ${info.api}・児童の画面 ${info.childApi}・教師の画面 ${WANT_API}）。Code.gs・index・teacher を同じコミットから貼り直し、新しいバージョンでデプロイしてください。`;
+        w.hidden = false;
+      }
+    } catch (err) {
+      setStatus('読み込めませんでした。ページを開き直してください（' + (err && err.message || err) + '）', true);
+    }
+  }
+  $('reload').addEventListener('click', async () => {
+    try { showPerf((await call('wkInfo')).perf); } catch (err) { $('perf').innerHTML = '<tr><td colspan="4">読み込めませんでした</td></tr>'; }
+  });
+
+  $('copy').addEventListener('click', async () => {
+    const t = $('url').textContent;
+    try { await navigator.clipboard.writeText(t); $('copy').textContent = 'コピー済み'; }
+    catch (err) { const r = document.createRange(); r.selectNodeContents($('url')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); $('copy').textContent = '選択済み'; }
+    setTimeout(() => { $('copy').textContent = 'コピー'; }, 2000);
+  });
+
+  // 負荷の試験：児童と同じ読み方の呼び出しを n 件同時に送る（処理時間の表には数えない）。
+  let testing = false;
+  $('test').addEventListener('click', async () => {
+    if (testing) return;
+    testing = true;
+    $('test').disabled = true;
+    const n = Math.max(1, Math.min(60, Number($('n').value) || 35));
+    const out = $('testOut');
+    out.classList.remove('is-err');
+    out.innerHTML = `${n}件を送信中<span class="ldots" aria-hidden="true"></span>`;
+    const t0 = performance.now();
+    const res = await Promise.all(Array.from({ length: n }, () => {
+      const t = performance.now();
+      return call('wkProbe').then(r => ({ ok: true, rt: performance.now() - t, sv: r.ms }), () => ({ ok: false, rt: performance.now() - t }));
+    }));
+    const all = performance.now() - t0;
+    const ok = res.filter(r => r.ok);
+    const avg = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
+    out.textContent = `${n}件中 ${ok.length}件成功`
+      + (ok.length ? `・往復 平均${sec(avg(ok.map(r => r.rt)))}・最大${sec(Math.max(...ok.map(r => r.rt)))}・サーバー 平均${sec(avg(ok.map(r => r.sv)))}` : '')
+      + `・全体${sec(all)}`;
+    out.classList.toggle('is-err', ok.length < n);
+    testing = false;
+    $('test').disabled = false;
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>
