@@ -350,7 +350,8 @@ header{
 .car-view{-webkit-user-select:none;user-select:none}
 #palette .cmd,.stack .node:not(.c-start),.stack .loop-bar,.stack .loop-after{touch-action:none}
 .is-dragging{opacity:.3}
-.drag-ghost{position:fixed;left:0;top:0;z-index:50;margin:0;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.drag-ghost{position:fixed;left:0;top:0;z-index:50;margin:0;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:none!important;animation:none!important}
+.drag-ghost *{transition:none!important}
 .drag-ghost .del-mark{display:none}
 .drag-ghost.will-del > :not(.del-mark){opacity:.35}
 .drag-ghost.will-del .del-mark{
@@ -1122,6 +1123,7 @@ header{
     g.setAttribute('aria-hidden', 'true');
     g.style.width = r.width + 'px';
     g.insertAdjacentHTML('beforeend', `<span class="del-mark">${ICON.DEL}</span>`);
+    g.style.transform = `translate(${r.left}px,${r.top}px)`;
     document.body.appendChild(g);
     drag.ghost = g;
     if (drag.src.kind === 'node') drag.src.el.classList.add('is-dragging');
