@@ -9,7 +9,7 @@ var WK_API = 1;
 var STATE_KEY = 'wk_state';
 var PERF_SLOTS = 8;
 var CACHE_SEC = 21600; // CacheService の上限（6時間）
-var STAGES = [1, 2, 3, 4];
+var STAGES = [1, 2, 3, 4, 5, 6];
 var SLOTS = ['own', 'a', 'i'];
 
 function doGet(e) {

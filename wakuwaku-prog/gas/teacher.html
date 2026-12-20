@@ -33,7 +33,7 @@ button:disabled{opacity:.4;cursor:default}
 button:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
 button[aria-pressed="true"]{background:var(--pri);color:#fff;border-color:var(--pri);font-weight:700}
 
-.stages{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stages{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .stages button{height:64px;font-size:18px;font-weight:700;padding:0 8px;white-space:nowrap}
 .slot-row{display:grid;grid-template-columns:auto repeat(3,128px);gap:8px;align-items:center;justify-content:start}
 .slot-row[data-off="1"]{visibility:hidden}
@@ -81,7 +81,9 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
       <button type="button" data-stage="1" data-flow="1" aria-pressed="false">① れんしゅう</button>
       <button type="button" data-stage="2" aria-pressed="false">② くり返す</button>
       <button type="button" data-stage="3" aria-pressed="false">③ 本番</button>
-      <button type="button" data-stage="4" aria-pressed="false">④ ちょうせん</button>
+      <button type="button" data-stage="4" aria-pressed="false">④ ちょうせん1</button>
+      <button type="button" data-stage="5" aria-pressed="false">⑤ ちょうせん2</button>
+      <button type="button" data-stage="6" aria-pressed="false">⑥ ちょうせん3</button>
     </div>
     <div class="slot-row" id="slotRow" data-off="1" data-group="slot">
       <span class="lbl">②で表示するプログラム</span>
@@ -130,7 +132,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
   const run = window.google && window.google.script && window.google.script.run;
   const $ = id => document.getElementById(id);
   const stagesEl = $('stages'), slotRow = $('slotRow'), statusEl = $('status');
-  const NAMES = { 1: '① れんしゅう', 2: '② くり返す', 3: '③ 本番', 4: '④ ちょうせん' };
+  const NAMES = { 1: '① れんしゅう', 2: '② くり返す', 3: '③ 本番', 4: '④ ちょうせん1', 5: '⑤ ちょうせん2', 6: '⑥ ちょうせん3' };
   const SLOT_NAMES = { own: '各自', a: '例 あ', i: '例 い' };
 
   let saved = null;    // サーバーに保存済みの状態
