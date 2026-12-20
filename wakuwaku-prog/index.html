@@ -9,7 +9,7 @@
      主操作 64px、余白の単位 8px（本文18pxの約半分）。
      色トークンは - リポジトリ skills/color-coding/SKILL.md の既定値（赤×緑不使用・塗り2色＋白）。
      教師が URL で決めるもの（児童の画面には出さない）：
-       ?step=1〜4  はじめの段階　?lock=1  段階を切りかえさせない　?sound=1  音を出す
+       ?step=1〜6  はじめの段階　?lock=1  段階を切りかえさせない　?sound=1  音を出す
        ?mode=cook  りょうり（今は表に出していない）
      GAS（wakuwaku-prog/gas）の中で開くと、マップと②の あ／い は教師の画面（?v=t）で選び、上の切りかえは出さない。 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -100,9 +100,9 @@ header{
 .stage-seg{
   flex:1;
   display:grid;
-  grid-template-columns:repeat(4,1fr);
+  grid-template-columns:repeat(6,1fr);
   gap:8px;
-  max-width:960px;
+  max-width:1040px;
 }
 .stage-seg button{padding:0 8px;font-size:17px;white-space:nowrap}
 .stage-seg button[aria-pressed="true"],
@@ -438,8 +438,8 @@ body.wk-wait main{visibility:hidden}
 @media (max-width:899px){
   body{height:auto;min-height:100dvh;overflow:visible}
   header{padding:8px 12px}
-  .stage-seg{gap:8px}
-  /* 4つの段を幅に入れる。改行は「①」の後ろの空白だけで起こす（語の途中で切らない） */
+  .stage-seg{gap:8px;grid-template-columns:repeat(3,1fr)}
+  /* 6つの段を3つずつ2行に入れる。改行は「①」の後ろの空白だけで起こす（語の途中で切らない） */
   .stage-seg button{padding:0 4px;font-size:15px;white-space:normal;word-break:keep-all;line-height:1.25}
   .stage-seg .lg{display:none}
   .stage-name{font-size:18px}
@@ -619,7 +619,9 @@ body.wk-wait main{visibility:hidden}
     <button type="button" data-stage="1" aria-pressed="true">① れんしゅう</button>
     <button type="button" data-stage="2" aria-pressed="false">② くり返す</button>
     <button type="button" data-stage="3" aria-pressed="false">③ 本番</button>
-    <button type="button" data-stage="4" aria-pressed="false">④ ちょうせん</button>
+    <button type="button" data-stage="4" aria-pressed="false">④ ちょうせん1</button>
+    <button type="button" data-stage="5" aria-pressed="false">⑤ ちょうせん2</button>
+    <button type="button" data-stage="6" aria-pressed="false">⑥ ちょうせん3</button>
   </div>
   <span class="stage-name" id="stageName"></span>
 </header>
@@ -777,21 +779,31 @@ body.wk-wait main{visibility:hidden}
   // C（7×7・ちょうせん）：はたは2ますおきの ななめ。すぐわかるのは [前,前,右,前,前,左] を3回（7こ）。
   //   いちばん少ないのは [前,右,前,左] を6回（5こ）＝ 2ますずつ3回 と 1ますずつ6回 は同じ所に着く（2×3＝1×6）。
   //   ②の くり返し3回のままだと はた1つ、③の くり返しは たてものに ぶつかる
+  // D（ちょうせん2・くり返し2つ）：まっすぐ上って、階だんで右下へ下りる。
+  //   [前]を5回 → 右 → [前,右,前,左]を3回（8こ）。くり返し1つだけだと いちばん少なくて11こ
+  // E（ちょうせん3・くり返し2つ）：山。右上へ上る階だん → 左上へ上る階だん。
+  //   [前,右,前,左]を3回 → [前,左,前,右]を3回（10こ）。くり返し1つだけだと13こ、くり返さないと19こ
   const BOARDS = {
     A: { w: 4, h: 4, start: { x: 0, y: 0, d: 0 }, walls: [] },
     B: { w: 7, h: 7, start: { x: 0, y: 0, d: 0 },
          walls: [[1, 1], [2, 2], [3, 4], [4, 5], [5, 2], [6, 2], [5, 0], [0, 5], [0, 6], [6, 6]] },
     C: { w: 7, h: 7, start: { x: 0, y: 0, d: 0 },
-         walls: [[2, 0], [3, 1], [4, 2], [5, 3], [6, 4], [6, 0], [6, 1], [0, 3], [0, 4], [1, 5], [2, 6], [0, 6], [4, 3]] }
+         walls: [[2, 0], [3, 1], [4, 2], [5, 3], [6, 4], [6, 0], [6, 1], [0, 3], [0, 4], [1, 5], [2, 6], [0, 6], [4, 3]] },
+    D: { w: 7, h: 7, start: { x: 0, y: 0, d: 0 },
+         walls: [[1, 0], [1, 1], [1, 2], [1, 3], [0, 6], [1, 6], [2, 5], [3, 4], [4, 3], [2, 2], [3, 1], [5, 0], [6, 2], [5, 5]] },
+    E: { w: 7, h: 7, start: { x: 0, y: 0, d: 0 },
+         walls: [[2, 0], [3, 1], [4, 2], [4, 3], [4, 4], [3, 5], [2, 6], [0, 3], [1, 3], [1, 4], [0, 5]] }
   };
 
   // min：その段階で使える命令での いちばん少ない命令数（くり返すは 1こ と数える）。
-  // 全探索で確かめた値（①FRF ②[FRFL]×3 ③[FFRFL]×3 ④[FRFL]×6）。盤を変えたら数え直す。
+  // 全探索で確かめた値（①FRF ②[FRFL]×3 ③[FFRFL]×3 ④[FRFL]×6 ⑤[F]×5 R [FRFL]×3 ⑥[FRFL]×3[FLFR]×3）。盤を変えたら数え直す。
   const STAGES = {
     1: { name: '① れんしゅう', board: 'A', item: 'flag', items: [[1, 1]], need: 1, loop: false, min: 3 },
     2: { name: '② くり返す', board: 'A', item: 'flag', items: [[1, 1], [2, 2], [3, 3]], need: 3, loop: true, min: 5 },
     3: { name: '③ 本番', board: 'B', item: 'flag', items: [[1, 2], [2, 4], [3, 6]], need: 3, loop: true, min: 6 },
-    4: { name: '④ ちょうせん', board: 'C', item: 'flag', items: [[2, 2], [4, 4], [6, 6]], need: 3, loop: true, min: 5 }
+    4: { name: '④ ちょうせん1', board: 'C', item: 'flag', items: [[2, 2], [4, 4], [6, 6]], need: 3, loop: true, min: 5 },
+    5: { name: '⑤ ちょうせん2', board: 'D', item: 'flag', items: [[0, 5], [2, 4], [3, 2]], need: 3, loop: true, min: 8 },
+    6: { name: '⑥ ちょうせん3', board: 'E', item: 'flag', items: [[2, 2], [3, 4], [0, 6]], need: 3, loop: true, min: 10 }
   };
   const MAX_NODES = 24;
   const BEST_HTML = '<span class="best">1<ruby>番<rt>ばん</rt></ruby><ruby>少<rt>すく</rt></ruby>ない<ruby>手順<rt>てじゅん</rt></ruby>で<ruby>達成<rt>たっせい</rt></ruby>！</span>';
@@ -1005,7 +1017,7 @@ body.wk-wait main{visibility:hidden}
     });
     stackEl.innerHTML = h;
     delBtn.disabled = ck === 'S';
-    // くり返すは②〜④。①では場所を残して見えなくする
+    // くり返すは②〜⑥。①では場所を残して見えなくする
     loopPal.classList.toggle('is-off', !S().loop);
   }
 
@@ -2142,7 +2154,7 @@ body.wk-wait main{visibility:hidden}
       stageSeg.classList.add('is-locked');
       stageName.classList.add('is-shown');
     }
-    setStage(n >= 1 && n <= 4 ? n : 1);
+    setStage(n >= 1 && n <= 6 ? n : 1);
     if (REMOTE) followTeacher();
   }
 
@@ -2174,7 +2186,7 @@ body.wk-wait main{visibility:hidden}
     function got(raw) {
       let s;
       try { s = JSON.parse(raw); } catch (err) { return; }
-      if (!s || ![1, 2, 3, 4].includes(s.stage)) return;
+      if (!s || ![1, 2, 3, 4, 5, 6].includes(s.stage)) return;
       if (s.v === ver && !pending) { unwait(); return; }
       pending = s;
       apply();
