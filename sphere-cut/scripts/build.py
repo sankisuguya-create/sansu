@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """sphere-cut を GAS（HtmlService）用の1ファイル gas/index.html にまとめる。
 使い方:  npx esbuild app.js --bundle --minify --format=iife --target=es2020 --supported:template-literal=false --outfile=/tmp/bundle.js
-         python3 gas/build.py /tmp/bundle.js
+         python3 scripts/build.py /tmp/bundle.js
 """
 import re, sys, pathlib
 here = pathlib.Path(__file__).resolve().parent
@@ -71,5 +71,5 @@ out = f'''<!DOCTYPE html>
 </body>
 </html>
 '''
-(here / 'index.html').write_text(out, encoding='utf-8')
-print('wrote', here / 'index.html', len(out) // 1024, 'KB')
+(root / 'gas' / 'index.html').write_text(out, encoding='utf-8')
+print('wrote', root / 'gas' / 'index.html', len(out) // 1024, 'KB')

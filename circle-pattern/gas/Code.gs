@@ -1,6 +1,6 @@
 /**
  * 円の模様エディタ — GAS Webアプリ（先生どうしで図を共有する「棚」つき）
- * index.html は gas/build.py で ../index.html から作る。
+ * index.html は scripts/build.py で ../index.html から作る。
  * 棚はこのプロジェクトの持ち主のスプレッドシートに置く（初回の保存で自動作成）。
  */
 var API_VER = 2;                     // index.html の SHELF_API と合わせる

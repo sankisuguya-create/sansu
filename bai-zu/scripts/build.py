@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""../index.html から GAS 用の gas/index.html を作る。使い方: python3 gas/build.py（bai-zu フォルダで）
+"""../index.html から GAS 用の gas/index.html を作る。使い方: python3 scripts/build.py（bai-zu フォルダで）
 GAS を通すと script 内の JS コメントが消され、文字列中の // なども巻き込まれうるため、
 本体の script は Base64 にして埋め込み、ブラウザで戻してから実行する。長さで中身を照合する。"""
 import base64, pathlib, re, textwrap
 here = pathlib.Path(__file__).resolve().parent
-html = (here.parent / 'index.html').read_text(encoding='utf-8')
+root = here.parent
+html = (root / 'index.html').read_text(encoding='utf-8')
 m = re.search(r'<script>\n(.*?)\n</script>', html, re.S)
 js = m.group(1).encode('utf-8')
 b64 = '\n'.join(textwrap.wrap(base64.b64encode(js).decode('ascii'), 100))
@@ -24,5 +25,5 @@ loader = f'''<script type="text/plain" id="appB64">
 </script>'''
 out = html[:m.start()] + loader + html[m.end():]
 out = out.replace('<head>', '<head>\n<base target="_top">', 1)
-(here / 'index.html').write_text(out, encoding='utf-8')
+(root / 'gas' / 'index.html').write_text(out, encoding='utf-8')
 print(f'gas/index.html ← index.html（本体 {len(js)} バイト）')
