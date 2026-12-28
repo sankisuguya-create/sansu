@@ -1,6 +1,6 @@
 /**
  * 球を切ってみよう（3年「円と球」）— GAS Webアプリ
- * index.html は gas/build.py で生成した1ファイル版（three.js 同梱・外部通信なし）。
+ * index.html は scripts/build.py で生成した1ファイル版（three.js 同梱・外部通信なし）。
  */
 function doGet() {
   return HtmlService.createHtmlOutputFromFile('index')

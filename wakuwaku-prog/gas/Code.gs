@@ -1,7 +1,7 @@
 'use strict';
 // わくわくプログラミング（3年）：教師が選んだマップを、学級の全員の画面に出す。
-// 貼り方・デプロイの手順は wakuwaku-prog/gas/README.md。
-// ファイル：Code.gs（これ）／index（wakuwaku-prog/index.html をそのまま）／teacher（gas/teacher.html）
+// 貼り方・デプロイの手順は wakuwaku-prog/docs/deploy.md。
+// ファイル：Code.gs（これ）／index（gas/index.html）／teacher（gas/teacher.html）
 // 3つのファイルの間のやりとりの形を変えたら WK_API を上げ、index.html の WK_CHILD_API と
 // teacher.html の WANT_API も同じ値にする（gas-javascript-notes.md §4）。
 
