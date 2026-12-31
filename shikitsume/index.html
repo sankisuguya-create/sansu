@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三角形の しきつめ</title>
+<!--
+  読み手＝児童（教師が映す時も児童が読む）。操作者＝児童の指・ペン（CZ1104）、教師が映す時は教師。
+  寸法の導出（ui-layout）：
+    端末 CZ1104 11.6型 1366×768・表示倍率100% → 1567px ÷ (11.6in × 25.4) ＝ 約5.3 CSS px/mm
+    児童の指：成人の指の値 9.6mm（Parhi ら 2006、連続の的）から大きい側へ外挿して 約10.5mm（外挿。根拠は弱い）
+    → 基準の大きさ 10.5 × 5.3 ≒ 56px。頂点のつまみ・辺の当たり判定も半径28px（直径56px）
+    余白の単位：本文 16px の半分 → 8px
+  色（color-coding）：三角形の塗りは2色（向きのちがい：もとの向き＝青系淡、半回りした向き＝黄系淡）。線は黒。
+    角の印は3色（--cat-1〜3）に弧の本数（あ1本・い2本・う3本）を重ねる。色を外しても本数で区別できる。
+  動き（operation-feel）：動かす理由は「どこから来たか」（写しは元の位置から半回り・ずれて来る）だけ。
+    1つの動きは500ms以下。動きの間も頂点のつまみ・ボタンを受け付け、触れたら動きを終えて最後の形にする。
+  URL：?color=1 で「角に いろ」を初めからオンにする。
+-->
+<meta name="ui-layout" content="target=56; unit=8; reader=child">
+<style>
+:root{
+  --target:56px; --unit:8px;
+  --ink:#1A1A1A; --ink-sub:#616870;
+  --cat-1:#0F5EA8; --cat-2:#C86A00; --cat-3:#6E4310;
+  --fill-a:#D7E8F8; --fill-b:#FBE3B4;
+  --font:"Noto Sans JP","Noto Sans CJK JP","BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{display:grid;grid-template-rows:auto 1fr auto;height:100dvh;background:#fff;color:var(--ink);font:16px/1.5 var(--font);overflow:hidden;
+  -webkit-user-select:none;user-select:none}
+#say{margin:0;padding:calc(var(--unit)*2) calc(var(--unit)*3) var(--unit);font-size:26px;font-weight:700;min-height:calc(26px*1.5 + var(--unit)*3);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stage{position:relative;min-height:0;margin:0 calc(var(--unit)*2);border:2px solid #C9CED6;border-radius:calc(var(--unit)*1.5);overflow:hidden;background:#fff}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#bar{display:flex;gap:calc(var(--unit)*2);padding:calc(var(--unit)*2);justify-content:flex-start}
+.btn{height:var(--target);width:calc(var(--target)*4);border:2px solid var(--ink-sub);border-radius:calc(var(--unit)*1.5);background:#fff;color:var(--ink);
+  font:700 20px/1 var(--font);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:var(--unit);padding:0 var(--unit);
+  transition:background-color 100ms,transform 100ms}
+.btn:active,.btn.pressed{background:var(--fill-a);transform:translateY(2px)}
+.btn[aria-disabled=true]{opacity:.4;cursor:default}
+.btn[aria-disabled=true]:active{background:#fff;transform:none}
+.sw-track{width:48px;height:28px;border-radius:14px;background:#C9CED6;position:relative;flex:none;transition:background-color 100ms}
+.sw-track::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform 100ms}
+.btn[aria-checked=true] .sw-track{background:var(--cat-1)}
+.btn[aria-checked=true] .sw-track::after{transform:translateX(20px)}
+@media (prefers-reduced-motion:reduce){.btn,.sw-track,.sw-track::after{transition:none}}
+</style>
+</head>
+<body>
+<p id="say" aria-live="polite"></p>
+<div id="stage"><canvas id="cv" aria-label="三角形を かいて しきつめる ところ"></canvas></div>
+<div id="bar">
+  <button class="btn" id="redo" data-flow="1">かきなおす</button>
+  <button class="btn" id="side" data-flow="2" aria-disabled="true">べつの へんで</button>
+  <button class="btn" id="color" data-flow="3" role="switch" aria-checked="false"><span class="sw-track" aria-hidden="true"></span>角に いろ</button>
+</div>
+<script>
+{
+  const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  const say = document.getElementById('say');
+  const btnRedo = document.getElementById('redo'), btnSide = document.getElementById('side'), btnColor = document.getElementById('color');
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const C = { ink: css('--ink'), sub: css('--ink-sub'), a: css('--fill-a'), b: css('--fill-b'), cat: [css('--cat-1'), css('--cat-2'), css('--cat-3')] };
+  const LABEL = ['あ', 'い', 'う'];
+  const HIT = 28;                       // 当たり判定の半径（基準の大きさ 56px の半分）
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  const TEXT = {
+    draw: ['3つの 点を タップして、三角形を かこう', '3つの 点を タップして、三角形を かこう', 'あと 1つ 点を タップしよう'],
+    flat: '点が まっすぐ ならんでいて、三角形に なっていないよ。点を うごかそう',
+    side: 'どれか 1つの へんを タップしよう',
+    run: 'しきつめているよ',
+    done: 'しきつめられた！ 点を うごかして、しきつめられない 三角形を さがしてみよう',
+    meet: 'この 点に、あ・い・う の 角が 2つずつ あつまって ひとまわり'
+  };
+
+  // ---- 状態 ----
+  let W = 0, H = 0;
+  let pts = [];            // もとの三角形の頂点（CSS px）
+  let mode = 'draw';       // draw | side | run | done
+  let sideK = -1;          // 選んだ辺（pts[k]–pts[k+1]）
+  let cells = [];          // しきつめの区画 {i,j,w,pi,pj}
+  let t0 = 0, plan = null; // 動きの開始時刻と時刻表
+  let drag = -1, downAt = null, moved = false;
+  let meet = null;         // 強調する頂点（格子の点）
+  let colorOn = /[?&]color=1/.test(location.search);
+  try { if (localStorage.getItem('shikitsume-color') === '1') colorOn = true; } catch (e) {}
+  setColor(colorOn, false);
+
+  // ---- 幾何 ----
+  const sub = (p, q) => [p[0] - q[0], p[1] - q[1]], add = (p, q) => [p[0] + q[0], p[1] + q[1]];
+  const mul = (p, s) => [p[0] * s, p[1] * s], len = p => Math.hypot(p[0], p[1]);
+  const cross = (p, q) => p[0] * q[1] - p[1] * q[0];
+  function flat() {
+    if (pts.length < 3) return false;
+    const area2 = Math.abs(cross(sub(pts[1], pts[0]), sub(pts[2], pts[0])));
+    const longest = Math.max(len(sub(pts[1], pts[0])), len(sub(pts[2], pts[1])), len(sub(pts[0], pts[2])));
+    return longest < 1 || area2 / longest < 4;   // 高さ 4px 未満は三角形と見なさない
+  }
+  function segDist(p, a, b) {
+    const ab = sub(b, a), t = Math.max(0, Math.min(1, ((p[0] - a[0]) * ab[0] + (p[1] - a[1]) * ab[1]) / (ab[0] ** 2 + ab[1] ** 2 || 1)));
+    return len(sub(p, add(a, mul(ab, t))));
+  }
+  // 選んだ辺 k から：R＝残りの頂点、u＝P−R、v＝Q−R。区画 (i,j) ＝ もとの三角形と半回りした写しを i·u＋j·v ずらしたもの
+  function lattice() {
+    const k = sideK, P = pts[k], Q = pts[(k + 1) % 3], r = (k + 2) % 3, R = pts[r];
+    return { k, r, P, Q, R, u: sub(P, R), v: sub(Q, R) };
+  }
+  // 区画の2つの三角形：頂点の位置と、その角の名前（0=あ 1=い 2=う）
+  function cellTris(L, off) {
+    const R = add(L.R, off), P = add(L.P, off), Q = add(L.Q, off), R2 = add(add(L.P, L.Q), sub(off, L.R));
+    return [
+      { p: [R, P, Q], lab: [L.r, L.k, (L.k + 1) % 3], fill: C.a },
+      { p: [R2, Q, P], lab: [L.r, L.k, (L.k + 1) % 3], fill: C.b }   // 半回り：P の角は Q の位置へ、Q の角は P の位置へ
+    ];
+  }
+  function buildCells() {
+    const L = lattice(), u = L.u, v = L.v, m = 40;
+    const xs = [0, u[0], v[0], u[0] + v[0]], ys = [0, u[1], v[1], u[1] + v[1]];
+    const bx0 = Math.min(...xs), bx1 = Math.max(...xs), by0 = Math.min(...ys), by1 = Math.max(...ys);
+    const det = cross(u, v), corners = [[-m, -m], [W + m, -m], [-m, H + m], [W + m, H + m]];
+    const js = corners.map(c => cross(u, sub(c, L.R)) / det);
+    const j0 = Math.floor(Math.min(...js)) - 1, j1 = Math.ceil(Math.max(...js)) + 1;
+    const out = [];
+    for (let j = j0; j <= j1 && out.length < 6000; j++) {
+      // 区画の外接の箱が画面に入る i の範囲（x と y の条件の共通部分）
+      let lo = -1e9, hi = 1e9;
+      const ox = L.R[0] + j * v[0], oy = L.R[1] + j * v[1];
+      const range = (o, d, b0, b1, max) => {   // o + i*d + [b0,b1] が [-m, max+m] と重なる
+        if (Math.abs(d) < 1e-9) { if (o + b1 < -m || o + b0 > max + m) { lo = 1; hi = 0; } return; }
+        let a = (-m - b1 - o) / d, b = (max + m - b0 - o) / d; if (a > b) [a, b] = [b, a];
+        lo = Math.max(lo, a); hi = Math.min(hi, b);
+      };
+      range(ox, u[0], bx0, bx1, W); range(oy, u[1], by0, by1, H);
+      for (let i = Math.ceil(lo); i <= Math.floor(hi); i++) {
+        const w = Math.abs(i) + Math.abs(j);
+        let pi = i, pj = j;
+        if (w > 0) { if (Math.abs(i) >= Math.abs(j)) pi -= Math.sign(i); else pj -= Math.sign(j); }
+        out.push({ i, j, w, pi, pj });
+      }
+    }
+    if (!out.some(c => c.w === 0)) out.push({ i: 0, j: 0, w: 0, pi: 0, pj: 0 });
+    out.sort((a, b) => a.w - b.w);
+    return out;
+  }
+
+  // ---- 時刻表：はじめはゆっくり、だんだん速く（加速して はまっていく） ----
+  const TURN = 480, PAUSE = 260;                 // 半回り（ms）と、ならべ始めるまでの間
+  const gap = w => Math.max(26, 360 * Math.pow(0.78, w - 1));   // 波 w が始まるまでの間隔
+  const dur = w => Math.max(190, 460 * Math.pow(0.86, w - 1));  // 波 w の1枚が動く長さ（500ms 以下）
+  const SNAP = 170;                              // はまった直後に線を太くして戻す長さ
+  function makePlan(maxW) {
+    const start = [0, TURN + PAUSE];
+    for (let w = 2; w <= maxW + 1; w++) start[w] = start[w - 1] + gap(w - 1);
+    const end = Math.max(TURN, start[maxW] + dur(maxW)) + SNAP;
+    return { start, end };
+  }
+  const easeOutBack = t => { const s = 1.5; t -= 1; return 1 + (s + 1) * t * t * t + s * t * t; };
+  const easeInOut = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+  // ---- 描く ----
+  function resize() {
+    const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+    W = r.width; H = r.height;
+    cv.width = Math.round(W * d); cv.height = Math.round(H * d);
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    if (mode === 'done' && !flat()) cells = buildCells();
+    draw();
+  }
+  function tri(p, fill, lw) {
+    ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]); ctx.lineTo(p[1][0], p[1][1]); ctx.lineTo(p[2][0], p[2][1]); ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    ctx.lineJoin = 'round'; ctx.lineWidth = lw; ctx.strokeStyle = C.ink; ctx.stroke();
+  }
+  // 頂点 V の角の弧。n 本（あ1・い2・う3）を色 col で
+  function arcs(V, X, Y, n, col, r0, lw) {
+    let a1 = Math.atan2(X[1] - V[1], X[0] - V[0]), a2 = Math.atan2(Y[1] - V[1], Y[0] - V[0]);
+    let d = a2 - a1; while (d <= -Math.PI) d += 2 * Math.PI; while (d > Math.PI) d -= 2 * Math.PI;
+    ctx.strokeStyle = col; ctx.lineWidth = lw;
+    for (let q = 0; q < n; q++) {
+      ctx.beginPath(); ctx.arc(V[0], V[1], r0 + q * (lw + 2), a1, a1 + d, d < 0); ctx.stroke();
+    }
+  }
+  // 角の印：角の色の扇形＋そのすぐ外の弧の本数（あ1・い2・う3）。
+  // どの頂点のまわりでも6つの扇形が集まって、色の円（ひとまわり）になる
+  function wedge(V, X, Y, lab, r) {
+    let a1 = Math.atan2(X[1] - V[1], X[0] - V[0]), a2 = Math.atan2(Y[1] - V[1], Y[0] - V[0]);
+    let d = a2 - a1; while (d <= -Math.PI) d += 2 * Math.PI; while (d > Math.PI) d -= 2 * Math.PI;
+    ctx.beginPath(); ctx.moveTo(V[0], V[1]); ctx.arc(V[0], V[1], r, a1, a1 + d, d < 0); ctx.closePath();
+    ctx.fillStyle = C.cat[lab]; ctx.fill();
+    arcs(V, X, Y, lab + 1, C.cat[lab], r + 3.5, 2);
+  }
+  function angleMarks(t) {
+    const p = t.p;
+    for (let q = 0; q < 3; q++) {
+      const V = p[q], X = p[(q + 1) % 3], Y = p[(q + 2) % 3];
+      const r = Math.max(5, Math.min(30, 0.22 * Math.min(len(sub(X, V)), len(sub(Y, V)))));
+      wedge(V, X, Y, t.lab[q], r);
+    }
+  }
+  function labels(t) {
+    const g = mul(add(add(t.p[0], t.p[1]), t.p[2]), 1 / 3);
+    ctx.font = '700 20px ' + css('--font'); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (let q = 0; q < 3; q++) {
+      const V = t.p[q], dv = sub(g, V), L = len(dv) || 1;
+      const X = t.p[(q + 1) % 3], Y = t.p[(q + 2) % 3];
+      const r = Math.max(5, Math.min(30, 0.22 * Math.min(len(sub(X, V)), len(sub(Y, V)))));   // angleMarks と同じ扇形の半径
+      const at = add(V, mul(dv, Math.min(r + 26, L * 0.6) / L));   // 扇形と弧の外に置く
+      ctx.lineWidth = 5; ctx.strokeStyle = '#fff'; ctx.lineJoin = 'round'; ctx.strokeText(LABEL[t.lab[q]], at[0], at[1]);
+      ctx.fillStyle = C.cat[t.lab[q]]; ctx.fillText(LABEL[t.lab[q]], at[0], at[1]);
+    }
+  }
+  function handles() {
+    for (const p of pts) {
+      ctx.beginPath(); ctx.arc(p[0], p[1], 9, 0, 2 * Math.PI);
+      ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = C.ink; ctx.stroke();
+    }
+  }
+
+  function draw(now) {
+    ctx.clearRect(0, 0, W, H);
+    if (mode === 'draw' || flat()) {
+      if (pts.length >= 2) {
+        ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+        for (const p of pts.slice(1)) ctx.lineTo(p[0], p[1]);
+        if (pts.length === 3) ctx.closePath();
+        ctx.lineWidth = 4; ctx.strokeStyle = C.ink; ctx.stroke();
+      }
+      handles(); return;
+    }
+    const base = { p: pts, lab: [0, 1, 2], fill: C.a };
+    if (mode === 'side') {
+      tri(pts, C.a, 4);
+      if (colorOn) { angleMarks(base); labels(base); }
+      // 押せる辺：点線のふちどり
+      ctx.save(); ctx.setLineDash([6, 8]); ctx.lineWidth = 2; ctx.strokeStyle = C.sub;
+      for (let k = 0; k < 3; k++) {
+        const a = pts[k], b = pts[(k + 1) % 3], n = sub(b, a), L = len(n) || 1, o = mul([-n[1] / L, n[0] / L], 14);
+        const g = mul(add(add(pts[0], pts[1]), pts[2]), 1 / 3), mid = mul(add(a, b), .5);
+        const s = (o[0] * (mid[0] - g[0]) + o[1] * (mid[1] - g[1])) > 0 ? 1 : -1;
+        ctx.beginPath(); ctx.moveTo(a[0] + s * o[0], a[1] + s * o[1]); ctx.lineTo(b[0] + s * o[0], b[1] + s * o[1]); ctx.stroke();
+      }
+      ctx.restore(); handles(); return;
+    }
+
+    const L = lattice();
+    const el = mode === 'run' ? (now - t0) : Infinity;
+    // 1) まだ動いていない・動いている区画を分けて描く（はまった区画を下に）
+    const moving = [];
+    for (const c of cells) {
+      if (c.w === 0) continue;
+      const st = plan && plan.start[c.w] !== undefined ? plan.start[c.w] : 0;
+      const local = el - st;
+      if (local < 0) break;                     // 波の順に並べてあるので、ここから先はまだ
+      const d = dur(c.w);
+      if (local >= d) drawCell(L, c, 1, Math.max(0, 1 - (local - d) / SNAP));
+      else moving.push([c, local / d]);
+    }
+    for (const [c, p] of moving) drawCell(L, c, p, 0);
+    // 2) まん中の区画：もとの三角形と、半回りする写し
+    const turn = Math.min(1, Math.max(0, el / TURN));
+    const [T, T2] = cellTris(L, [0, 0]);
+    if (turn < 1) {
+      const M = mul(add(L.P, L.Q), .5), ang = Math.PI * easeInOut(turn);
+      const rot = p => { const d = sub(p, M), c = Math.cos(ang), s = Math.sin(ang); return [M[0] + d[0] * c - d[1] * s, M[1] + d[0] * s + d[1] * c]; };
+      const img = { p: [rot(T.p[0]), rot(T.p[2]), rot(T.p[1])], lab: T2.lab, fill: C.b };  // 回る途中の写し
+      tri(T.p, T.fill, 2); if (colorOn) angleMarks(T);
+      ctx.globalAlpha = Math.min(1, turn * 4 + .35); tri(img.p, img.fill, 3); if (colorOn) angleMarks(img); ctx.globalAlpha = 1;
+    } else {
+      const snap = Math.max(0, 1 - (el - TURN) / SNAP);
+      tri(T2.p, T2.fill, 2 + 3 * snap); if (colorOn) angleMarks(T2);
+      tri(T.p, T.fill, 2); if (colorOn) angleMarks(T);
+    }
+    // 3) 自分の三角形は太い線で、つまみつき
+    if (meet) drawMeet(L);
+    tri(T.p, null, 4);
+    if (colorOn && !meet) labels({ p: T.p, lab: T.lab });
+    handles();
+  }
+  function drawCell(L, c, p, snap) {
+    const k = p >= 1 ? 1 : easeOutBack(p);
+    const from = add(mul(L.u, c.pi), mul(L.v, c.pj)), to = add(mul(L.u, c.i), mul(L.v, c.j));
+    const off = add(from, mul(sub(to, from), k));
+    const a = p >= 1 ? 1 : Math.min(1, p / 0.25);
+    if (meet) ctx.globalAlpha = .3 * a; else ctx.globalAlpha = a;
+    for (const t of cellTris(L, off)) { tri(t.p, t.fill, 2 + 3 * snap); if (colorOn) angleMarks(t); }
+    ctx.globalAlpha = 1;
+  }
+  // 1つの点のまわりの6つの角：扇形を角の色で塗ると、あいうあいう の円（ひとまわり）になる。
+  // 色を外しても読めるように、扇形の外に弧の本数（あ1・い2・う3）と名前も置く
+  function drawMeet(L) {
+    const V = meet, list = [];
+    for (let di = -2; di <= 1; di++) for (let dj = -2; dj <= 1; dj++) {
+      const off = add(sub(V, L.R), add(mul(L.u, di), mul(L.v, dj)));
+      for (const t of cellTris(L, off)) for (let q = 0; q < 3; q++) if (len(sub(t.p[q], V)) < .5) list.push([t, q]);
+    }
+    let R = 46;
+    for (const [t, q] of list) R = Math.min(R, 0.45 * len(sub(t.p[(q + 1) % 3], V)), 0.45 * len(sub(t.p[(q + 2) % 3], V)));
+    R = Math.max(14, R);
+    for (const [t] of list) tri(t.p, t.fill, 2);
+    ctx.font = '700 18px ' + css('--font'); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const [t, q] of list) {
+      const X = t.p[(q + 1) % 3], Y = t.p[(q + 2) % 3];
+      let a1 = Math.atan2(X[1] - V[1], X[0] - V[0]), a2 = Math.atan2(Y[1] - V[1], Y[0] - V[0]);
+      let d = a2 - a1; while (d <= -Math.PI) d += 2 * Math.PI; while (d > Math.PI) d -= 2 * Math.PI;
+      const col = C.cat[t.lab[q]];
+      ctx.beginPath(); ctx.moveTo(V[0], V[1]); ctx.arc(V[0], V[1], R, a1, a1 + d, d < 0); ctx.closePath();
+      ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#fff'; ctx.stroke();
+      arcs(V, X, Y, t.lab[q] + 1, col, R + 5, 2.5);
+      const mid = a1 + d / 2, at = [V[0] + Math.cos(mid) * (R + 24), V[1] + Math.sin(mid) * (R + 24)];
+      ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.strokeText(LABEL[t.lab[q]], at[0], at[1]);
+      ctx.fillStyle = col; ctx.fillText(LABEL[t.lab[q]], at[0], at[1]);
+    }
+    ctx.beginPath(); ctx.arc(V[0], V[1], 4, 0, 2 * Math.PI); ctx.fillStyle = '#fff'; ctx.fill();
+  }
+
+  // ---- 進め方 ----
+  let raf = 0;
+  function loop(now) {
+    draw(now);
+    if (mode === 'run' && now - t0 < plan.end) raf = requestAnimationFrame(loop);
+    else if (mode === 'run') finish();
+  }
+  function startTiling(k) {
+    sideK = k; meet = null;
+    cells = buildCells();
+    plan = makePlan(cells.length ? cells[cells.length - 1].w : 0);
+    if (reduce.matches) { finish(); return; }
+    mode = 'run'; setSay(TEXT.run); setSideBtn(false);
+    t0 = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+  }
+  function finish() {
+    cancelAnimationFrame(raf);
+    mode = 'done'; setSay(meet ? TEXT.meet : TEXT.done); setSideBtn(true); draw();
+  }
+  function setSay(s) { if (say.textContent !== s) say.textContent = s; }
+  function setSideBtn(on) { btnSide.setAttribute('aria-disabled', String(!on)); }
+  function refreshSay() {
+    if (mode === 'draw') setSay(TEXT.draw[pts.length] || TEXT.draw[0]);
+    else if (flat()) setSay(TEXT.flat);
+    else if (mode === 'side') setSay(TEXT.side);
+    else if (mode === 'done') setSay(meet ? TEXT.meet : TEXT.done);
+  }
+  function setColor(on, save) {
+    colorOn = on; btnColor.setAttribute('aria-checked', String(on));
+    if (save) { try { localStorage.setItem('shikitsume-color', on ? '1' : '0'); } catch (e) {} }
+    if (W) draw(performance.now());
+  }
+
+  // ---- 入力 ----
+  const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const clamp = p => [Math.max(4, Math.min(W - 4, p[0])), Math.max(4, Math.min(H - 4, p[1]))];
+  cv.addEventListener('pointerdown', e => {
+    const p = pos(e); downAt = p; moved = false;
+    if (mode === 'run') finish();                 // 動きの途中でも受け付ける：最後の形にしてから処理する
+    let best = -1, bd = HIT;
+    pts.forEach((q, i) => { const d = len(sub(p, q)); if (d <= bd) { bd = d; best = i; } });
+    if (best >= 0) { drag = best; cv.setPointerCapture(e.pointerId); return; }
+    drag = -1;
+  });
+  cv.addEventListener('pointermove', e => {
+    if (drag < 0 || !downAt) return;
+    const p = pos(e);
+    if (!moved && len(sub(p, downAt)) < 6) return;
+    moved = true; meet = null;
+    pts[drag] = clamp(p);
+    if (mode === 'done' && !flat()) cells = buildCells();
+    refreshSay(); draw();
+  });
+  cv.addEventListener('pointerup', e => {
+    const p = pos(e), wasDrag = drag >= 0 && moved;
+    drag = -1; downAt = null;
+    if (wasDrag) { refreshSay(); draw(); return; }
+    if (mode === 'draw') {
+      if (pts.length < 3) pts.push(clamp(p));
+      if (pts.length === 3 && !flat()) mode = 'side';
+      refreshSay(); draw(); return;
+    }
+    if (flat()) return;
+    if (mode === 'side') {
+      let best = -1, bd = HIT;
+      for (let k = 0; k < 3; k++) { const d = segDist(p, pts[k], pts[(k + 1) % 3]); if (d <= bd) { bd = d; best = k; } }
+      if (best >= 0) startTiling(best);
+      return;
+    }
+    if (mode === 'done') {
+      const L = lattice(), d = sub(p, L.R), det = cross(L.u, L.v);
+      const a = cross(d, L.v) / det, b = cross(L.u, d) / det;
+      let near = null, nd = HIT;
+      for (const i of [Math.floor(a), Math.ceil(a)]) for (const j of [Math.floor(b), Math.ceil(b)]) {
+        const q = add(L.R, add(mul(L.u, i), mul(L.v, j))), dd = len(sub(p, q));
+        if (dd <= nd) { nd = dd; near = q; }
+      }
+      meet = near; refreshSay(); draw();
+    }
+  });
+  cv.addEventListener('pointercancel', () => { drag = -1; downAt = null; });
+
+  // ボタン：押した瞬間に合図（.pressed）を出し、同じ押し下げで1回だけ効く
+  function onPress(btn, fn) {
+    btn.addEventListener('pointerdown', () => btn.classList.add('pressed'));
+    const off = () => btn.classList.remove('pressed');
+    btn.addEventListener('pointerup', off); btn.addEventListener('pointerleave', off); btn.addEventListener('pointercancel', off);
+    btn.addEventListener('click', () => { if (btn.getAttribute('aria-disabled') === 'true') return; fn(); });
+  }
+  onPress(btnRedo, () => { cancelAnimationFrame(raf); pts = []; mode = 'draw'; sideK = -1; meet = null; setSideBtn(false); refreshSay(); draw(); });
+  onPress(btnSide, () => { if (mode !== 'done') return; meet = null; mode = 'side'; setSideBtn(false); refreshSay(); draw(); });
+  onPress(btnColor, () => setColor(!colorOn, true));
+
+  new ResizeObserver(resize).observe(document.getElementById('stage'));
+  refreshSay();
+}
+</script>
+</body>
+</html>
